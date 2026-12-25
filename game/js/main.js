@@ -59,7 +59,7 @@ const only=P.get('only')?.split(','),skip=P.get('skip')?.split(',')||[];
   const wait=still||P.has('nointro')||G.back||!early.some(m=>m.name==='ui')?[]:rest.filter(m=>m.late);
   await run(rest.filter(m=>!wait.includes(m)));G.world._walls(G.noWall);
   let asked=false;const others=async()=>{if(asked)return;asked=true;await Promise.all(wait.map(m=>run([m])));G.allIn=true};G.on('open',others);G.on('start',others);
-  if(P.has('at')){const[a,b,y]=P.get('at').split(',').map(Number);ride.dock(a,b,y);if(P.has('rev'))ride.yaw+=Math.PI}else if(P.has('x'))ride.place(num('x',0),num('z',0),0,num('ry',undefined));else if(G.back){ride.dock(G.back.x,G.back.z,G.back.y);ride.yaw=G.back.yaw}else ride.dock(...G.start);if(P.has('yaw'))ride.yaw=num('yaw',0);
+  if(P.has('at')){const[a,b,y]=P.get('at').split(',').map(Number);ride.dock(a,b,y);if(P.has('rev'))ride.yaw+=Math.PI}else if(P.has('x'))ride.place(num('x',0),num('z',0),0,num('ry',undefined));else if(G.back){ride.place(G.back.x,G.back.z,G.back.yaw,G.back.y+.8)}else ride.dock(...G.start);if(P.has('yaw'))ride.yaw=num('yaw',0);
   bar(.8);G.mode='ride';G.emit('ready');
   const fwd=new THREE.Vector3;
   const freecam=()=>{if(!P.has('y')&&!P.has('up'))return;const g=G.world.heightAt(ride.pos.x,ride.pos.z);camera.position.set(ride.pos.x,P.has('y')?num('y',0):g+num('up',0),ride.pos.z);camera.rotation.set(num('pitch',0),ride.yaw,0,'YXZ');camera.updateMatrixWorld()};
