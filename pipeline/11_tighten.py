@@ -3,13 +3,8 @@ For each array it keeps the smallest of: as it is, differences to the value `ste
 The header then says [type, offset, length, step, sorted]. js/lib.js loadPack undoes it. Run from the project folder: python3 pipeline/11_tighten.py"""
 import json,base64,zlib,glob,numpy as np
 from concurrent.futures import ProcessPoolExecutor
+from packs import undo
 SIZE={'uint8':1,'uint16':2,'int16':2,'uint32':4,'int32':4,'float32':4}
-def undo(raw,t,n,step=0,planes=0):
-    s=SIZE[t]; a=np.frombuffer(raw,np.uint8)
-    if planes: a=a.reshape(s,n).T.reshape(-1)
-    a=np.frombuffer(a.tobytes(),f'<u{s}').copy()
-    for k in range(step): a[k::step]=np.cumsum(a[k::step],dtype=a.dtype)
-    return a
 def do(a,step,planes):
     d=a.copy()
     if step: d[step:]=a[step:]-a[:-step]
@@ -18,12 +13,12 @@ def do(a,step,planes):
 def tight(b):
     r=zlib.decompress(b); n=int.from_bytes(r[:4],'little'); h=json.loads(r[4:4+n]); at=4+n; A={}; parts=[]; o=0
     for k,(t,off,ln,*f) in h['_a'].items():
-        s=SIZE[t]; a=undo(r[at+off:at+off+ln*s],t,ln,*f); best=None
+        s=SIZE[t]; a=undo(r[at+off:at+off+ln*s],t,ln,*f).view(f'<u{s}'); best=None
         for step in ([0] if t=='float32' or ln<8 else [0,1,2,3,4]):
             for planes in ([0,1] if s>1 else [0]):
                 c=do(a,step,planes); z=len(zlib.compress(c,6))
                 if best is None or z<best[0]: best=(z,c,step,planes)
-        _,c,step,planes=best; assert (undo(c,t,ln,step,planes)==a).all()
+        _,c,step,planes=best; assert (undo(c,t,ln,step,planes).view(f'<u{s}')==a).all()
         pad=-o%4; parts.append(b'\0'*pad+c); o+=pad; A[k]=[t,o,ln]+([step,planes] if step or planes else []); o+=len(c)
     h['_a']=A; j=json.dumps(h,ensure_ascii=False,separators=(',',':')).encode(); j+=b' '*(-(4+len(j))%4)
     out=zlib.compress(len(j).to_bytes(4,'little')+j+b''.join(parts),9); return out if len(out)<len(b) else b
