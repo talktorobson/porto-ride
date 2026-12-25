@@ -41,8 +41,7 @@
 kbd{font:650 13px Figtree,sans-serif;min-width:26px;height:26px;padding:0 7px;box-sizing:border-box;border-radius:13px;background:var(--ink);display:inline-flex;align-items:center;justify-content:center;text-shadow:none}
 .toast{position:absolute;top:calc(88px + env(safe-area-inset-top,0px));left:50%;transform:translate(-50%,-10px);width:max-content;max-width:min(430px,calc(100% - 48px));box-sizing:border-box;text-align:center;padding:14px 26px 16px;border-radius:26px;background:var(--ink);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);opacity:0;transition:.5s}.toast.on{opacity:1;transform:translate(-50%,0)}
 .toast small{display:block;font-size:13px;font-weight:550;opacity:.85;font-variant-numeric:tabular-nums}.toast b{font-size:21px;font-weight:680;letter-spacing:-.01em}.toast p{margin:3px 0 0;font-size:16px;line-height:1.38;text-wrap:pretty}
-.say{position:absolute;left:0;top:0;background:#fff;color:var(--deep);font-size:15px;font-weight:570;padding:8px 14px;border-radius:18px 18px 18px 4px;max-width:230px;opacity:0;will-change:transform}
-.busy .toast,.busy .say{opacity:0!important}.busy .hud{opacity:0;visibility:hidden}
+.busy .toast{opacity:0!important}.busy .hud{opacity:0;visibility:hidden}
 /* map */
 .map{position:absolute;inset:0;opacity:0;visibility:hidden;transition:.25s;background:#ebe5d9}.map.on{opacity:1;visibility:visible}.map canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}.map canvas:active{cursor:grabbing}
 .map .pill,.card,.list{background:rgba(27,34,48,.9)!important}
