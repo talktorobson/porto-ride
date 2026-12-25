@@ -34,7 +34,7 @@ void main(){vec3 v=vec3(1.1,-9.5,.5),B=vec3(24.,14.,24.),p=mod(position+v*t-eye+
   const sound=on=>{const s=G.sound,c=s?.context,V=s?.voices;if(!c||!V?.ready)return;if(!noise){if(!on)return;const b=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();b.buffer=V.buf.pink;b.loop=true;f.type='highpass';f.frequency.value=900;g.gain.value=0;b.connect(f).connect(g).connect(V.air);b.start();noise=g.gain}noise.setTargetAtTime(on?.34:0,c.currentTime,.6)};
   G.setSky=k=>{const s=SKIES[k]?k:'evening',S=SKIES[s];now=G.sky=s;const sun=G.sun;sun.intensity=S.sun;sun.color.set(S.tint);scene.environmentIntensity=S.env;if(G.hemi){G.hemi.color.set(S.hemi[0]);G.hemi.groundColor.set(S.hemi[1]);G.hemi.intensity=S.hemi[2]}
     scene.fog.color.set(S.fog);scene.fog.density=S.haze;G.rays=S.rays;if(G.post)G.post.exposure.value=S.expo;G.renderer.toneMappingExposure=.86*S.expo/.96;sunMap.uWet.value=S.wet;sunMap.uNight.value=S.night;mood.cloud.value=S.cloud;mood.haze.value.set(S.fog);
-    if(S.wet>.9&&!rain)makeRain();if(rain)rain.visible=S.wet>.9;if(S.night&&!pool)makeNight();if(pool){glow.visible=!!S.night;head.intensity=S.night?70:0;if(!S.night)for(const l of pool)l.intensity=0;lx=1e9}};
+    if(S.wet>.9&&!rain)makeRain();if(rain)rain.visible=S.wet>.9;if(S.night&&!pool)makeNight();if(pool){glow.visible=head.visible=!!S.night;head.intensity=S.night?70:0;for(const l of pool){l.visible=!!S.night;if(!S.night)l.intensity=0}lx=1e9}};
   const old=new THREE.Vector3;
   G.late.push(dt=>{
     if(rain?.visible){fall.t.value=(fall.t.value+dt)%2400;fall.eye.value.copy(cam.position);const r=G.ride;fall.vel.value.set(-Math.sin(r.yaw)*r.speed,0,-Math.cos(r.yaw)*r.speed)}
