@@ -1,0 +1,30 @@
+// node tools/drama-test.mjs [outdir] : the scene after a hard fall, into a car, a person and a wall, frame by frame. TOUCH=1 uses the phone settings, upright.
+// Checks that the camera stays out of walls and cars, that nothing goes on before two taps, that the taps do not ride, and that a worse fall takes longer.
+import fs from 'fs';import {serve,launch} from './browser.mjs';
+const out=process.argv[2],T=!!process.env.TOUCH;if(out)fs.mkdirSync(out,{recursive:true});
+const sv=await serve(),b=await launch(),p=await b.newPage({viewport:T?{width:390,height:700}:{width:900,height:500},...(T?{hasTouch:true,isMobile:true}:{})});let bad=0;const check=(w,ok,i='')=>{console.log(ok?'ok  ':'FAIL',w,i);if(!ok)bad++};
+p.on('pageerror',e=>{bad++;console.log('pageerror',e.message,e.stack?.slice(0,400))});p.on('console',m=>{if(m.type()==='error'&&!/404|Failed to load/.test(m.text())){bad++;console.log(m.text().slice(0,600))}});
+await p.goto(sv.url+'?still=1&hud=1&at=-162,577&skip=sound,river,outer,centre,clutter');await p.waitForFunction('window.__ready&&G.drama',null,{timeout:170000});
+await p.evaluate(()=>{const R=G.ride,C=G.camera;G.drama.hold=true;G.mode='ride';G.bad=[];
+  G.run=(s,until)=>{for(let t=0;t<s;t+=1/30){const dt=1/30*(G.pace||1);G.time+=dt;R.update(dt);for(const f of G.tick)f(dt,G);R.camera(C,dt);C.updateMatrixWorld();for(const f of G.late)f(dt,G);
+    if(R.fall?.staged&&!(G.drama.phase==='mount')){const c=C.position;if(G.world.collide(c.x,c.z,c.y,.12).hit||c.y<G.world.surfaceAt(c.x,c.z,c.y).y+.1||G.obstacles.some(o=>o.o?.n!=='scooter'&&Math.hypot(c.x-o.x,c.z-o.z)<o.r-.1&&c.y<o.y+1.3&&c.y>o.y))G.bad.push([G.drama.phase,+t.toFixed(1)])}if(until?.())return t}return s};
+  G.show=()=>{const f=new G.THREE.Vector3;C.getWorldDirection(f);f.y=0;G.aimSun(C.position,f.normalize());G.renderer.render(G.scene,C)};
+  G.car=()=>{const P=R.pos;for(const c of [...G.traffic.parked.values()].flat().filter(c=>c.n!=='scooter').sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z))){const a=c.yaw+Math.PI/2;for(const s of[1,-1]){let ok=true;for(let d=2.4;d<4.5;d+=.5)if(G.world.collide(c.x+Math.sin(a)*d*s,c.z+Math.cos(a)*d*s,c.y+.3,.5).hit)ok=false;if(ok){R.place(c.x+Math.sin(a)*3*s,c.z+Math.cos(a)*3*s,a+(s<0?Math.PI:0),c.y+.5);return}}}};
+  G.person=()=>{const W=G.walkers;for(const o of W)if(!o.sit&&!o.fall)for(let a=0;a<6.2;a+=.4){let ok=true;for(let d=-4;d<3;d+=.5){const x=o.x+Math.sin(a)*d,z=o.z+Math.cos(a)*d;if(G.world.collide(x,z,o.y+.3,.5).hit||G.traffic.at(x,z,.6)||W.some(w=>w!==o&&Math.hypot(w.x-x,w.z-z)<.8))ok=false}if(ok){o.note=false;o.alarm=0;R.place(o.x+Math.sin(a)*1.6,o.z+Math.cos(a)*1.6,a,o.y+.5);return}}};
+  G.wall=()=>{const W=G.world,P=R.pos.clone();for(let d=4;d<60;d+=3)for(let a=0;a<6.2;a+=.3){const x=P.x+Math.sin(a)*d,z=P.z+Math.cos(a)*d;if(W.collide(x,z,W.heightAt(x,z)+.3,2).hit||G.traffic.at(x,z,2))continue;for(let q=0;q<6.2;q+=.4){let h=0;for(let k=2;k<5&&!h;k+=.3)if(W.collide(x-Math.sin(q)*k,z-Math.cos(q)*k,W.heightAt(x,z)+.3,.3).hit)h=k;if(h&&W.collide(x-Math.sin(q)*(h+.5),z-Math.cos(q)*(h+.5),W.heightAt(x,z)+2.5,.3).hit){R.place(x,z,q);return}}}}});
+const shot=async n=>{if(!out)return;await p.evaluate(()=>G.show());await p.screenshot({path:`${out}/${n}.jpg`,type:'jpeg',quality:85})};
+const tap=async()=>{const w=T?195:450,h=T?350:250;if(T)await p.touchscreen.tap(w,h);else await p.mouse.click(w,h)};
+const took={};
+for(const [what,v] of [['car',12.4],['person',9.8],['wall',8]]){
+  const r=await p.evaluate(([what,v])=>{const R=G.ride;G.bad.length=0;G[what]();R.v=v;G.run(1.5,()=>{if(R.hitT<=0&&!R.fall)R.v=v;return !!R.fall});G.run(.5);return{fall:!!R.fall,phase:G.drama.phase,lv:G.drama.level,pace:G.pace}},[what,v]);
+  check(`${what}: the picture leaves the rider`,r.fall&&r.phase==='fall',JSON.stringify(r));await shot(what+'-1-fall');
+  await tap();await tap();const l=await p.evaluate(()=>{const early=G.drama.phase;const t=G.run(9,()=>G.drama.phase==='lie');G.run(.8);const m=G.me;return{early,t:+t.toFixed(1),lies:m.fall?.at,far:+Math.hypot(m.x-G.ride.pos.x,m.z-G.ride.pos.z).toFixed(1),hint:document.querySelector('.film .tap')?.classList.contains('on'),pace:G.pace}});check(`${what}: lies there and waits`,l.early==='fall'&&l.lies==='lie'&&l.hint&&l.pace===1,JSON.stringify(l));await shot(what+'-2-lie');
+  for(const k of[3,4,5,6]){await p.evaluate(()=>{const o=G.drama;G.run(k());function k(){return 5.9}});if(k<6||what==='car')await shot(`${what}-${k}`)}
+  check(`${what}: still waiting after half a minute`,await p.evaluate(()=>{G.run(10);return G.drama.phase==='lie'}));
+  await tap();check(`${what}: one tap is not enough`,await p.evaluate(()=>G.drama.phase==='lie'));await p.waitForTimeout(800);await tap();await tap();
+  check(`${what}: two taps wake the rider, and do not ride`,await p.evaluate(()=>G.drama.phase==='rise'&&!G.ride.input.go&&!G.ride.input.boost));
+  let t=0;for(const[n,ph]of[['7-rise',1.6],['8-rise',3.2],['9-walk','walk'],['10-mount','mount']]){t+=await p.evaluate(ph=>typeof ph==='number'?G.run(ph,()=>G.drama.phase!=='rise'):G.run(20,()=>G.drama.phase===ph||!G.drama.on),ph);if(n==='8-rise')await p.evaluate(()=>{const w=document.querySelector('.film .words');for(const e of document.querySelectorAll('.film p'))e.style.transition='none'});if(ph==='walk')t+=await p.evaluate(()=>G.run(.6));await shot(`${what}-${n}`)}
+  const e=await p.evaluate(()=>{const near=G.traffic.cars.filter(c=>!c.railed&&c.v>.5&&Math.hypot(c.x-G.me.x,c.z-G.me.z)<c.d.hl+.4).length;const t=G.run(12,()=>!G.ride.fall);G.run(.5);const C=G.camera.position,P=G.ride.pos;return{t,on:G.drama.on,said:G.drama.said,back:Math.hypot(C.x-P.x,C.z-P.z)<.6,v:+G.ride.v.toFixed(1),bad:G.bad.slice(0,6),n:G.bad.length,film:G.ui.root.classList.contains('filming')}});t+=e.t;took[r.lv]=+t.toFixed(1);
+  check(`${what}: back on the bike`,!e.on&&e.back&&!e.film&&e.said.length>3,JSON.stringify({...e,t:+t.toFixed(1)}));check(`${what}: the camera stayed in the open`,!e.n,JSON.stringify(e.bad));await shot(what+'-11-back')}
+check('the worse the fall, the longer it takes',took.light<took.mid&&took.mid<took.bad,JSON.stringify(took));
+await b.close();sv.close();process.exit(bad?1:0);

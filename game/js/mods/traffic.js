@@ -115,7 +115,7 @@ export async function init(G){
       for(const o of L){const dx=X-o.x,dz=Z-o.z,sx=-Math.sin(o.yaw),sz=-Math.cos(o.yaw),a=Math.abs(dx*sx+dz*sz),b=Math.abs(dx*sz-dz*sx);if(a<o.d.hl+.5&&b<o.d.hw+hw*.95&&q<best){best=q;who=o}else if(o.v>.5&&(c.railed?o.railed&&c.id>o.id:o.railed||c.id>o.id)&&Math.abs(sx*fx+sz*fz)<(c.railed?.999:2)){const t=(q+c.d.hl)/Math.max(c.v,2.5),X2=dx-o.vx*t,Z2=dz-o.vz*t;if(t<5&&Math.abs(X2*sx+Z2*sz)<o.d.hl+1.6&&Math.abs(X2*sz-Z2*sx)<o.d.hw+hw+.4&&q<best){best=q;who=o}}}
       if(rs&&(Math.hypot(X-P.x,Z-P.z)<hw+.75||ride.v>4&&Math.hypot(X-P.x+Math.sin(ride.yaw)*ride.v*.55,Z-P.z+Math.cos(ride.yaw)*ride.v*.55)<hw+.6)&&Math.abs(P.y-c.y)<3&&q<best){best=q;who=ride}
       if(G.walkers&&!c.railed&&q<16)for(const w of G.walkers)if((c.wait<5||w.fall||w.act?.k==='help')&&Math.abs(w.x-X)<hw+.35&&Math.abs(w.z-Z)<hw+.35&&q<best){best=q;who=w}
-      if(!c.railed&&G.drama?.on&&Math.hypot(G.me.x-X,G.me.z-Z)<hw+.8&&q<best){best=q;who=G.me}
+      if(!c.railed&&G.drama?.on&&Math.hypot(G.me.x-X,G.me.z-Z)<hw+1.25&&q<best){best=Math.max(0,q-.6);who=G.me}
       if(best<1e9)break}
     c.who=who;return best}
   /** Metres to swing out (right is plus) so that parked cars are passed with a hand's breadth to spare. */
