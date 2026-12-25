@@ -9,7 +9,7 @@ os.environ['TINY_VOCA_FRONTEND']='pt'
 import numpy as np,soundfile as sf
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from pack_voices import lines,pack
-MODELS=os.path.abspath(sys.argv[1]);WORK=os.path.join(MODELS,'takes');TAKES=5;THREADS=2;CLEAR=.6;SR=24000;os.makedirs(WORK,exist_ok=True)
+MODELS=os.path.abspath(sys.argv[1]);WORK=os.path.join(MODELS,'takes');TAKES=5;THREADS=2;CLEAR=.5;SR=24000;os.makedirs(WORK,exist_ok=True)
 # how a kind of line is said: speed, pitch (semitones), liveliness, and how much it is pressed like a shout
 MOOD={'pass':(1,.3,1.15,0),'up':(1.05,1,1.3,.3),'down':(1.05,1,1.3,.3),'watch':(1.08,1.2,1.35,.4),'hurt':(1.02,2,1.4,.6),'cross':(1.1,1.7,1.45,.7),'brush':(1.08,1.5,1.4,.5),
  'shock':(1,1.5,1.4,.4),'help':(1,.3,1.15,0),'helped':(.95,-.3,1,0),'driver':(1.1,1.7,1.45,.8)}
@@ -21,7 +21,8 @@ _m={}
 def model(k):
     if k in _m: return _m[k]
     if k in('tiny','tiny1'):
-        if k=='tiny1': sys.path.insert(0,MODELS+'/pronuncia-pt')   # 1.1 was made with the older rules, so this voice needs a process of its own
+        if k=='tiny1':   # 1.1 was made with the older rules, so this voice needs a process of its own, and an installed newer copy must not come first
+            sys.meta_path[:]=[f for f in sys.meta_path if 'pronuncia' not in str(getattr(f,'__module__',''))+str(f)];sys.path.insert(0,MODELS+'/pronuncia-pt')
         from pathlib import Path
         from tiny_voca.infer import load_model
         _m[k]=load_model(Path(MODELS,'tv.pt' if k=='tiny' else 'tv1.pt'))
@@ -38,8 +39,9 @@ def model(k):
 def speak(kind,own,text,speed,semis,lively,take):
     """The bare voice, and what is left to do to its pitch."""
     if kind in('tiny','tiny1'):
+        m=model(kind)
         from tiny_voca.infer import speak_text
-        w=speak_text(model(kind),text,own,speed=speed,pitch_shift=semis*.0578,seed=take,pitch_range=lively)
+        w=speak_text(m,text,own,speed=speed,pitch_shift=semis*.0578,seed=take,pitch_range=lively)
         w=w[0] if isinstance(w,tuple) else w;return np.asarray(w.detach().cpu() if hasattr(w,'detach') else w,dtype=np.float32).reshape(-1),SR,0
     if kind=='piper':
         from piper import SynthesisConfig
