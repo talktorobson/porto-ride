@@ -17,7 +17,7 @@ export async function init(G){
   await styled;document.body.append(root);if(G.touch)root.classList.add('touch');
   /** The rider's bike: kept for the next visit, and changed at once if one is already built. */
   U.bike=kindOf(store.get('bike'));U.ride=k=>{U.bike=kindOf(k);store.set('bike',U.bike);G.bike?.set(U.bike)};
-  const intro=G.still?null:makeIntro(G,U);U.introAt=t=>intro.at(t);const focus=()=>G.canvas.focus({preventScroll:true}),calm=()=>Object.assign(G.ride.input,{go:0,brake:0,turn:0,boost:0});
+  const intro=G.still?null:makeIntro(G,U);U.introAt=t=>intro.at(t);const focus=()=>G.canvas.focus({preventScroll:true}),calm=()=>{U.letGo?.();Object.assign(G.ride.input,{go:0,brake:0,turn:0,boost:0})};
   const shade=el('div','blink');root.append(shade);
   /** Close the eyes for a moment while something jumps. */
   U.blink=(fn,ready)=>{shade.classList.add('on');setTimeout(()=>{fn();const t0=performance.now(),wait=()=>{if((!ready||ready())||performance.now()-t0>5000)shade.classList.remove('on');else setTimeout(wait,80)};setTimeout(wait,ready?250:60)},260)};
@@ -59,11 +59,26 @@ export async function init(G){
     if(G.still){hud.show(true);const h=G.params.get('hud');if(h==='map'||h==='docks'){busy('map');map.show({docks:h==='docks'})}else if(h==='menu'){U.dress();menu.classList.add('on')}else if(h==='find')U.toast(finds.list[0][0],finds.list[0][1],'1 of 60',99);return}
     if(G.params.has('nointro')||G.back){intro.done();start();if(G.lite&&!G.back)U.toast('A lighter city','The full one was too much for this phone.','',7);if(G.back)U.toast('Here is your bike','Your device needed a short break. You are back where you were.','',6)}else{G.mode='intro';intro.fly(start,()=>U.openMap({start:true}));U.begin=d=>{G.ride.dock(d.x,d.z,d.y);intro.skip()}}
   });
-  function touch(){let made=false;const make=()=>{if(made)return;made=true;root.classList.add('touch');const I=G.ride.input,pad=el('div','thumb','<i></i>'),knob=pad.firstChild,go=el('button','tb pedal','Pedal'),br=el('button','tb brake','Brake'),fast=el('button','tb fast','Fast');root.append(pad,go,fast,br);let id=null,x0=0;
-      const set=v=>{I.turn=v;knob.style.transform=`translateX(${-v*46}px)`};pad.onpointerdown=e=>{id=e.pointerId;pad.setPointerCapture(id);x0=e.clientX;pad.style.setProperty('--x',e.clientX+'px');pad.style.setProperty('--y',e.clientY+'px');pad.classList.add('on')};pad.onpointermove=e=>{if(e.pointerId===id)set(-Math.max(-1,Math.min(1,(e.clientX-x0)/62)))};pad.onpointerup=pad.onpointercancel=()=>{id=null;set(0);pad.classList.remove('on')};
-      // slide the thumb between Pedal and Fast without letting go
-      const push=b=>{I.go=b?1:0;I.boost=b===fast?1:0;go.classList.toggle('on',b===go);fast.classList.toggle('on',b===fast)},near=(b,e)=>{const r=b.getBoundingClientRect();return Math.hypot(e.clientX-r.x-r.width/2,e.clientY-r.y-r.height/2)};
-      for(const b of[go,fast]){b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);push(b)};b.onpointermove=e=>{if(I.go)push(near(fast,e)<near(go,e)?fast:go)};b.onpointerup=b.onpointercancel=()=>push(null);b.oncontextmenu=e=>e.preventDefault()}
-      for(const[b,k]of[[br,'brake']]){b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);I[k]=1;b.classList.add('on')};b.onpointerup=b.onpointercancel=()=>{I[k]=0;b.classList.remove('on')};b.oncontextmenu=e=>e.preventDefault()}};
-    if(G.touch)make();else addEventListener('touchstart',make,{once:true,passive:true})}
+  /** One thumb rides: hold anywhere on the street to pedal, slide sideways to steer, up for fast, down for the brake. Let go and the bike rolls. */
+  function touch(){const I=G.ride.input,pad=el('div','thumb','<i class="up">Fast</i><i class="down">Brake</i><b class="pedal">Pedal</b>'),knob=pad.lastChild,NAME={pedal:'Pedal',fast:'Fast',brake:'Brake'};pad.setAttribute('aria-hidden','true');root.prepend(pad);
+    const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),EDGE=6,FULL=70,SLIDE=46,STAY=30,REACH=62;   // pixels: no steering yet, bars fully turned, slide to change to fast or brake, slide back to leave it, how far up and down the ring lets the thumb go
+    let id=null,x0=0,y0=0,how='';
+    const put=(x,y)=>{pad.style.left=x+'px';pad.style.top=y+'px'};
+    // at rest the ring waits where the thumb last was, so left and right hands both find it
+    const spot=()=>'thumb'+(innerWidth>innerHeight?'.wide':''),rest=()=>{const wide=innerWidth>innerHeight,[a,b]=store.get(spot(),wide?[.84,.5]:[.5,.68]);put(clamp(a*innerWidth,86,innerWidth-86),clamp(b*innerHeight,innerHeight*.5,innerHeight-(wide?150:240)))};
+    const mode=k=>{if(k===how)return;how=k;I.go=k==='pedal'||k==='fast'?1:0;I.boost=k==='fast'?1:0;I.brake=k==='brake'?1:0;knob.textContent=NAME[k]||NAME.pedal;pad.dataset.how=k;if(k==='fast'||k==='brake')store.set('thumb.known',1)};
+    const free=()=>{if(id===null)return;id=null;I.turn=0;mode('');pad.classList.remove('on');knob.style.transform='';rest()};
+    U.letGo=free;const c=G.canvas;
+    c.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||G.mode!=='ride'||id!==null)return;root.classList.add('touch');id=e.pointerId;c.setPointerCapture(id);x0=e.clientX;y0=e.clientY;store.set(spot(),[x0/innerWidth,y0/innerHeight]);put(x0,y0);pad.classList.add('on');mode('pedal')});
+    c.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;let dx=e.clientX-x0,dy=e.clientY-y0;
+      // past the rim the ring comes along, so that sliding back answers at once
+      if(Math.abs(dx)>FULL){x0+=dx-Math.sign(dx)*FULL;dx=Math.sign(dx)*FULL}if(Math.abs(dy)>REACH){y0+=dy-Math.sign(dy)*REACH;dy=Math.sign(dy)*REACH}put(x0,y0);knob.style.transform=`translate(${dx}px,${dy}px)`;
+      I.turn=-Math.sign(dx)*clamp((Math.abs(dx)-EDGE)/(FULL-EDGE),0,1)**1.2;
+      const far=SLIDE+Math.abs(dx)*.2;   // a thumb slides in a bow, so a wide turn needs a clearer slide
+      mode(dy<-(how==='fast'?STAY:far)?'fast':dy>(how==='brake'?STAY:far)?'brake':'pedal')});
+    for(const k of['pointerup','pointercancel','lostpointercapture'])c.addEventListener(k,e=>{if(e.pointerId===id)free()});addEventListener('blur',free);
+    // Safari must not swipe back a page, zoom or show its magnifier under a riding thumb
+    c.addEventListener('touchstart',e=>{if(G.mode==='ride'&&e.cancelable)e.preventDefault()},{passive:false});c.addEventListener('contextmenu',e=>{if(G.touch)e.preventDefault()});
+    addEventListener('resize',()=>{if(id===null)rest()});rest();
+    G.on('start',()=>{if(root.classList.contains('touch')&&!store.get('thumb.known',0))U.toast('One thumb is enough','Hold to pedal and slide sideways to steer. Slide up to go fast, down to brake.','',9)})}
 }

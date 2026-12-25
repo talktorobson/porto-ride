@@ -22,6 +22,7 @@ jobs:
         include:
           - {name: Starts on a computer, run: node tools/start-test.mjs computer pictures}
           - {name: Starts on a phone, run: node tools/start-test.mjs phone pictures}
+          - {name: One thumb on a phone, run: node tools/thumb-test.mjs pictures}
           - {name: Map and directions, run: node tools/ui-test.mjs pictures}
           - {name: Riding and files, run: node tools/files-test.mjs && node tools/robot.mjs 16 60}
     steps:
