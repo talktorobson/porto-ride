@@ -1,6 +1,6 @@
 // Finding the way: route, turn banner, and the soft chevrons on the ground ahead.
-import {el,arrow,icon,into,metres,minutes} from './shell.js';
-export function makeNav(G,U){const T=G.THREE,W=G.world,ride=G.ride,ban=el('div','turn','<span class="ar"></span><div><b></b><i></i></div>');U.root.append(ban);const ar=ban.querySelector('.ar'),big=ban.querySelector('b'),small=ban.querySelector('i');
+import {el,arrow,icon,into,metres,minutes,fit,brief} from './shell.js';
+export function makeNav(G,U){const T=G.THREE,W=G.world,ride=G.ride,ban=el('span','turn','<span class="ar"></span><span class="tx"><b></b><i></i></span>');U.hud.turns(ban);const ar=ban.querySelector('.ar'),big=ban.querySelector('b'),small=ban.querySelector('i');
   const N={route:null,goal:null,at:0,mode:'flat'};
   // ribbon
   const M=64,pos=new Float32Array(M*6),along=new Float32Array(M*4),idx=[];for(let i=0;i<M-1;i++)idx.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2);const geo=new T.BufferGeometry;geo.setAttribute('position',new T.BufferAttribute(pos,3).setUsage(T.DynamicDrawUsage));geo.setAttribute('q',new T.BufferAttribute(along,2).setUsage(T.DynamicDrawUsage));geo.setIndex(idx);
@@ -17,13 +17,13 @@ export function makeNav(G,U){const T=G.THREE,W=G.world,ride=G.ride,ban=el('div',
   /** Where on the route is this point: [distance along, distance from]. */
   const seek=(x,z,a,b)=>{const r=N.route,D=r.d,p=r.p;let bd=1e9,at=0;for(let i=0;i<D.length-1;i++){if(D[i+1]<a)continue;if(D[i]>b)break;const ax=p[i*3],az=p[i*3+2],dx=p[i*3+3]-ax,dz=p[i*3+5]-az,L=dx*dx+dz*dz||1;let t=((x-ax)*dx+(z-az)*dz)/L;t=t<0?0:t>1?1:t;const d=Math.hypot(ax+dx*t-x,az+dz*t-z)+Math.max(0,Math.abs(p[i*3+1]-ride.pos.y)-6)*2;if(d<bd){bd=d;at=D[i]+(D[i+1]-D[i])*t}}return[at,bd]};
   let lost=0,asking=false,t1=0,last='';
-  N.set=(route,goal,mode)=>{N.route=route;N.goal=goal;N.mode=mode;N.at=0;lost=0;last='';t1=0;A.i=B.i=C.i=0;const e=route.p.length-3,x=route.p[e],z=route.p[e+2];pin.position.set(x,W.surfaceAt(x,z,route.p[e+1]+1).y,z);pin.visible=mesh.visible=true;laid=-99;ban.classList.add('on')};
-  N.clear=()=>{N.route=N.goal=null;pin.visible=mesh.visible=false;ban.classList.remove('on')};
+  N.set=(route,goal,mode)=>{N.route=route;N.goal=goal;N.mode=mode;N.at=0;lost=0;last='';t1=0;A.i=B.i=C.i=0;const e=route.p.length-3,x=route.p[e],z=route.p[e+2];pin.position.set(x,W.surfaceAt(x,z,route.p[e+1]+1).y,z);pin.visible=mesh.visible=true;laid=-99;U.hud.way(true)};
+  N.clear=()=>{N.route=N.goal=null;pin.visible=mesh.visible=false;U.hud.way(false)};
   N.again=async()=>{if(asking||!N.goal)return;asking=true;const g=N.goal,p=ride.pos,r=await U.atlas.route([p.x,p.z,p.y],[g.x,g.z],N.mode);asking=false;if(r&&N.goal===g){N.set(r,g,N.mode)}lost=0};
-  N.say=()=>{const r=N.route;if(!r)return'';const s=r.steps.find(q=>q.d>N.at+3),left=r.dist-N.at;let a,b,c;if(!s){a=icon.flag;b=left<30?`${N.goal.name}, just here`:`${N.goal.name} in ${metres(left)}`}else{const d=s.d-N.at,turn=s.dir==='back'?'turn around':`${s.dir} ${into(s.name)}`;if(d>230){a=icon.up;b=`Straight on for ${metres(d)}`}else{a=arrow(s.dir);b=d<18?turn[0].toUpperCase()+turn.slice(1):`In ${metres(d)} ${turn}`}}
+  N.say=()=>{const r=N.route;if(!r)return'';const s=r.steps.find(q=>q.d>N.at+3),left=r.dist-N.at;let a,b,c=[`${metres(left)}, ${minutes(r.secs*left/r.dist)} to ${N.goal.name}`,`${metres(left)} to ${N.goal.name}`,`${metres(left)}, ${minutes(r.secs*left/r.dist)}`];if(!s){a=icon.flag;b=left<30?'Just here':`In ${metres(left)}`;c=[N.goal.name,brief(N.goal.name)]}else{const d=s.d-N.at,turn=s.dir==='back'?'turn around':s.dir;if(d>230){a=icon.up;b=`Straight on ${metres(d)}`}else{a=arrow(s.dir);if(s.dir!=='back')c=[into(s.name),into(brief(s.name))];b=d<18?turn[0].toUpperCase()+turn.slice(1):`In ${metres(d)} ${turn}`}}
     // facing the wrong way: say so first
-    P(N.at,A);P(N.at+9,B);const y=Math.atan2(-(B.x-A.x),-(B.z-A.z))-ride.yaw;if(left>25&&Math.cos(y)<-.45){a=icon.back;b='Turn around'}
-    c=`${metres(left)}, ${minutes(r.secs*left/r.dist)} to ${N.goal.name}`;const k=a+b+c;if(k!==last){last=k;ar.innerHTML=a;big.textContent=b;small.textContent=s?c:''}return b};
+    P(N.at,A);P(N.at+9,B);const y=Math.atan2(-(B.x-A.x),-(B.z-A.z))-ride.yaw;if(left>25&&Math.cos(y)<-.45){a=icon.back;b='Turn around';c=[`to ${N.goal.name}`]}
+    if(a!==last){last=a;ar.innerHTML=a}fit(big,b);fit(small,...c);return b};
   N.tick=dt=>{if(!N.route)return;mat.uniforms.t.value+=dt;ring.scale.setScalar(1+.25*Math.sin(G.time*2.4));eye.parent.rotation.y=Math.atan2(G.camera.position.x-pin.position.x,G.camera.position.z-pin.position.z);
     if((t1-=dt)>0)return;t1=.12;const p=ride.pos,r=N.route;let[a,d]=seek(p.x,p.z,N.at-25,N.at+70);if(d>18){const[a2,d2]=seek(p.x,p.z,0,r.dist);if(d2<d-6){a=a2;d=d2}}
     if(d<30){N.at=a;lost=0}else if((lost+=.12)>1.6&&!asking&&ride.speed>.5){N.again();return}

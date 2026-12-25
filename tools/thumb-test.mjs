@@ -8,7 +8,9 @@ const c=await b.newContext({viewport:WAY==='side'?{width:740,height:340}:{width:
 await drawLess(p,15);await p.goto(sv.url+'?nointro');const wait=(f,timeout=120000)=>p.waitForFunction(f,null,{timeout});await wait("window.G&&G.mode==='ride'",120000);
 const cdp=await c.newCDPSession(p);let clock=Date.now()/1000;   // own clock, so that a slow computer still taps twice in time
 const send=(type,x,y,later=.05)=>{clock=Math.max(clock+later,later>1?Date.now()/1000:0);return cdp.send('Input.dispatchTouchEvent',{type,timestamp:clock,touchPoints:x===undefined?[]:[{x,y}]})},inp=()=>p.evaluate('({...G.ride.input})'),ring=()=>p.evaluate("(r=>[r.x,r.y])(document.querySelector('.thumb').getBoundingClientRect())"),is=(i,go,boost)=>i.go===go&&i.boost===boost&&i.brake===0,shot=async n=>{await fresh(p);await p.screenshot({path:`${out}/${n}.jpg`,type:'jpeg',quality:85,timeout:240000})},labels=on=>wait(`(+getComputedStyle(document.querySelector('.thumb')).opacity>.5)===${on}`);
-await labels(true);check('labels while standing',true);await shot(WAY+'-rest');
+await labels(true);check('labels while standing',true);
+const bar=await p.evaluate("(()=>{const b=document.querySelector('.top'),t=b.getBoundingClientRect();return{t:t.top,b:t.bottom,l:t.left,r:innerWidth-t.right,line:[...b.children].every(e=>{const q=e.getBoundingClientRect();return q.top>=t.top&&q.bottom<=t.bottom&&q.right<=t.right}),others:[...document.querySelectorAll('.hud button')].filter(e=>!b.contains(e)).length}})()");
+check('map, way, speed and menu on one line at the top',bar.t<20&&bar.b<80&&bar.l>=0&&bar.r>=0&&bar.line&&!bar.others,JSON.stringify(bar));await shot(WAY+'-rest');
 const run=async(n,x,y)=>{let i;await send('touchStart',x,y,2);i=await inp();check(n+' hold pedals straight',is(i,1,0)&&i.turn===0,JSON.stringify(i));await wait('G.ride.v>.5');await labels(false);check(n+' labels go once riding',true);
   await send('touchMove',x+4,y+3);i=await inp();check(n+' a small tremble does not steer',i.turn==0&&i.go===1);
   await send('touchMove',x+35,y);i=await inp();check(n+' short slide right steers right',i.turn<-.4&&is(i,1,0),i.turn.toFixed(2));
