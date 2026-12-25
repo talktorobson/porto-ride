@@ -6,7 +6,7 @@ import {makeCity} from './city.js';
 import {Ride} from './ride.js';
 import {MODULES} from './modules.js';
 import {makePost} from './post.js';
-import {air,sunMap} from './air.js';
+import {air,sunMap,mood} from './air.js';
 const P=new URLSearchParams(location.search),still=P.has('still'),num=(k,d)=>P.has(k)?+P.get(k):d;
 const plain=()=>{try{return JSON.parse(localStorage.getItem('porto.quality'))==='low'}catch{return false}};
 const canvas=document.getElementById('view');
@@ -32,12 +32,17 @@ async function sky(){
   dir.set(Math.cos(want)*Math.cos(el),Math.sin(el),Math.sin(want)*Math.cos(el));G.sunDir=dir;air(dir);
   hdr.mapping=THREE.EquirectangularReflectionMapping;hdr.needsUpdate=true;const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromEquirectangular(hdr).texture;scene.environmentRotation.y=turn;scene.environmentIntensity=.58;hdr.dispose();
   img.colorSpace=THREE.SRGBColorSpace;img.wrapS=THREE.RepeatWrapping;img.anisotropy=4;
-  const dome=new THREE.Mesh(new THREE.SphereGeometry(1,48,24),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,depthTest:false,fog:false,uniforms:{t:{value:img},turn:{value:turn},haze:{value:new THREE.Color(0xc3d2dc)},sun:{value:dir}},vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position*100.,1.);}',
-    fragmentShader:`varying vec3 d;uniform sampler2D t;uniform float turn;uniform vec3 haze,sun;void main(){vec3 n=normalize(d);float a=atan(n.z,n.x)-turn;float v=.5-asin(n.y)/3.14159265;vec2 uv=vec2(fract(a/6.2831853+.5),1.-v*2048./1100.);vec2 e=vec2(dFdx(uv.x),dFdy(uv.x));if(abs(e.x)>.5||abs(e.y)>.5)e=vec2(0.);vec3 c=textureGrad(t,uv,vec2(e.x,dFdx(uv.y)),vec2(e.y,dFdy(uv.y))).rgb;float g=dot(c,vec3(.3,.55,.15));c*=1.25+3.2*g*g*g;float k=max(dot(n,sun),0.);vec3 hz=haze+vec3(.95,.48,.15)*pow(k,6.);c=mix(hz,c,smoothstep(-.02,.24,n.y));c+=vec3(1.,.72,.42)*(pow(k,24.)*.55+pow(k,160.)*1.6)+vec3(60.,46.,30.)*smoothstep(.99978,.9999,k);gl_FragColor=vec4(c,1.);
+  const dome=new THREE.Mesh(new THREE.SphereGeometry(1,48,24),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,depthTest:false,fog:false,uniforms:{t:{value:img},turn:{value:turn},haze:mood.haze,night:sunMap.uNight,cloud:mood.cloud,sun:{value:dir}},vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position*100.,1.);}',
+    fragmentShader:`varying vec3 d;uniform sampler2D t;uniform float turn;uniform vec3 haze,sun;uniform float night,cloud;
+float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+void main(){vec3 n=normalize(d);float a=atan(n.z,n.x)-turn;float v=.5-asin(n.y)/3.14159265;vec2 uv=vec2(fract(a/6.2831853+.5),1.-v*2048./1100.);vec2 e=vec2(dFdx(uv.x),dFdy(uv.x));if(abs(e.x)>.5||abs(e.y)>.5)e=vec2(0.);vec3 c=textureGrad(t,uv,vec2(e.x,dFdx(uv.y)),vec2(e.y,dFdy(uv.y))).rgb;float g=dot(c,vec3(.3,.55,.15));c*=1.25+3.2*g*g*g;float k=max(dot(n,sun),0.);vec3 hz=haze+vec3(.95,.48,.15)*pow(k,6.);c=mix(hz,c,smoothstep(-.02,.24,n.y));c+=vec3(1.,.72,.42)*(pow(k,24.)*.55+pow(k,160.)*1.6)+vec3(60.,46.,30.)*smoothstep(.99978,.9999,k);
+if(cloud>0.){vec2 q=n.xz/(max(n.y,0.)+.22);float m=vn(q*.9)*.5+vn(q*2.1+3.)*.3+vn(q*4.7+9.)*.2;vec3 o=haze*mix(1.18,.72,smoothstep(.25,.8,m));c=mix(c,mix(haze*.95,o,smoothstep(.0,.3,n.y)),smoothstep(0.,.75,cloud)*mix(.86,1.,cloud));}
+if(night>0.){vec3 o=mix(vec3(.030,.030,.042),vec3(.004,.007,.018),smoothstep(-.02,.55,n.y));o+=vec3(.05,.028,.012)*exp(-max(n.y,0.)*9.);vec2 q=vec2(atan(n.z,n.x)*180.,asin(n.y)*200.),g=floor(q);float s=h(g);vec2 e=fract(q)-.5-(vec2(h(g+7.),h(g+13.))-.5)*.6;o+=vec3(.8,.88,1.)*step(.985,s)*smoothstep(.16,.02,length(e*vec2(cos(asin(n.y)),1.)))*(.2+1.2*h(g+3.))*smoothstep(.03,.3,n.y);c=mix(c,o+c*.006,night);}
+gl_FragColor=vec4(c,1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }`}));dome.frustumCulled=false;dome.renderOrder=-1000;scene.add(dome);G.dome=dome;
-  scene.add(new THREE.HemisphereLight(0xdfe6f0,0xa8886a,.26));   // light bounced between warm façades
+  scene.add(G.hemi=new THREE.HemisphereLight(0xdfe6f0,0xa8886a,.26));   // light bounced between warm façades
   scene.fog=new THREE.FogExp2(0xc3d2dc,.00021);
   const sun=G.sun=new THREE.DirectionalLight(0xffcb92,8.2);sun.castShadow=true;const s=sun.shadow;s.mapSize.set(G.touch?2048:4096,G.touch?2048:4096);const r=G.shadowR=G.touch?62:95;Object.assign(s.camera,{left:-r,right:r,top:r,bottom:-r,near:10,far:900});s.bias=-.0006;s.normalBias=G.touch?.11:.08;s.radius=2.2;scene.add(sun,sun.target);
 }

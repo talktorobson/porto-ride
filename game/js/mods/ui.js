@@ -1,4 +1,5 @@
 // The interface: opening, riding display, map and way finding, finds, menu, touch.
+import {SKIES} from './weather.js';
 import {el,esc,icon,store,QUALITY,quality,setQuality} from './ui/shell.js';
 import {makeIntro} from './ui/intro.js';
 import {makeHud} from './ui/hud.js';
@@ -29,9 +30,9 @@ export async function init(G){
     U.openMap=o=>{if(G.mode==='intro'){if(o?.start)map.show(o);return}if(menu.classList.contains('on'))menu.classList.remove('on');busy('map');map.show(o)};
     U.jump=d=>{if(G.mode==='intro')return U.begin(d);nav.clear();U.blink(()=>{calm();G.ride.dock(d.x,d.z,d.y);G.ride.lookX=G.ride.lookY=0;U.toast(d.name,'Here is your bike. Mind the hills.','',5)},()=>G.streams.idle)};
     // menu
-    const menu=el('div','menu');root.append(menu);U.dress=()=>{const q=(k,t,on,extra='')=>`<button data-do="${k}" aria-pressed="${!!on}" ${extra}>${t}</button>`;menu.innerHTML=`<div><h2>Taking a breath</h2>${q('resume','Ride on')}${q('map','Map')}${q('start','Start somewhere else')}${q('dock','Bike docks')}<p class="row"><span>Sound</span>${q('on','On',!U.muted)}${q('off','Off',U.muted)}</p><p class="row"><span>Picture</span>${Object.entries(QUALITY).map(([k,v])=>q('q-'+k,v.name,G.quality===k)).join('')}</p><p class="foot">${finds.got.size} of ${finds.total} small stories found. <a href="credits.html">Credits</a></p></div>`};
+    const menu=el('div','menu');root.append(menu);U.dress=()=>{const q=(k,t,on,extra='')=>`<button data-do="${k}" aria-pressed="${!!on}" ${extra}>${t}</button>`;menu.innerHTML=`<div><h2>Taking a breath</h2>${q('resume','Ride on')}${q('map','Map')}${q('start','Start somewhere else')}${q('dock','Bike docks')}<p class="row"><span>Sound</span>${q('on','On',!U.muted)}${q('off','Off',U.muted)}</p><p class="row"><span>Picture</span>${Object.entries(QUALITY).map(([k,v])=>q('q-'+k,v.name,G.quality===k)).join('')}</p><p class="row"><span>Sky</span>${Object.entries(SKIES).map(([k,v])=>q('s-'+k,v.name,(G.sky||'evening')===k)).join('')}</p><p class="foot">${finds.got.size} of ${finds.total} small stories found. <a href="credits.html">Credits</a></p></div>`};
     U.pause=()=>{if(G.mode!=='ride')return;busy('pause');U.dress();menu.classList.add('on');menu.querySelector('button').focus({preventScroll:true})};const wake=()=>{menu.classList.remove('on');U.resume()};
-    menu.onclick=e=>{const d=e.target.closest('button')?.dataset.do;if(!d){if(e.target===menu)wake();return}if(d==='resume')wake();else if(d==='map')U.openMap();else if(d==='dock')U.openMap({docks:true});else if(d==='start')U.openMap({start:true});else if(d==='on'||d==='off')U.mute(d==='off');else if(d.startsWith('q-')){setQuality(G,d.slice(2));store.set('quality',d.slice(2));U.dress()}};
+    menu.onclick=e=>{const d=e.target.closest('button')?.dataset.do;if(!d){if(e.target===menu)wake();return}if(d==='resume')wake();else if(d==='map')U.openMap();else if(d==='dock')U.openMap({docks:true});else if(d==='start')U.openMap({start:true});else if(d==='on'||d==='off')U.mute(d==='off');else if(d.startsWith('s-')){G.setSky?.(d.slice(2));store.set('sky',d.slice(2));U.dress()}else if(d.startsWith('q-')){setQuality(G,d.slice(2));store.set('quality',d.slice(2));U.dress()}};
     // keys
     G.on('key',c=>{if(G.mode==='intro'){if(map.open){if(c==='Escape')map.close();return}if(!/^(Alt|Control|Meta|Tab|F\d)/.test(c)&&document.activeElement?.tagName!=='BUTTON')intro?.key?.();return}
       if(c==='KeyN')U.mute(!U.muted);

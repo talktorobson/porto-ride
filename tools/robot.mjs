@@ -1,10 +1,9 @@
 // node tools/robot.mjs [riders] [seconds] — robots ride the real physics without drawing and report where they get stuck, fall or bump.
-import {createRequire} from 'module';import http from 'http';import fs from 'fs';import path from 'path';
-const {chromium}=createRequire('/opt/node-tools/')('playwright');const N=+(process.argv[2]||40),S=+(process.argv[3]||150),root=path.resolve(path.dirname(new URL(import.meta.url).pathname),'../game');
-const T={'.html':'text/html','.js':'text/javascript','.json':'application/json','.webp':'image/webp','.css':'text/css'};
-const sv=http.createServer((r,s)=>{fs.readFile(path.join(root,decodeURIComponent(r.url.split('?')[0]).replace(/\/$/,'/index.html')),(e,d)=>{if(e){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':T[path.extname(r.url.split('?')[0])||'.html']||'application/octet-stream'});s.end(d)})}).listen(0);
-const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']}),p=await b.newPage({viewport:{width:200,height:120}});p.on('pageerror',e=>console.log('pageerror',e.message));
-await p.goto(`http://localhost:${sv.address().port}/?still=1&skip=traffic,people,river,facades,sound,ui,bike,green&x=0&z=0`);await p.waitForFunction('window.__ready',null,{timeout:120000});
+// Fails when they ride far worse than on 2026-12-25 (16 riders, 60 seconds: 23.1 km/h, stuck 5 times, 4 jumps), or when a page error appears.
+import {serve,launch} from './browser.mjs';
+const N=+(process.argv[2]||40),S=+(process.argv[3]||150);
+const sv=await serve(),b=await launch(),p=await b.newPage({viewport:{width:200,height:120}});let bad=0;p.on('pageerror',e=>{bad++;console.log('pageerror',e.message)});
+await p.goto(`${sv.url}?still=1&skip=traffic,people,river,facades,sound,ui,bike,green&x=0&z=0`);await p.waitForFunction('window.__ready',null,{timeout:120000});
 const r=await p.evaluate(async([N,S])=>{const G=window.G,W=G.world,n=W.net,{Ride}=await import('./js/ride.js'),{rng}=await import('./js/lib.js'),{loadPack}=await import('./js/lib.js');
   G.streams.list=G.streams.list.filter(o=>['solid','masks'].includes(o.name));
   // joints: which pieces meet where
@@ -28,3 +27,4 @@ const r=await p.evaluate(async([N,S])=>{const G=window.G,W=G.world,n=W.net,{Ride
   return{out,tot,grid:W.solid.size}},[N,S]);
 const c={};for(const o of r.out){const k=o[0]+' '+o[1]+' '+Math.round(o[2]/15)+' '+Math.round(o[3]/15);(c[k]??=[0,o])[0]++}
 console.log(`rode ${(r.tot.m/1000).toFixed(1)} km, average ${(r.tot.m/r.tot.s*3.6).toFixed(1)} km/h, stuck ${r.out.filter(o=>o[0]==='stuck').length}, jumps ${r.out.filter(o=>o[0]==='jump').length}`);for(const [n,o] of Object.values(c).sort((a,b)=>b[0]-a[0]).slice(0,40))console.log(n,JSON.stringify(o));await b.close();sv.close();
+const kmh=r.tot.m/r.tot.s*3.6,often=r.out.length/(r.tot.m/1000);if(!(kmh>18)){bad++;console.log('FAIL too slow, 18 km/h is the least')}if(!(often<4)){bad++;console.log('FAIL stuck or thrown '+often.toFixed(1)+' times a km, 4 is the most')}process.exitCode=bad?1:0;
