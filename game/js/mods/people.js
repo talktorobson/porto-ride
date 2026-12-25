@@ -227,7 +227,7 @@ export async function init(G){
     const down=into>2.8&&all.reduce((n,q)=>n+(q.fall?1:0),0)<MOST;ride.hit(into,-nx,-nz,{kind:'person',x:p.x,z:p.z});
     if(down){const hard=into>6.9,wx=(p.wx||0)*(p.v>.1),wz=(p.wz||0)*(p.v>.1),sp=into*(hard?.68:.6),up=Math.min(2.1,into*.17),low=rnd()*.35+.1,turn=(rnd()-.5)*.5+side*.6;
       // hit at the height of the bars: the legs lag or lead, one shoulder goes first
-      C.drop(p,(h,i)=>{const k=1+(1-h)*(h>1?.35:low),t=(i>=3&&i<=5||i>=9&&i<=12?1:i>=6&&i<=8||i>=13&&i<=16?-1:0)*turn;return[nx*sp*(k+t*.35)+wx,up*(.6+h*.4)+rnd()*.3,nz*sp*(k+t*.35)+wz]});p.fall.rest=hard?2.6+rnd()*1.4:.9+rnd()*.8;p.fall.hard=hard;p.push=0;p.act=null;p.fl=p.bend=0;if(rnd()<.8)cry(p,'hurt')}
+      C.drop(p,(h,i)=>{const k=1+(1-h)*(h>1?.35:low),t=(i>=3&&i<=5||i>=9&&i<=12?1:i>=6&&i<=8||i>=13&&i<=16?-1:0)*turn;return[nx*sp*(k+t*.35)+wx,up*(.6+h*.4)+rnd()*.3,nz*sp*(k+t*.35)+wz]});p.fall.rest=hard?2.6+rnd()*1.4:.9+rnd()*.8;p.fall.hard=hard;p.push=0;p.act=null;p.fl=p.bend=0;cry(p,'hurt')}
     else{p.sway=1;p.swX=nx;p.swZ=nz;p.swK=clamp(into*.3,.3,1);p.alarm=2;cry(p,'brush')}
     for(const q of all)if(q!==p&&Math.hypot(q.x-p.x,q.z-p.z)<15)q.alarm=Math.max(q.alarm||0,5);return true};
   // ---- the street reacts: startled, then some stare, some film and somebody comes to help. p.act={k: help, film or stare, at: where they look, t: seconds, end}

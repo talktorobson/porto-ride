@@ -122,7 +122,7 @@ export async function init(G){
   // ---- after a crash: the driver who was hit stops, puts the hazard lights on, honks and has something to say; others slow down to look
   let wreck=null;
   G.on('crash',e=>{if(e.speed<2.8)return;wreck={x:e.x,z:e.z,t:20};const c=e.car;if(c&&!c.parked&&!c.railed&&c.path&&!(c.shock>0)){c.shock=e.hard?11:7;c.told=0;c.shot=c.shock}});
-  function shocked(c,dt){c.shock-=dt;const t=c.shot-c.shock;c.v=Math.max(0,c.v-8.5*dt);c.brake=1;c.wait=1;if(!c.told&&t>.7){c.told=1;G.emit('horn',{x:c.x,y:c.y+1,z:c.z,kind:c.n})}if(c.told===1&&t>1.9){c.told=2;G.emit('say',{text:line('driver',rnd),kind:'driver',by:c,woman:c.id%5<2,old:false,x:c.x,y:c.y+1.2,z:c.z})}
+  function shocked(c,dt){c.shock-=dt;const t=c.shot-c.shock;c.v=Math.max(0,c.v-8.5*dt);c.brake=1;c.wait=1;if(!c.told&&t>.7){c.told=1;G.emit('horn',{x:c.x,y:c.y+1,z:c.z,kind:c.n})}if(c.told===1&&t>1.5){c.told=2;G.emit('say',{text:line('driver',rnd),kind:'driver',by:c,woman:c.id%5<2,old:false,x:c.x,y:c.y+1.2,z:c.z})}
     c.s+=c.v*dt;c.spin=(c.spin-c.v*dt/c.d.r)%YAW;place(c)}
   /** Both sides blinking: 6 is amber in the vehicle shader. */
   const lamps=c=>c.shock>0&&G.time*1.5%1<.5?6:c.brake+2;

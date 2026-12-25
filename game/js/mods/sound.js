@@ -7,8 +7,8 @@ const wait=()=>new Promise(r=>setTimeout(r,0));
 /** The instrument itself. Works on a live or an offline audio context, so it can be measured. */
 export class Voices{
   constructor(ctx,offline){this.c=ctx;this.off=offline;const c=ctx,g=v=>{const n=c.createGain();n.gain.value=v;return n};
-    this.master=g(0);const lim=c.createDynamicsCompressor();lim.threshold.value=-9;lim.knee.value=6;lim.ratio.value=14;lim.attack.value=.003;lim.release.value=.18;const trim=g(.8);const ears=this.ears=c.createBiquadFilter();ears.type='lowpass';ears.frequency.value=20000;ears.Q.value=.2;this.master.connect(ears).connect(lim).connect(trim).connect(c.destination);
-    const near=this.earsNear=c.createBiquadFilter();near.type='lowpass';near.frequency.value=20000;near.Q.value=.2;this.mouths=g(0);this.mouths.connect(near).connect(lim);
+    this.master=g(0);const lim=c.createDynamicsCompressor();lim.threshold.value=-9;lim.knee.value=6;lim.ratio.value=14;lim.attack.value=.003;lim.release.value=.18;const trim=g(.8);const ears=this.ears=c.createBiquadFilter();ears.type='lowpass';ears.frequency.value=20000;ears.Q.value=.2;const street=this.street=g(1);this.master.connect(ears).connect(street).connect(lim).connect(trim);const last=c.createDynamicsCompressor();last.threshold.value=-3;last.knee.value=0;last.ratio.value=20;last.attack.value=.001;last.release.value=.08;const out=g(.88);trim.connect(last).connect(out).connect(c.destination);
+    const near=this.earsNear=c.createBiquadFilter();near.type='lowpass';near.frequency.value=20000;near.Q.value=.2;this.mouths=g(0);const keep=c.createDynamicsCompressor();keep.threshold.value=-10;keep.knee.value=8;keep.ratio.value=8;keep.attack.value=.004;keep.release.value=.12;this.mouths.connect(near).connect(keep).connect(last);   // voices have a way out of their own, so a crash cannot push them down
     this.wheels=g(1);this.air=g(1);this.wheels.connect(this.master);this.air.connect(this.master);this.wet=g(1);this.buf={};this.L={};this.ready=false}
   mono(sec,f,peak=.7){const n=Math.round(sec*this.c.sampleRate),b=this.c.createBuffer(1,n,this.c.sampleRate),d=b.getChannelData(0);f(d,n,this.c.sampleRate);let m=0;for(let i=0;i<n;i++)m=Math.max(m,Math.abs(d[i]));if(m>0)for(let i=0;i<n;i++)d[i]*=peak/m;return b}
   /** Loops and notes are computed in a worker (this same file), or here if that fails. */
@@ -65,9 +65,14 @@ export class Voices{
   out(gain,pan=0,wet=0,lp=0,dest=this.air){const c=this.c,g=c.createGain();g.gain.value=gain;let n=g;if(lp){const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;f.Q.value=.3;n.connect(f);n=f}const p=c.createStereoPanner();p.pan.value=clamp(pan,-1,1);n.connect(p);p.connect(dest);if(wet){const w=c.createGain();w.gain.value=wet;p.connect(w).connect(this.wet)}return g}
   partial(dest,t,f,a,d,attack=.002){const o=this.c.createOscillator(),g=this.c.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+attack);g.gain.exponentialRampToValueAtTime(a*.001,t+d);o.connect(g).connect(dest);o.start(t);o.stop(t+d+.02)}
   shot(dest,t,buf,rate=1,at=0,len=1){const s=this.c.createBufferSource();s.buffer=this.buf[buf];s.playbackRate.value=rate;const g=this.c.createGain();g.gain.setValueAtTime(1,t);g.gain.exponentialRampToValueAtTime(.001,t+len);s.connect(g).connect(dest);s.start(t,at,len*rate+.05);return s}
+  /** Somebody speaks: how loud, from which side, how much air in between. Returns the parts that move with the person. */
+  speak(buffer,{gain,pan,air,rate=1,at=0}){const c=this.c,src=c.createBufferSource(),f=c.createBiquadFilter(),vol=c.createGain(),p=c.createStereoPanner(),w=c.createGain();src.buffer=buffer;src.playbackRate.value=rate;f.type='lowpass';f.Q.value=.3;f.frequency.value=air;vol.gain.value=gain;p.pan.value=pan;w.gain.value=.16;
+    src.connect(f).connect(vol).connect(p).connect(this.mouths);p.connect(w).connect(this.wet);src.start(at);return{src,f,vol,p,end(){p.disconnect();w.disconnect()}}}
+  /** The street steps back while somebody shouts or helps, 1 is as usual. */
+  duck(v,t=this.c.currentTime){this.street.gain.setTargetAtTime(v,t,v<1?.05:.35)}
   /** Stunned: everything far away for a while, and a thin ringing. */
   stun(){const t=this.c.currentTime,f=this.ears.frequency;f.cancelScheduledValues(t);f.setValueAtTime(420,t);f.setValueAtTime(420,t+1.5);f.exponentialRampToValueAtTime(20000,t+5);
-    const n=this.earsNear.frequency;n.cancelScheduledValues(t);n.setValueAtTime(1500,t);n.exponentialRampToValueAtTime(20000,t+3);   // what people say stays clear enough to follow
+    const n=this.earsNear.frequency;n.cancelScheduledValues(t);n.setValueAtTime(3800,t);n.exponentialRampToValueAtTime(20000,t+3);   // what people say stays clear enough to follow
     const o=this.c.createOscillator(),g=this.c.createGain();o.frequency.value=3150;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.022,t+.15);g.gain.exponentialRampToValueAtTime(.0004,t+4.2);o.connect(g).connect(this.ears.context.destination);if(this.master.gain.value<.05)g.gain.cancelScheduledValues(t),g.gain.setValueAtTime(0,t);o.start(t);o.stop(t+4.3)}
   tower(dest,t,f,a,d){for(const[r,k,l]of[[.5,.45,1],[1,.5,.62],[1.19,.42,.5],[1.5,.16,.34],[2,.55,.42],[2.51,.18,.22],[2.66,.16,.2],[3.01,.2,.17],[4.12,.12,.1]]){this.partial(dest,t,f*r*(1+.0009*Math.sin(r*9)),a*k*.45,d*l,.004);if(r<2.1)this.partial(dest,t,f*r*1.0022,a*k*.2,d*l*.9,.004)}}
   play(name,o={}){if(!this.ready)return false;const c=this.c,t=Math.max(o.at||0,c.currentTime)+.01,R=Math.random,g=o.gain??1,pan=o.pan||0,far=o.far||0;
@@ -111,8 +116,10 @@ export async function init(G){
   let muted=false;try{muted=localStorage.getItem('porto.muted')==='1'}catch{}
   let ctx=null,V=null,tried=false;const st={speed:0,surface:'asphalt',pedal:0,brake:0,boost:0,riding:false,air:false,water:0,waterPan:0,town:.3,time:0};
   const level=()=>muted?0:G.mode==='pause'?.25:G.mode==='map'?.55:1;let lv=-1;
-  const api=G.sound={get muted(){return muted},get context(){return ctx},setMuted(b){b=!!b;if(b===muted)return;muted=b;try{localStorage.setItem('porto.muted',b?'1':'0')}catch{}G.emit('muted',b);if(!b)start()},play(n,o){return !muted&&V?!!V.play(n,o):false}};
-  const start=()=>{if(G.still)return;if(ctx){if(ctx.state!=='running'&&!document.hidden)ctx.resume();return}if(tried)return;tried=true;const A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{ctx=new A({latencyHint:'interactive'})}catch{return}ctx.resume();V=new Voices(ctx);G.sound.voices=V;V.build().catch(e=>console.warn('sound',e))};
+  const api=G.sound={get muted(){return muted},get context(){return ctx},setMuted(b){b=!!b;if(b===muted)return;muted=b;try{localStorage.setItem('porto.muted',b?'1':'0')}catch{}session();G.emit('muted',b);if(!b)start()},play(n,o){return !muted&&V?!!V.play(n,o):false}};
+  // an iPhone switched to silent mutes sound made in the page unless the page says that it plays media. With the sound off here, other music goes on undisturbed
+  const session=()=>{try{if(navigator.audioSession)navigator.audioSession.type=muted?'auto':'playback'}catch{}};
+  const start=()=>{if(G.still)return;if(ctx){if(ctx.state!=='running'&&!document.hidden)ctx.resume();return}if(tried)return;tried=true;const A=window.AudioContext||window.webkitAudioContext;if(!A)return;session();try{ctx=new A({latencyHint:'interactive'})}catch{return}ctx.resume();V=new Voices(ctx);G.sound.voices=V;V.build().catch(e=>console.warn('sound',e))};
   for(const e of['pointerdown','pointerup','keydown','touchend'])addEventListener(e,start,{passive:true});
   document.addEventListener('visibilitychange',()=>{if(ctx)document.hidden?ctx.suspend():ctx.resume()});
   // when the menus are there, M is the map and they do the muting themselves
