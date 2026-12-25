@@ -240,21 +240,30 @@ export async function init(G){
   let S=null;
   const faces=p=>Math.atan2(-(p.act.at.x-p.x),-(p.act.at.z-p.z)),turn=(p,to,k)=>{const d=to-p.yaw;p.yaw+=Math.atan2(Math.sin(d),Math.cos(d))*k};
   G.on('crash',e=>{if(e.speed<2.8)return;S={x:e.kind==='person'?e.x:P.x,z:e.kind==='person'?e.z:P.z,t:0,hard:e.hard,said:false,set:false,down:null}});
+  /** Nothing solid between a person and the place they would walk to in a straight line. */
+  const clear=(p,at)=>{const d=Math.hypot(at.x-p.x,at.z-p.z);for(let k=.4;k<d-1;k+=.4){const x=p.x+(at.x-p.x)*k/d,z=p.z+(at.z-p.z)*k/d;if(solid(x,p.y+.3,z,.26).hit||G.traffic?.at(x,z,.3))return false}return true};
   /** Who does what: decided a moment after the crash, when it is clear who lies there. */
   function roles(){S.set=true;const down=S.down=all.find(p=>p.fall&&Math.hypot(p.x-S.x,p.z-S.z)<6)||null,at=down||(ride.fall?(G.drama?.on?G.me:P):S),near=all.filter(p=>!p.fall&&!p.act&&Math.hypot(p.x-S.x,p.z-S.z)<15&&Math.abs(p.y-P.y)<3).sort((a,b)=>Math.hypot(a.x-S.x,a.z-S.z)-Math.hypot(b.x-S.x,b.z-S.z));
-    let helpers=all.some(p=>p.act?.k==='help'&&p.act.at===at)||!(down||ride.fall)?0:1,films=(S.hard?4:2)-(G.touch?1:0);const mate=down&&near.find(p=>p.mate===down||down.mate===p);if(mate&&helpers)near.unshift(...near.splice(near.indexOf(mate),1));
+    let helpers=all.some(p=>p.act?.k==='help'&&p.act.at===at)||!(down||ride.fall)?0:1,films=(S.hard?4:2)-(G.touch?1:0);const can=p=>!p.sit&&!(p.hurt>0)&&Math.hypot(p.x-S.x,p.z-S.z)<9&&clear(p,at),mate=helpers?near.find(p=>down&&(p.mate===down||down.mate===p)&&can(p))||near.find(can):null;if(mate)near.unshift(...near.splice(near.indexOf(mate),1));
     for(const p of near){const g=Math.hypot(p.x-S.x,p.z-S.z);let k='stare';if(helpers&&!p.sit&&g<9&&!(p.hurt>0)){helpers--;k='help'}else if(films>0&&!p.sit&&g>2.5&&rnd()<.45){films--;k='film'}else if(rnd()>(S.hard?.95:.7)-g*.02)continue;
       p.act={k,at,t:-rnd()*.3-g*.02,end:k==='help'?22:(S.hard?9:5)+rnd()*(k==='film'?12:7),y0:p.yaw};if(g<11&&k!=='help')p.fl=.75+rnd()*.3}
     // two who walk together stop together
     for(const p of all)if(p.mate&&!p.fall&&!p.mate.fall){const m=p.mate;if(p.act&&!m.act&&!m.fall)m.act={...p.act,k:'stare'};else if(m.act&&!p.act)p.act={...m.act,k:'stare'}}}
   /** One step of a reaction. True: nothing else moves this person now. */
   function acts(p,g,dt){const a=p.act;a.t+=dt;p.wx=p.wz=0;if(a.t<0)return false;const d=Math.hypot(a.at.x-p.x,a.at.z-p.z);
-    if(a.k==='help'){const lying=a.at.rider?a.at.fall&&a.at.fall.at!=='rise':S?.down?!!S.down.fall:!!ride.fall,near=1.05;if(lying&&a.there)a.end=Math.max(a.end,a.t+2);let sp=0;if(!lying&&!a.up){a.up=1;a.end=Math.min(a.end,a.t+2.6);if(a.spoke)cry(p,'helped')}
+    if(a.k==='help'){const lying=a.at.rider?a.at.fall&&a.at.fall.at!=='rise':S?.down?!!S.down.fall:!!ride.fall,near=a.near||1.05;if(lying&&a.there)a.end=Math.max(a.end,a.t+2);let sp=0;if(!lying&&!a.up){a.up=1;a.end=Math.min(a.end,a.t+2.6);if(a.spoke)cry(p,'helped')}
       if(d>near+(a.there?.5:0)&&!a.up){a.there=0;sp=Math.min(2.5,(d-near)*2.5+.3)}else if(!a.up){a.there=1;if(!a.spoke){a.spoke=1;cry(p,'help')}}
       p.bend=clamp((p.bend||0)+(a.there&&!a.up&&p.rs<.3?dt*1.7:-dt*1.9),0,1);const x=(a.at.x-p.x)/(d||1)*sp,z=(a.at.z-p.z)/(d||1)*sp;p.v+=(sp-p.v)*Math.min(1,dt*7);const k=p.v/(sp||1);if(sp){p.x+=x*k*dt;p.z+=z*k*dt;if((a.jam=(a.jam||0)+dt)>7){a.k='stare'}}
       if(g<.8&&!ride.fall&&g>.01){p.x+=(p.x-P.x)/g*dt*1.5;p.z+=(p.z-P.z)/g*dt*1.5}}
     else{p.v=0;p.bend=Math.max(0,(p.bend||0)-dt*2);if(p.fl>0&&!p.sit&&d<8&&d>.1){const s=p.fl*1.1*dt;p.x-=(a.at.x-p.x)/d*s;p.z-=(a.at.z-p.z)/d*s}}
-    if(!p.sit)turn(p,faces(p),Math.min(1,dt*(a.k==='help'?8:5)));const c=solid(p.x,p.y+.3,p.z,.26);if(c.hit){p.x=c.x;p.z=c.z}
+    if(!p.sit)turn(p,faces(p),Math.min(1,dt*(a.k==='help'?8:5)));const c=solid(p.x,p.y+.3,p.z,.26);
+    if(c.hit){const nx=c.x-p.x,nz=c.z-p.z,n=Math.hypot(nx,nz);p.x=c.x;p.z=c.z;
+      if(a.k==='help'&&d<1.9)a.near=1.9;   // blocked, but within reach: close enough to help
+      // somebody with a free way takes over from a helper who is cut off, by a railing for example
+      if(a.k==='help'&&!a.near&&!a.there&&!a.up&&!(a.ask>a.t)){a.ask=a.t+.6;const q=all.filter(q=>q!==p&&!q.fall&&!q.sit&&!(q.hurt>0)&&q.act?.k!=='help'&&Math.hypot(q.x-a.at.x,q.z-a.at.z)<12&&Math.abs(q.y-p.y)<2&&clear(q,a.at)).sort((m,n)=>Math.hypot(m.x-a.at.x,m.z-a.at.z)-Math.hypot(n.x-a.at.x,n.z-a.at.z))[0];
+        if(q){q.act={k:'help',at:a.at,t:0,end:22,y0:q.act?.y0??q.yaw};q.fl=0;a.k='stare';a.end=a.t+8}}
+      // a helper walks round what stands in the way: along its edge, and the other way after a while without luck
+      if(a.k==='help'&&!a.near&&!a.there&&!a.up&&n>1e-4){const tx=-nz/n,tz=nx/n;a.side||=tx*(a.at.x-p.x)+tz*(a.at.z-p.z)<0?-1:1;if((a.round=(a.round||0)+dt)>2.2){a.round=0;a.side*=-1}p.x+=tx*a.side*1.9*dt;p.z+=tz*a.side*1.9*dt}}
     p.ty=floor(p.x,p.z,p.y);p.y+=(p.ty-p.y)*Math.min(1,dt*9);
     if(a.t>a.end||d>24){p.act=null;p.y0=a.y0;if(p.clip?.name==='photo')p.ct=Math.max(p.ct,p.clip.len-.36)}return true}
   const solid=(x,y,z,r)=>{const c=W.collide(x,z,y,r);for(const o of G.obstacles||[]){if(y>o.y+1.35||y<o.y-1)continue;const dx=c.x-o.x,dz=c.z-o.z,d=Math.hypot(dx,dz),m=o.r+r*.5;if(d<m&&d>.01){c.x+=dx/d*(m-d);c.z+=dz/d*(m-d);c.hit=true}}return c};
