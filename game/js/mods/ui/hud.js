@@ -2,9 +2,11 @@
 import {el,icon,fit,brief} from './shell.js';
 import {hoodAt} from './data.js';
 const cap=(k,name=k)=>`<kbd data-k="${k}">${name}</kbd>`,row=(k,t,name)=>`<li data-r="${k}">${cap(k,name)}<span>${t}</span></li>`;
+// drawn, because the font has no arrows to the side
+const arr=(turn,say)=>`<svg viewBox="0 0 16 16" role="img" aria-label="${say}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path transform="rotate(${turn} 8 8)" d="M8 13.500V3M3.500 7 8 2.500 12.500 7"/></svg>`,UP=arr(0,'up arrow');
 /** How to play with a keyboard: the riding keys as they lie under the left hand, the others as a list. */
-const GUIDE=`<div class="guide" role="group" aria-label="How to ride"><div class="ways4"><span class="w">Pedal</span>${cap('W','W / ↑')}<span class="a">Left</span>${cap('A','A / ←')}${cap('S','S / ↓')}${cap('D','D / →')}<span class="d">Right</span><span class="s">Brake, back up</span></div>
-<ul>${row('Shift','Hold with W to go faster')}${row('B','Ring the bell, or tap W twice')}${row('C','Look back')}</ul><ul>${row('M','Map and directions')}${row('E','Jump to a bike dock')}${row('Esc','Menu')}${row('R','Fix the bike')}</ul><p>Hold <b>W</b> or <b>↑</b> to start riding.</p></div>`;
+const GUIDE=`<div class="guide" role="group" aria-label="How to ride"><div class="ways4"><span class="w">Pedal</span>${cap('W','W / '+UP)}<span class="a">Left</span>${cap('A','A / '+arr(270,'left arrow'))}${cap('S','S / '+arr(180,'down arrow'))}${cap('D','D / '+arr(90,'right arrow'))}<span class="d">Right</span><span class="s">Brake, back up</span></div>
+<ul>${row('Shift','Hold with W to go faster')}${row('B','Ring the bell, or tap W twice')}${row('C','Look back')}</ul><ul>${row('M','Map and directions')}${row('E','Jump to a bike dock')}${row('Esc','Menu')}${row('R','Fix the bike')}</ul><p>Hold <b>W</b> or ${UP} to start riding.</p></div>`;
 export function makeHud(G,U){const W=G.world,ride=G.ride,h=el('div','hud',`<div class="top"><button class="where"><canvas class="mini" role="img" aria-label="Open the big map"></canvas><span class="words"><b class="street"></b><span class="at"></span></span></button>
 <div class="slope"><svg viewBox="0 0 40 24" aria-hidden="true"><path d="M3 20h34" class="base"/><path d="M3 20h34" class="ramp"/></svg><span></span></div><div class="speed"><b>0</b><span>km/h</span></div><button class="men" aria-label="Menu">${icon.menu}</button></div>
 ${GUIDE}`);
