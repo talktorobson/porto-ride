@@ -112,7 +112,7 @@ export async function init(G){
     for(let q=0;q<reach;q+=1.6){const p=along(c,c.s+c.d.hl+q),X=p.x-p.uz*(c.lat||0),Z=p.z+p.ux*(c.lat||0);
       for(const o of L){const dx=X-o.x,dz=Z-o.z,sx=-Math.sin(o.yaw),sz=-Math.cos(o.yaw),a=Math.abs(dx*sx+dz*sz),b=Math.abs(dx*sz-dz*sx);if(a<o.d.hl+.5&&b<o.d.hw+hw*.95&&q<best){best=q;who=o}else if(o.v>.5&&(c.railed?o.railed&&c.id>o.id:o.railed||c.id>o.id)&&Math.abs(sx*fx+sz*fz)<(c.railed?.999:2)){const t=(q+c.d.hl)/Math.max(c.v,2.5),X2=dx-o.vx*t,Z2=dz-o.vz*t;if(t<5&&Math.abs(X2*sx+Z2*sz)<o.d.hl+1.6&&Math.abs(X2*sz-Z2*sx)<o.d.hw+hw+.4&&q<best){best=q;who=o}}}
       if(rs&&(Math.hypot(X-P.x,Z-P.z)<hw+.75||ride.v>4&&Math.hypot(X-P.x+Math.sin(ride.yaw)*ride.v*.55,Z-P.z+Math.cos(ride.yaw)*ride.v*.55)<hw+.6)&&Math.abs(P.y-c.y)<3&&q<best){best=q;who=ride}
-      if(G.walkers&&!c.railed&&q<16&&c.wait<5)for(const w of G.walkers)if(Math.abs(w.x-X)<hw+.35&&Math.abs(w.z-Z)<hw+.35&&q<best){best=q;who=w}
+      if(G.walkers&&!c.railed&&q<16)for(const w of G.walkers)if((c.wait<5||w.fall)&&Math.abs(w.x-X)<hw+.35&&Math.abs(w.z-Z)<hw+.35&&q<best){best=q;who=w}
       if(best<1e9)break}
     c.who=who;return best}
   /** Metres to swing out (right is plus) so that parked cars are passed with a hand's breadth to spare. */
@@ -142,11 +142,13 @@ export async function init(G){
     if((d<MID+hl||!k.fs)&&f[1].add(x,y,z,yaw,p,r,c,a0,a1,a2,a3))return;f[2].add(x,y,z,yaw,p,r,c,a0,a1,a2,a3,k.fs||1)}
   // ---- the rider against the bodies
   const P=ride.pos;let hit=0;
-  function bump(c,dt){if(Math.abs(c.y-P.y)>2.6)return;const dx=P.x-c.x,dz=P.z-c.z,L=c.d.hl+.36,H=c.d.hw+.36,fx=-Math.sin(c.yaw),fz=-Math.cos(c.yaw),a=dx*fx+dz*fz,b=dx*-fz+dz*fx;if(Math.abs(a)>=L||Math.abs(b)>=H)return;
+  function bump(c,dt){touch(c,dt,.72*Math.sign(ride.v||1)*(ride.v>.4?1:0))||touch(c,dt,0)}
+  /** The rider's place, or that of the front wheel, inside a body: push out and slow down. */
+  function touch(c,dt,ahead){if(Math.abs(c.y-P.y)>2.6||ride.fall&&ahead)return;const dx=P.x-Math.sin(ride.yaw)*ahead-c.x,dz=P.z-Math.cos(ride.yaw)*ahead-c.z,L=c.d.hl+.36,H=c.d.hw+.36,fx=-Math.sin(c.yaw),fz=-Math.cos(c.yaw),a=dx*fx+dz*fz,b=dx*-fz+dz*fx;if(Math.abs(a)>=L||Math.abs(b)>=H)return;
     const pa=L-Math.abs(a),pb=H-Math.abs(b);let nx,nz,d;if(pb<pa){const s=Math.sign(b)||1;nx=-fz*s;nz=fx*s;d=pb}else{const s=Math.sign(a)||1;nx=fx*s;nz=fz*s;d=pa}
     const k=Math.min(d,Math.max(d*Math.min(1,dt*14),.02));let X=P.x+nx*k,Z=P.z+nz*k;const w=W.collide(X,Z,P.y+.3,.42);P.x=w.x;P.z=w.z;
-    const vx=-Math.sin(ride.yaw)*ride.v-(c.vx||0),vz=-Math.cos(ride.yaw)*ride.v-(c.vz||0),into=-(vx*nx+vz*nz);if(into>.2){if(into>2.6&&hit<=0){G.emit('crash',{speed:into});ride.shake=Math.min(1,into/8);hit=.8}ride.v*=1-Math.min(1,dt*(into>5?36:18))*Math.min(1,into/Math.max(1,Math.abs(ride.v)));
-      const t=Math.sign(-Math.sin(ride.yaw)*-nz+-Math.cos(ride.yaw)*nx)||1;ride.yaw+=turnBy(ride.yaw,Math.atan2(nz*t,-nx*t))*Math.min(1,dt*2.5)}if(!c.parked)c.v*=Math.exp(-dt*6)}
+    const vx=-Math.sin(ride.yaw)*ride.v-(c.vx||0),vz=-Math.cos(ride.yaw)*ride.v-(c.vz||0),into=-(vx*nx+vz*nz);if(into>.2){if(into>.9&&hit<=0){hit=.8;ride.hit(into,nx,nz,{kind:'car',x:c.x,z:c.z,car:c})}ride.v*=1-Math.min(1,dt*(into>5?36:18))*Math.min(1,into/Math.max(1,Math.abs(ride.v)));
+      const t=Math.sign(-Math.sin(ride.yaw)*-nz+-Math.cos(ride.yaw)*nx)||1;ride.yaw+=turnBy(ride.yaw,Math.atan2(nz*t,-nx*t))*Math.min(1,dt*2.5)}if(!c.parked)c.v*=Math.exp(-dt*6);return true}
   /** Two that have run into each other after a long wait: the one further from the rider leaves, out of sight or at a distance. */
   let mess=0;
   function untangle(){for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++){const a=cars[i],b=cars[j];if(a.dead||b.dead||a.n==='metro'||b.n==='metro'||Math.abs(a.y-b.y)>2)continue;const dx=b.x-a.x,dz=b.z-a.z;if(dx*dx+dz*dz>(a.d.hl+b.d.hl)**2)continue;

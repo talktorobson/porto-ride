@@ -49,3 +49,6 @@ Poly Haven (CC0) is reachable: `https://api.polyhaven.com/assets?t=models|textur
 
 ## Sky
 `js/mods/weather.js`: `G.setSky(evening|cloudy|rain|night)`, chosen in the pause menu, `?sky=rain` for stills. Shaders that include `FARSUN` can read `uWet` and `uNight`. Every street lamp reports itself through `G.lampAt`; at night the nearest 6 (3 on a phone) are real lights, the rest only glow. The lights are made the first time night is chosen, so other skies cost nothing extra.
+
+## Crashes
+`ride.hit(speed,nx,nz,{kind,x,z})` in `js/ride.js` is the one door for every collision: under 2.8 m/s a brush, up to 6.9 a knock (short stop, bars wrench), above that `ride.fall` (over the bars, lying, back on the bike). `speed` is how fast both closed in, n points from the thing to the rider. Events: crash{speed,hard,kind,x,z}, body{x,z,speed} when somebody meets the ground, land. `js/fall.js` is the falling body, `G.crew.drop(person,velocity)` in `people.js` lets anybody fall, `person.fall` is set until they stand again. At most 6 at once, 3 on a phone. People who look away often notice a fast bicycle too late, the bell warns them. `node tools/crash-test.mjs [outdir]` checks it all.

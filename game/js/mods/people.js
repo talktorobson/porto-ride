@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import {sees} from './kit.js';
 import {loadPack,rng,hash2,clamp} from '../lib.js';
+import {Rag} from '../fall.js';
 const CLOTH=[[238,236,230],[225,220,208],[40,44,54],[28,28,31],[104,34,36],[52,74,116],[92,122,150],[176,156,118],[70,88,64],[142,88,62],[204,178,182],[110,110,114],[150,66,54],[24,60,72],[206,174,98],[140,150,130]],LEGS=[[38,48,72],[48,60,88],[30,30,34],[60,60,64],[92,82,66],[150,134,108],[24,28,44],[70,88,120],[196,188,170]];
 const SAY=['Boa tarde!','Boa tarde! Bom passeio!','Olha a bicicleta!','Que rico dia!','Vai com calma!','Bela bicicleta, sim senhor!','Então, sempre a pedalar?'],UP=['Força, que é a subir!','Força nessas pernas!','Está quase, está quase!'],WATCH=['Cuidado, ó amigo!','Olha por onde vais!','Ei, devagarinho!'],DOWN=['Trava, que é a descer!','Devagar, que isto escorrega!'];
 const BN=22,PAR=[-1,0,1,2,3,4,3,6,7,8,0,10,11,12,3,14,15,16,0,18,19,20],TW=72,FAR=400;
@@ -83,8 +84,11 @@ if(kT.a>0.&&kM>0.)kC.rgb=mix(kC.rgb,kT.rgb*dot(kC.rgb,vec3(.2126,.7152,.0722)),k
     const e=(c.at+i)*3,k=w/20000/c.hip;for(let j=0;j<3;j++){const v=(P[e+j]*(1-f)+P[e+3+j]*f)*k;op[j]=first?v:op[j]+v}};
   /** Tip a bone forward by an angle, about the line through both hips. */
   const tip=(b,t)=>{const j=b*4,s=Math.sin(t/2),c=Math.cos(t/2),x=oq[j],y=oq[j+1],z=oq[j+2],w=oq[j+3];oq[j]=c*x+s*w;oq[j+1]=c*y-s*z;oq[j+2]=c*z+s*y;oq[j+3]=c*w-s*x};
+  /** Tip it to the side. */
+  const roll=(b,t)=>{const j=b*4,s=Math.sin(t/2),c=Math.cos(t/2),x=oq[j],y=oq[j+1],z=oq[j+2],w=oq[j+3];oq[j]=c*x-s*y;oq[j+1]=c*y+s*x;oq[j+2]=c*z+s*w;oq[j+3]=c*w-s*z};
   const POSE=[['idle','look'],['talk','listen'],['look','idle'],['idle'],['photo','text','look'],['listen','talk']];
-  const pose=(p,row,dt)=>{const k=men[p.av],L=CL[k.woman?'f':'m'],wc=p.v0&&p.v0*(k.old?1:1)<1.12?L.stroll:L.walk,s=p.sc;let first=true;
+  /** What the body does by itself: standing, walking, sitting. */
+  const moves=(p,dt)=>{const k=men[p.av],L=CL[k.woman?'f':'m'],wc=p.v0&&p.v0*(k.old?1:1)<1.12?L.stroll:L.walk,s=p.sc;let first=true;
     p.wk+=clamp((p.rs>(p.stand?.18:.12)?1:0)-p.wk,-dt*3.5,dt*3.5);if(p.stand===undefined&&p.clip===null&&p.v>.1)p.wk=1;
     // standing
     if(p.clip===null){p.seq=p.pose&1;const l=POSE[p.pose||0];p.ci=0;p.clip=L[l[0]]||L.text;p.ct%=p.clip.len}
@@ -93,18 +97,50 @@ if(kT.a>0.&&kM>0.)kC.rgb=mix(kC.rgb,kT.rgb*dot(kC.rgb,vec3(.2126,.7152,.0722)),k
     if(w>0){const st=wc.go*k.hip/wc.hip*s;p.ph=(p.ph===undefined?0:p.ph+p.mv/st+1)%1;add(wc,p.ph*wc.len,w,first)}
     // on a chair: thighs level, back a little against the rest, hands in the lap unless they talk
     if(p.sit){const t=1.36+p.lean*.5;tip(10,t);tip(18,t);tip(11,-p.lean);tip(19,p.lean*.6);tip(0,-.10);for(let b=1;b<4;b++)tip(b,-.10+p.lean*.25);const n=p.clip.name;p.aw+=((n==='idle'||n==='look'?1:0)-p.aw)*Math.min(1,dt*2.5);if(p.aw>.01){const a=p.aw;tip(7,.22*a);tip(15,.22*a);tip(8,1.05*a);tip(16,1.05*a);tip(9,1.15*a);tip(17,1.15*a)}}
-    // turn into the world; look at who comes by
-    const cy=Math.cos(p.yaw/2),sy=Math.sin(p.yaw/2),off=k.off,inv=k.inv,Y=Math.sin(p.yaw),X=Math.cos(p.yaw),hs=k.hip;let lo=1e9;
+    // knocked: the upper body gives way and comes back. Hurt: bent a little, one arm held, short on one leg
+    if(p.sway>0){const a=Math.sin(Math.min(1,p.sway*1.5)*Math.PI*.5)*Math.min(1,p.sway*2)*p.swK,fx=-Math.sin(p.yaw),fz=-Math.cos(p.yaw),f=(p.swX*fx+p.swZ*fz)*a,r=(p.swX*-fz+p.swZ*fx)*a;for(let b=1;b<10;b++){tip(b,-f*(b<4?.3+b*.2:1));roll(b,-r*(b<4?.3+b*.2:1))}for(let b=14;b<18;b++){tip(b,-f);roll(b,-r)}for(const b of[7,8,15,16])tip(b,a*.9);tip(10,a*.5)}
+    if(p.hurt>0){const h=Math.min(1,p.hurt*.4),l=Math.sin((p.ph||0)*6.283)*w*h;for(let b=1;b<4;b++){tip(b,-.13*h);roll(b,.07*l)}tip(15,.25*h);tip(16,1.35*h);tip(17,1.35*h)}
+  };
+  /** Turn the bones into the world: every joint, and how low the soles are. */
+  let lo=0;
+  const world=p=>{const k=men[p.av],s=p.sc;
+    // look at who comes by
+    const cy=Math.cos(p.yaw/2),sy=Math.sin(p.yaw/2),off=k.off,inv=k.inv,Y=Math.sin(p.yaw),X=Math.cos(p.yaw),hs=k.hip;lo=1e9;
     for(let b=0;b<BN;b++){const j=b*4;let x=oq[j],y=oq[j+1],z=oq[j+2],q=oq[j+3],n=1/Math.sqrt(x*x+y*y+z*z+q*q),c=cy,e=sy;x*=n;y*=n;z*=n;q*=n;if((b===4||b===5)&&p.look){const a=(p.yaw+p.look*(b===4?.4:1))/2;c=Math.cos(a);e=Math.sin(a)}
       // about the upright, then away from the pose in which the body was modelled
       const x1=c*x+e*z,y1=c*y+e*q,z1=c*z-e*x,q1=c*q-e*y,ix=inv[j],iy=inv[j+1],iz=inv[j+2],iq=inv[j+3];
       const a0=wq[j]=q1*ix+x1*iq+y1*iz-z1*iy,a1=wq[j+1]=q1*iy-x1*iz+y1*iq+z1*ix,a2=wq[j+2]=q1*iz+x1*iy-y1*ix+z1*iq,a3=wq[j+3]=q1*iq-x1*ix-y1*iy-z1*iz;
       const o=b*3;if(!b){const u=op[0]*hs,v=op[2]*hs;wp[0]=X*u+Y*v;wp[1]=op[1]*hs;wp[2]=X*v-Y*u}else{const r=PAR[b],m=r*4,ux=off[o],uy=off[o+1],uz=off[o+2],b0=wq[m],b1=wq[m+1],b2=wq[m+2],b3=wq[m+3],tx=2*(b1*uz-b2*uy),ty=2*(b2*ux-b0*uz),tz=2*(b0*uy-b1*ux),t=r*3;wp[o]=wp[t]+ux+b3*tx+b1*tz-b2*ty;wp[o+1]=wp[t+1]+uy+b3*ty+b2*tx-b0*tz;wp[o+2]=wp[t+2]+uz+b3*tz+b0*ty-b1*tx}}
-    for(let i=0;i<4;i++){const b=SB[i],m=b*4,ux=k.so[i*3],uy=k.so[i*3+1],uz=k.so[i*3+2],b0=wq[m],b1=wq[m+1],b2=wq[m+2],b3=wq[m+3],tx=2*(b1*uz-b2*uy),ty=2*(b2*ux-b0*uz),tz=2*(b0*uy-b1*ux);lo=Math.min(lo,wp[b*3+1]+uy+b3*ty+b2*tx-b0*tz)}
-    let o=row*TW*4;const J=k.J,T=o+264;for(let b=0;b<BN;b++,o+=12){const m=b*4,x=wq[m],y=wq[m+1],z=wq[m+2],w=wq[m+3],q=b*3,jx=J[q],jy=J[q+1],jz=J[q+2];
+    for(let i=0;i<4;i++){const b=SB[i],m=b*4,ux=k.so[i*3],uy=k.so[i*3+1],uz=k.so[i*3+2],b0=wq[m],b1=wq[m+1],b2=wq[m+2],b3=wq[m+3],tx=2*(b1*uz-b2*uy),ty=2*(b2*ux-b0*uz),tz=2*(b0*uy-b1*ux);lo=Math.min(lo,wp[b*3+1]+uy+b3*ty+b2*tx-b0*tz)}};
+  /** Into the picture of bones. */
+  const write=(p,row,lo)=>{const k=men[p.av],s=p.sc;let o=row*TW*4;const J=k.J,T=o+264;for(let b=0;b<BN;b++,o+=12){const m=b*4,x=wq[m],y=wq[m+1],z=wq[m+2],w=wq[m+3],q=b*3,jx=J[q],jy=J[q+1],jz=J[q+2];
       const a=(1-2*(y*y+z*z))*s,c=2*(x*y-z*w)*s,d=2*(x*z+y*w)*s,e=2*(x*y+z*w)*s,f=(1-2*(x*x+z*z))*s,g=2*(y*z-x*w)*s,h=2*(x*z-y*w)*s,i=2*(y*z+x*w)*s,l=(1-2*(x*x+y*y))*s;
       data[o]=a;data[o+1]=c;data[o+2]=d;data[o+3]=wp[q]*s+p.x-a*jx-c*jy-d*jz;data[o+4]=e;data[o+5]=f;data[o+6]=g;data[o+7]=(wp[q+1]-lo)*s+p.y-e*jx-f*jy-g*jz;data[o+8]=h;data[o+9]=i;data[o+10]=l;data[o+11]=wp[q+2]*s+p.z-h*jx-i*jy-l*jz}
     data[T]=p.x;data[T+1]=p.y;data[T+2]=p.z;data[T+3]=p.sx||0;for(let i=0;i<4;i++){data[T+4+i]=p.top[i];data[T+8+i]=p.bot[i]}data[T+12]=p.sz||0};
+  const pose=(p,row,dt)=>{if(p.fall){fallen(p);write(p,row,0);return}moves(p,dt);world(p);write(p,row,lo)};
+  // ---- falling and getting up
+  const rq=new Float32Array(88),BODY=[0,3,5,7,8,9,15,16,17,10,11,18,19],THICK=[.1,.12,.1,.07,.045,.035,.07,.045,.035,.09,.055,.09,.055];
+  /** Knock somebody down. v(height,point)→speed of that part of the body. */
+  const drop=(p,v)=>{if(p.clip===undefined||p.clip===null&&p.pose===undefined)p.pose=0;p.look=0;moves(p,0);world(p);for(let b=0;b<BN;b++)wp[b*3+1]-=lo;p.fall={rag:new Rag(wp,wq,p.x,p.y,p.z,p.sc,v),at:'fall',t:0,rest:2,q:null,h:0};p.sit=false;p.aw=0;p.sway=0};
+  /** One of the positions on the way up, as turns of all bones. */
+  const stance=(p,n,out)=>{const L=CL[men[p.av].woman?'f':'m'];add(L.idle,1,1,true);
+    if(n===1){for(const[b,t]of[[0,.22],[1,.2],[2,.12],[3,.05],[10,1.95],[18,1.7],[11,.45],[19,.7],[12,.5],[13,.5],[20,.5],[21,.5],[7,-.55],[8,-.5],[15,-.55],[16,-.5],[4,-.15],[5,-.25]])tip(b,t)}   // sitting, propped on both hands
+    else if(n===2){for(const[b,t]of[[0,-1.25],[1,-1.3],[2,-1.3],[3,-1.25],[4,-.9],[5,-.5],[10,.1],[18,.25],[11,-1.45],[19,-1.4],[12,-1.7],[13,-1.7],[20,-1.7],[21,-1.7],[7,.05],[15,.15]])tip(b,t)}   // on hands and knees
+    else if(n===3){for(const[b,t]of[[0,-.55],[1,-.75],[2,-.85],[3,-.8],[4,-.5],[5,-.3],[10,1.55],[18,.75],[11,-.55],[19,-1.0],[20,-.45],[7,.5],[8,.75],[9,.7],[15,.35],[16,.9],[17,.9]])tip(b,t)}   // crouched, a hand on the knee
+    p.look=0;world(p);out.set(wq)};
+  const mixq=(A,B,t,o)=>{for(let j=0;j<88;j+=4){const k=A[j]*B[j]+A[j+1]*B[j+1]+A[j+2]*B[j+2]+A[j+3]*B[j+3]<0?-1:1;let n=0;for(let c=0;c<4;c++){o[j+c]=A[j+c]*(1-t)+B[j+c]*k*t;n+=o[j+c]**2}n=1/Math.sqrt(n);for(let c=0;c<4;c++)o[j+c]*=n}};
+  /** Joints from the turns, hips at the middle. */
+  const joints=k=>{wp[0]=wp[1]=wp[2]=0;for(let b=1;b<BN;b++){const o=b*3,r=PAR[b],m=r*4,t=r*3,ux=k.off[o],uy=k.off[o+1],uz=k.off[o+2],b0=wq[m],b1=wq[m+1],b2=wq[m+2],b3=wq[m+3],tx=2*(b1*uz-b2*uy),ty=2*(b2*ux-b0*uz),tz=2*(b0*uy-b1*ux);wp[o]=wp[t]+ux+b3*tx+b1*tz-b2*ty;wp[o+1]=wp[t+1]+uy+b3*ty+b2*tx-b0*tz;wp[o+2]=wp[t+2]+uz+b3*tz+b0*ty-b1*tx}};
+  const lowest=k=>{let l=1e9;for(let i=0;i<BODY.length;i++)l=Math.min(l,wp[BODY[i]*3+1]-THICK[i]);for(let i=0;i<4;i++){const b=SB[i],m=b*4,ux=k.so[i*3],uy=k.so[i*3+1],uz=k.so[i*3+2],b0=wq[m],b1=wq[m+1],b2=wq[m+2],b3=wq[m+3],tx=2*(b1*uz-b2*uy),ty=2*(b2*ux-b0*uz),tz=2*(b0*uy-b1*ux);l=Math.min(l,wp[b*3+1]+uy+b3*ty+b2*tx-b0*tz)}return l};
+  const ease=t=>t*t*(3-2*t),LAST=[0,.95,.8,.75];
+  /** The body on its way down, lying, or getting up. Leaves joints and turns ready to be written. */
+  const fallen=p=>{const f=p.fall,k=men[p.av],r=f.rag;if(f.at!=='rise'){r.turns(wq);joints(k);r.at(0,X1);for(let b=0;b<BN;b++){wp[b*3]+=(X1.x-p.x)/p.sc;wp[b*3+1]+=(X1.y-p.y)/p.sc;wp[b*3+2]+=(X1.z-p.z)/p.sc}return}
+    const n=f.leg,t=ease(clamp(f.t/LAST[n],0,1));if(n===3){moves(p,0);world(p);f.to.set(wq)}mixq(f.q,f.to,t,wq);joints(k);const l=lowest(k);for(let b=0;b<BN;b++)wp[b*3+1]-=l-f.h*(n===1?1-t:0)};
+  const fallStep=(p,dt,ground,solid)=>{const f=p.fall,r=f.rag;f.t+=dt;p.v=0;
+    if(f.at==='fall'){r.step(dt,ground,solid);r.at(0,X1);p.x=X1.x;p.z=X1.z;p.y=ground(p.x,p.z,X1.y);if(r.quiet>.25||r.t>4){f.at='lie';f.t=0}}
+    else if(f.at==='lie'){if(f.t>f.rest){const l=r.lying();p.yaw=l.back?Math.atan2(-l.x,-l.z):Math.atan2(l.x,l.z);r.turns(wq);joints(men[p.av]);f.h=(r.at(0,X1).y-p.y)/p.sc+lowest(men[p.av]);f.q=wq.slice();f.to=new Float32Array(88);stance(p,l.back?1:2,f.to);f.leg=1;f.at='rise';f.t=0;f.rag=null}}
+    else if(f.t>=LAST[f.leg]){f.t=0;if(++f.leg>3){p.fall=null;p.wk=0;return true}f.q=f.to;f.to=new Float32Array(88);if(f.leg===2)stance(p,3,f.to)}
+    return false};
   const R0=G.touch?8:12,R1=G.touch?26:38,put=(f,row,a)=>{if(!f||f.n>=f.max)return false;f.a.array[f.n*2]=row;f.a.array[f.n*2+1]=a;f.n++;return true},P0=G.ride.pos;
   /** Draw those in view, dt seconds later. */
   // a telephone in the hand: to read, or held up with both hands for a picture
@@ -124,9 +160,9 @@ if(kT.a>0.&&kM>0.)kC.rgb=mix(kC.rgb,kT.rgb*dot(kC.rgb,vec3(.2126,.7152,.0722)),k
       let want=0;const g=Math.hypot(P0.x-p.x,P0.z-p.z);if(g<7&&(p.alarm>0||p.talk>0||(p.av*7+(p.sc*1000|0))%3===0)){let a=Math.atan2(-(P0.x-p.x),-(P0.z-p.z))-p.yaw;a=Math.atan2(Math.sin(a),Math.cos(a));if(Math.abs(a)<1.7)want=clamp(a,-1.05,1.05)}p.look+=(want-p.look)*Math.min(1,dt*4);
       let row=p.row??-1,fresh=false;if(row<0||owner[row]!==p){row=-1;for(let i=0;i<MAX;i++){const q=owner[free=(free+1)%MAX];if(!q||q.seen<beat-2){if(q)q.row=-1;row=free;break}}if(row<0)continue;owner[row]=p;p.row=row;fresh=true}p.seen=beat;
       // far off: people at rest move ten times a second, those who walk every other frame
-      const every=G.still||d<R1||p.talk>0?1:p.v>.1?(d>55?2:1):d>60?9:5;if(fresh||(beat+row)%every===0){pose(p,row,Math.min(p.dt,.3));p.dt=0;moved++}if(d<R1&&p.wk<.5&&(p.clip.name==='photo'||p.clip.name==='text'))phone(p,row);if(!(d<R0&&put(near[p.av],row,p.av)||d<R1&&put(mid[p.av],row,p.av)))put(far,row,p.av);n++}
+      const every=G.still||p.fall||d<R1||p.talk>0?1:p.v>.1?(d>55?2:1):d>60?9:5;if(fresh||(beat+row)%every===0){pose(p,row,Math.min(p.dt,.3));p.dt=0;moved++}if(!p.fall&&d<R1&&p.wk<.5&&(p.clip.name==='photo'||p.clip.name==='text'))phone(p,row);if(!(d<R0&&put(near[p.av],row,p.av)||d<R1&&put(mid[p.av],row,p.av)))put(far,row,p.av);n++}
     bones.needsUpdate=moved>0;tel.instanceMatrix.needsUpdate=tel.count>0;for(const f of flocks){f.g.instanceCount=f.n;f.m.visible=f.n>0;if(f.n){f.a.clearUpdateRanges();f.a.addUpdateRange(0,f.n*2);f.a.needsUpdate=true}}};
-  return G.crew={men,cast,often,tint,draw,flocks,bones};
+  return G.crew={drop,fallStep,men,cast,often,tint,draw,flocks,bones};
 }
 const SB=[12,13,20,21];   // bones under heel and ball of both feet
 export async function init(G){
@@ -178,33 +214,56 @@ export async function init(G){
   // ---- a word in passing
   let hush=0;const say=(p,l)=>{if(hush>0||p.talk>0)return;hush=5+rnd()*5;p.talk=25;G.emit('say',{text:l[Math.floor(rnd()*l.length)],x:p.x,y:p.y+1.8*p.sc,z:p.z})};
   const bell=()=>{let b=null,d=13;for(const p of all){const dx=p.x-P.x,dz=p.z-P.z,g=Math.hypot(dx,dz);if((dx*-Math.sin(ride.yaw)+dz*-Math.cos(ride.yaw))>0&&g<14){p.alarm=1.6;if(g<d&&p.talk<=0){d=g;b=p}}}if(b)say(b,rnd()<.6?WATCH:SAY)};G.on('bell',bell);
+  // ---- hit by the bicycle
+  const HURT=['Ai!','Ui!','Ai, a minha perna!','Socorro!'],CROSS=['Está cego ou quê?!','Veja lá por onde anda!','Que é isto?! Mais devagar!','Ó amigo, isto é um passeio, não é uma pista!','Tenha juízo!'],BRUSH=['Eh lá!','Cuidado!','Olhe que eu estou aqui!'];
+  const cry=(p,l)=>{hush=3;p.talk=6;G.emit('say',{text:l[Math.floor(rnd()*l.length)],x:p.x,y:p.y+(p.fall?.7:1.8*p.sc),z:p.z})};
+  const notices=(p,dx,dz,g)=>{if(g>14)return true;return p.note??=rnd()<((dx*-Math.sin(p.yaw)+dz*-Math.cos(p.yaw))<0?.88:.5)};
+  const MOST=G.touch?3:6;
+  const hits=(p,f,l,bv,bx,bz,dt)=>{if(bv<.8||p.sway>.3||f<-.2||f>.55+bv*dt||Math.abs(l)>.5)return false;const side=l/.62,into=bv*Math.sqrt(1-side*side);let nx=bx*Math.sqrt(1-side*side)-bz*side,nz=bz*Math.sqrt(1-side*side)+bx*side;
+    const down=into>2.8&&all.reduce((n,q)=>n+(q.fall?1:0),0)<MOST;ride.hit(into,-nx,-nz,{kind:'person',x:p.x,z:p.z});
+    if(down){const hard=into>6.9,wx=(p.wx||0)*(p.v>.1),wz=(p.wz||0)*(p.v>.1),sp=into*(hard?.68:.6),up=Math.min(2.1,into*.17),low=rnd()*.35+.1,turn=(rnd()-.5)*.5+side*.6;
+      // hit at the height of the bars: the legs lag or lead, one shoulder goes first
+      C.drop(p,(h,i)=>{const k=1+(1-h)*(h>1?.35:low),t=(i>=3&&i<=5||i>=9&&i<=12?1:i>=6&&i<=8||i>=13&&i<=16?-1:0)*turn;return[nx*sp*(k+t*.35)+wx,up*(.6+h*.4)+rnd()*.3,nz*sp*(k+t*.35)+wz]});p.fall.rest=hard?2.6+rnd()*1.4:.9+rnd()*.8;p.fall.hard=hard;p.push=0;if(rnd()<.8)cry(p,HURT)}
+    else{p.sway=1;p.swX=nx;p.swZ=nz;p.swK=clamp(into*.3,.3,1);p.alarm=2;cry(p,BRUSH)}
+    for(const q of all)if(q!==p&&Math.hypot(q.x-p.x,q.z-p.z)<15)q.alarm=Math.max(q.alarm||0,5);return true};
+  const solid=(x,y,z,r)=>{const c=W.collide(x,z,y,r);for(const o of G.obstacles||[]){if(y>o.y+1.35||y<o.y-1)continue;const dx=c.x-o.x,dz=c.z-o.z,d=Math.hypot(dx,dz),m=o.r+r*.5;if(d<m&&d>.01){c.x+=dx/d*(m-d);c.z+=dz/d*(m-d);c.hit=true}}return c};
+  const falling=(p,g,dt)=>{const f=p.fall,r=f.rag,quiet=r?.thud;const up=C.fallStep(p,dt,floor,solid);if(r&&!quiet&&r.thud)G.emit('body',{x:p.x,z:p.z,speed:r.thud});p.sx=p.sz=0;p.x0=p.x;p.z0=p.z;p.ty=p.y;
+    if(g<.55&&Math.abs(ride.v)>.6){ride.v*=Math.exp(-dt*4);ride.bump+=dt*.5}
+    if(f.at==='rise'&&!f.said){f.said=1;cry(p,CROSS)}
+    if(up){p.hurt=f.hard?40:14;p.note=undefined;p.jam=0;if(p.mate){p.mate=null}}};
   let ax=NaN,az=NaN,mx=NaN,mz=NaN,first=true,frame=0;const all=G.walkers=[],near=[];
   G.tick.push(dt=>{frame++;hush-=dt;
     if(Math.hypot(P.x-ax,P.z-az)>150){first=true;crowd.length=0}if(!W.maskAt(P.x,P.z))return;
     if(!(Math.hypot(P.x-mx,P.z-mz)<15)){mx=P.x;mz=P.z;let L=0;hot.length=hotL=0;for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)for(const e of cells.get(Math.floor(mx/50+i)*4096+Math.floor(mz/50+j))||[]){L+=Math.min(60,e.L)*CW[N.cls[e.s]];if(!hot.includes(e)&&fav(e)>1){hot.push(e);hotL+=e.L}}const c=Math.exp(-Math.hypot(mx+150,mz-150)/1500);want=clamp(L/(95-55*c),8+34*c,G.touch?40:92);{const b=lively(mx,mz);want=want+(G.touch?60:90)*b;}
       for(const[k]of still)if(Math.hypot(spots[k][0]-mx,spots[k][1]-mz)>150)still.delete(k);for(let i=0;i<spots.length;i++)if(!still.has(i)&&Math.hypot(spots[i][0]-mx,spots[i][1]-mz)<115)still.set(i,null)}
     let b=G.still||first?40:2;for(const[k,v]of still)if(!v){if(!W.maskAt(spots[k][0],spots[k][1]))continue;still.set(k,stand(k));if(--b<=0)break}
-    ax=P.x;az=P.z;for(let i=crowd.length-1;i>=0;i--){const p=crowd[i];if(p.dead||Math.hypot(p.x-ax,p.z-az)>140||p.mate?.dead){p.dead=true;crowd.splice(i,1)}}
+    ax=P.x;az=P.z;for(let i=crowd.length-1;i>=0;i--){const p=crowd[i];if(p.dead||Math.hypot(p.x-ax,p.z-az)>140||p.mate?.dead){p.dead=true;p.fall=null;crowd.splice(i,1)}}
     for(let i=0;i<(first?500:3)&&crowd.length<want;i++)walker(first);first=false;
     all.length=0;near.length=0;for(const l of still.values())if(l)for(const p of l){p.g=(p.x-ax)**2+(p.z-az)**2;near.push(p)}if((sitT-=dt)<0||G.still){seats();sitT=more?.12:1}for(const p of seated.values())if(p){p.g=(p.x-ax)**2+(p.z-az)**2;near.push(p)}if(near.length>30)near.sort((a,b)=>a.g-b.g);for(let i=0;i<near.length&&i<(G.touch?84:140);i++)all.push(near[i]);const ns=all.length;for(const p of crowd)if(all.length<MAX)all.push(p);
     const bx=-Math.sin(ride.yaw),bz=-Math.cos(ride.yaw),bv=ride.v;
     for(let i=0;i<all.length;i++){const p=all[i],dx=p.x-P.x,dz=p.z-P.z,g=Math.hypot(dx,dz);if(p.talk>0)p.talk-=dt;if(p.alarm>0)p.alarm-=dt;
-      let vx=0,vz=0;
+      if(p.sway>0)p.sway-=dt*1.3;if(p.hurt>0)p.hurt-=dt;
+      if(p.fall){falling(p,g,dt);continue}
+      let vx=0,vz=0;if(p.sway>0){vx=p.swX*p.sway*p.swK*2.4;vz=p.swZ*p.sway*p.swK*2.4}
       // step aside for the bicycle
-      let dodge=0;if(g<Math.max(11,bv*1.8+2)&&Math.abs(P.y-p.y)<2&&!p.sit){const f=dx*bx+dz*bz,l=dx*-bz+dz*bx;if(f>-.7&&f<3+bv*1.3&&Math.abs(l)<1.25&&(bv>.8||p.alarm>0||g<.9)){dodge=(l>=0?1:-1)*(g<4?2.6:bv>7?2.3:1.5)*(1.3-Math.abs(l));vx+=-bz*dodge;vz+=bx*dodge}
-        if(g<.72&&g>.01){const k=(.72-g);vx+=dx/g*k*14;vz+=dz/g*k*14;if(Math.abs(bv)>1){ride.v*=Math.exp(-dt*7);say(p,WATCH)}}
+      let dodge=0;if(g<Math.max(11,bv*1.8+2)&&Math.abs(P.y-p.y)<2&&!p.sit){const f=dx*bx+dz*bz,l=dx*-bz+dz*bx;
+        if(hits(p,f,l,bv,bx,bz,dt)){if(p.fall)continue}
+        // whoever looks the other way often notices a fast bicycle too late, unless the bell rings
+        else if((p.alarm>0||bv<4||p.sway>0||notices(p,dx,dz,g))&&f>-.7&&f<3+bv*1.3&&Math.abs(l)<1.25&&(bv>.8||p.alarm>0||g<.9)){dodge=(l>=0?1:-1)*(g<4?2.6:bv>7?2.3:1.5)*(1.3-Math.abs(l));vx+=-bz*dodge;vz+=bx*dodge}
+        if(g>16)p.note=undefined;
+        if(g<.72&&g>.01&&!(p.sway>0)){const k=(.72-g);vx+=dx/g*k*14;vz+=dz/g*k*14;if(Math.abs(bv)>1){ride.v*=Math.exp(-dt*7);say(p,WATCH)}}
         else if(g<2.6&&bv>1.2)say(p,ride.grade>.045?UP:ride.grade<-.07&&bv>5?DOWN:g<1.3?WATCH:SAY)}
       if(p.sit){p.v=0;continue}
       if(p.stand){if(!dodge){vx+=(p.x0-p.x)*.8;vz+=(p.z0-p.z)*.8}p.v=Math.hypot(vx,vz);if(p.v<.08)vx=vz=p.v=0;p.x+=vx*dt;p.z+=vz*dt;continue}
       let tx,tz,yaw;if(p.mate){const m=p.mate;tx=m.x+Math.cos(m.yaw)*p.o;tz=m.z-Math.sin(m.yaw)*p.o;const ex=tx-p.x,ez=tz-p.z,k=1/Math.max(dt,.02);vx+=m.wx+clamp(ex*1.4,-1,1);vz+=m.wz+clamp(ez*1.4,-1,1);p.s=m.s;p.e=m.e}
-      else{on(p.e,clamp(p.s+p.d*1.1,0,p.e.L));let o=side(p.e,p);tx=V.x-V.uz*o;tz=V.z+V.ux*o;const ex=tx-p.x,ez=tz-p.z,l=Math.hypot(ex,ez);let sp=p.v0*(G.obstacles&&l>.1&&wait(p)?0:1);if(l>.05){p.wx=ex/l*sp;p.wz=ez/l*sp}vx+=p.wx||0;vz+=p.wz||0;
+      else{on(p.e,clamp(p.s+p.d*1.1,0,p.e.L));let o=side(p.e,p);tx=V.x-V.uz*o;tz=V.z+V.ux*o;const ex=tx-p.x,ez=tz-p.z,l=Math.hypot(ex,ez);let sp=p.v0*(p.hurt>0?.55:1)*(G.obstacles&&l>.1&&wait(p)?0:1);if(l>.05){p.wx=ex/l*sp;p.wz=ez/l*sp}vx+=p.wx||0;vz+=p.wz||0;
         const a=(p.wx||0)*V.ux*p.d+(p.wz||0)*V.uz*p.d;p.s+=p.d*Math.max(l>2.2?0:.0,Math.min(sp,a>0?a:sp*.4*(l<2.5)))*dt;if(p.d>0?p.s>=p.e.L-.05:p.s<=.05)next(p);if(l>9)p.dead=true}
       const v=Math.hypot(vx,vz);p.v+=(v-p.v)*Math.min(1,dt*8);p.x+=vx*dt;p.z+=vz*dt;
       if(v>.15){let d=Math.atan2(-vx,-vz)-p.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));p.yaw+=d*Math.min(1,dt*(dodge?4:6))}
       if((i+frame)%4===0){const c=W.collide(p.x,p.z,p.y+.3,.26);if(c.hit){p.x=c.x;p.z=c.z;if((p.jam=(p.jam||0)+dt*4)>3){if(p.mate||p.jam>7)p.dead=!sees(G,p.x,p.y,p.z,2);else{p.d*=-1;p.sd*=-1;p.jam=3.2}}}else p.jam=Math.max(0,(p.jam||0)-dt);const c2=N.cls[p.e.s];if(!p.mate)on(p.e,p.s);const y=floor(p.x,p.z,Math.max(p.y,V.deck?V.y:-99));p.ty=y;slope(p);if(W.heightAt(p.x,p.z)<W.level+.3&&!V.deck)p.dead=true}
       p.y+=((p.ty??p.y)-p.y)*Math.min(1,dt*9)}
     // friends keep their distance
-    for(let i=ns;i<all.length;i++){const p=all[i];for(let j=(i*7+frame)%5;j<all.length;j+=5){const q=all[j];if(q===p)continue;const x=p.x-q.x,z=p.z-q.z,d=x*x+z*z;if(d<.2&&d>1e-5){const k=dt*2.2/Math.sqrt(d);p.x+=x*k;p.z+=z*k}}}
+    for(let i=ns;i<all.length;i++){const p=all[i];if(p.fall)continue;for(let j=(i*7+frame)%5;j<all.length;j+=5){const q=all[j];if(q===p)continue;const x=p.x-q.x,z=p.z-q.z,d=x*x+z*z;if(d<.2&&d>1e-5){const k=dt*2.2/Math.sqrt(d);p.x+=x*k;p.z+=z*k}}}
     C.draw(all,dt)});
   /** How the ground falls under the feet, so that legs reach it on Porto's hills. */
   function slope(p){const h=.3,k=.5/h;p.sx=clamp((W.heightAt(p.x+h,p.z)-W.heightAt(p.x-h,p.z))*k,-.4,.4);p.sz=clamp((W.heightAt(p.x,p.z+h)-W.heightAt(p.x,p.z-h))*k,-.4,.4);if(V.deck&&!p.stand)p.sx=p.sz=0}

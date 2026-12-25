@@ -189,9 +189,11 @@ vec3 L=directionalLights[0].direction,H=normalize(L+V);float nh=saturate(dot(nor
     a.leg=[limb(TH,[[0,.075,.3],[.25,.082,.6],[.8,.062],[1,.060,.4]],denim,root,5+a.s,.003,0,12,12),limb(SH,[[0,.060,.4],[.2,.058],[.75,.050],[.93,.049,.5],[.94,.052,0],[1,.050,0],[1,.030,0]],denim,root,8+a.s,.003,.0615,12,12)];
     
     const sh=new THREE.SphereGeometry(1,14,9),p=sh.attributes.position;for(let i=0;i<p.count;i++){const z=p.getZ(i),y=p.getY(i);p.setXYZ(i,p.getX(i)*lerp(.036,.046,smooth(-1,.2,-z)),y<0?Math.max(y,-.55)*.03:y*lerp(.075,.032,smooth(-.5,.45,-z)),z*.142)}sh.computeVertexNormals();const sole=slab(.086,.018,.275,.04,[0xe9e2d2,.7,0]);sole.translate(0,-.02,0);a.shoe=add([dress(sh,[0x7b4a28,.6,0]),sole],parts,root,false)}
-  { const g=new THREE.SphereGeometry(1,20,14),p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i),x=p.getX(i),z=p.getZ(i),w=lerp(.165,.215,smooth(-.6,.6,y));p.setXYZ(i,x*w,1.165+y*.275,.345+z*.115-y*.095)}g.computeVertexNormals();const yo=new THREE.CapsuleGeometry(.066,.27,5,14);yo.rotateZ(Math.PI/2);yo.scale(1,.95,1.15);yo.translate(0,1.375,.262);add(mergeGeometries([g,yo]),jacket,root);const hip=new THREE.SphereGeometry(1,18,12);hip.scale(.165,.115,.135);hip.translate(0,.965,.33);add(hip,denim,root)
-    const head=new THREE.SphereGeometry(.115,14,10);head.scale(.85,1.15,1.1);head.translate(0,1.66,.30);add(head,new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}),root) }
+  const rider=[];
+  { const g=new THREE.SphereGeometry(1,20,14),p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i),x=p.getX(i),z=p.getZ(i),w=lerp(.165,.215,smooth(-.6,.6,y));p.setXYZ(i,x*w,1.165+y*.275,.345+z*.115-y*.095)}g.computeVertexNormals();const yo=new THREE.CapsuleGeometry(.066,.27,5,14);yo.rotateZ(Math.PI/2);yo.scale(1,.95,1.15);yo.translate(0,1.375,.262);rider.push(add(mergeGeometries([g,yo]),jacket,root));const hip=new THREE.SphereGeometry(1,18,12);hip.scale(.165,.115,.135);hip.translate(0,.965,.33);rider.push(add(hip,denim,root))
+    const head=new THREE.SphereGeometry(.115,14,10);head.scale(.85,1.15,1.1);head.translate(0,1.66,.30);rider.push(add(head,new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}),root)) }
 
+  for(const a of arms)rider.push(a.h,a.fore,a.upper,...a.leg,a.shoe);
   // ---- motion
   const A=V(0,0,0),B=V(0,0,0),C=V(0,0,0),D=V(0,0,0),X=V(0,0,0),Y=V(0,0,0),Z=V(0,0,0),mx=new THREE.Matrix4,qs=new THREE.Quaternion;
   const aim=(o,a,b,up)=>{Z.copy(a).sub(b).normalize();X.crossVectors(up,Z).normalize();Y.crossVectors(Z,X);mx.makeBasis(X,Y,Z);o.quaternion.setFromRotationMatrix(mx);o.position.copy(a)};
@@ -205,14 +207,14 @@ vec3 L=directionalLights[0].direction,H=normalize(L+V);float nh=saturate(dot(nor
     uSun.value=G.sunDir;brake+=((r.input.brake?1:0)-brake)*(1-Math.exp(-dt*13));turn=clamp(r.steer*1.25,-.6,.6);pitch=Math.atan(r.grade);
     // the bike hangs from the wheels, but slides along the slope so the bars stay where the arms can reach them
     const sl=pitch*EYE_BAR*.85,sy=Math.sin(r.yaw),cy=Math.cos(r.yaw),wob=r.shake*Math.sin(G.time*41)*.05;vib=lerp(vib,r.bump,.6);
-    root.position.set(r.pos.x-sy*sl,r.pos.y+sl*r.grade+r.bump*.35+vib*.9,r.pos.z-cy*sl);root.rotation.set(pitch+vib*.35,r.yaw,r.lean*.62+wob+r.bump*.4,'YXZ');
+    root.position.set(r.pos.x-sy*sl,r.pos.y+sl*r.grade+r.bump*.35+vib*.9,r.pos.z-cy*sl);const down=r.fall?r.fall.tip:0,self=down<.35;root.rotation.set(pitch*(1-down)+vib*.35,r.yaw,r.lean*.62+wob+r.bump*.4+down*1.24*(r.fall?.side||1),'YXZ');for(const o of rider)o.visible=self;   // after a fall the bike lies on its side, without its rider
     // loose things follow late: springs driven by the jolts of the road, stronger at speed
     const h=Math.min(dt,.033),fast=Math.min(1,r.speed/12.5),jolt=clamp((r.bump-lastY)/Math.max(h,.004),-1.2,1.2);lastY=r.bump;jv+=(-jy*2600-jv*26-jolt*22)*h;jy=clamp(jy+jv*h,-.006,.006);jw+=(-jr*1900-jw*20+jolt*(Math.sin(G.time*7.3)*90)+r.steer*6)*h;jr=clamp(jr+jw*h,-.035,.035);
     const hum=Math.sin(G.time*97)*fast*.0007;uJolt.value.set(jr,jy+hum,jr*.5,jy*1.2+hum*2.5+Math.sin(G.time*31)*fast*.0012);food.position.y=jy*1.5+Math.max(0,hum)*1.5;food.rotation.z=jr;
     sv+=(-sh*190-sv*17-jolt*2.6)*h;sh=clamp(sh+sv*h,-.03,.03);
-    steer.quaternion.setFromAxisAngle(axis,turn+vib*.9+Math.sin(G.time*23)*fast*.0025);uBar.value.copy(G.sunDir).applyQuaternion(inv.copy(root.quaternion).invert());
+    steer.quaternion.setFromAxisAngle(axis,turn+r.wrench+down*.5+vib*.9+Math.sin(G.time*23)*fast*.0025);uBar.value.copy(G.sunDir).applyQuaternion(inv.copy(root.quaternion).invert());
     if((gripT-=dt)<0){grip=1;gripT=2.5+Math.random()*5}grip=Math.max(0,grip-dt*1.6);steer.updateMatrix();inner.updateMatrix();
-    rw.visible=Math.abs(r.lookX)>.8;fw.rotation.x=-r.wheel%TAU;rw.rotation.x=fw.rotation.x;
+    rw.visible=Math.abs(r.lookX)>.8||!!r.fall;fw.rotation.x=-r.wheel%TAU;rw.rotation.x=fw.rotation.x;
     const ca=-r.crank%TAU;crank.rotation.x=ca;ring=Math.max(0,ring-dt*4);thumb.rotation.y=Math.sin(Math.min(1,ring*1.3)*Math.PI)*.7;
     for(let i=0;i<2;i++){const a=arms[i],s=a.s;a.h.morphTargetInfluences[0]=Math.max(smooth(0,.55,brake),.13*Math.sin(Math.PI*grip)*(i?1:.4)+Math.abs(jolt)*.03);a.g.rotation.x=a.roll+brake*.05+sh*1.2;a.piv.rotation.y=s*lerp(.13,-.02,brake);
       // wrist in bike coordinates, then shoulder and elbow
