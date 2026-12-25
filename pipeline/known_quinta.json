@@ -1,0 +1,12 @@
+{"about": "By the Crystal Palace gardens, Rua de Dom Manuel II. From open photos, listed in credits/houses.json. Storeys, heights and the order of the row are read by eye.",
+"buildings":{
+"82dd1211-2a2f-4ba9-bc8c-503598789e5b":{"floors": 3, "height": 13.0, "facade_color": "#ebe5e0", "roof": "hipped", "about": "storeys, height and colour from a photo"},
+"c6845acc-c102-4aac-be55-d404729adacb":{"floors": 4, "height": 15.0, "facade_color": "#a39d89", "roof": "hipped", "about": "storeys, height and colour from a photo"},
+"092704bd-1d60-46b3-917f-80aaa998fe66":{"floors": 2, "height": 7.5, "facade_color": "#dbcdb2", "roof": "hipped", "about": "storeys, height and colour from a photo"},
+"91a405ac-7b75-4cba-ba68-fb45b2f27bac":{"floors": 3, "height": 10.0, "facade_color": "#2b8d63", "roof": "hipped", "about": "storeys, height and colour from a photo"},
+"4bdeec6b-21aa-46d6-980c-9188a894288e":{"floors": 4, "height": 13.0, "facade_color": "#2b8d63", "roof": "hipped", "about": "storeys, height and colour from a photo"},
+"c6ab5c66-5492-4fe5-b5a1-fa4b19ddb4dd":{"floors": 4, "height": 13.0, "facade_color": "#abc5da", "roof": "hipped", "about": "storeys, height and colour from a photo"},
+"09c5ab17-113d-497c-a1c0-edf6d3aa58b3":{"floors": 3, "height": 10.5, "facade_color": "#e3c568", "roof": "hipped", "about": "storeys, height and colour from a photo"},
+"5c6e99d1-642d-4127-ba50-ece22377369d":{"floors": 3, "height": 10.5, "facade_color": "#bbb5a0", "roof": "hipped", "about": "storeys, height and colour from a photo"},
+"533d84c5-eb80-4df7-801a-88f5ad94c207":{"floors": 4, "height": 13.0, "facade_color": "#a34538", "roof": "hipped", "about": "storeys, height and colour from a photo"}
+}}

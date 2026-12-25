@@ -3,12 +3,12 @@
 import {PLASTER,GRANITE,ROOF,PLAIN,LIT} from './outer/kit.js';
 const GLASS=0x24323c,CREAM=0xe9dcb4,STONE=0x9a9180;
 /** A wall from a to b seen from outside, c a point inside: its middle, half its length and the way it looks. */
-function side(a,b,c){const x=(a[0]+b[0])/2,z=(a[1]+b[1])/2,l=Math.hypot(b[0]-a[0],b[1]-a[1])/2;let nx=(b[1]-a[1])/l/2,nz=(a[0]-b[0])/l/2;if((x-c[0])*nx+(z-c[1])*nz<0){nx=-nx;nz=-nz}return{x,z,l,w:Math.atan2(nx,nz)}}
-const ground=(W,P)=>Math.min(...P.map(p=>W.heightAt(...p)));
+export function side(a,b,c){const x=(a[0]+b[0])/2,z=(a[1]+b[1])/2,l=Math.hypot(b[0]-a[0],b[1]-a[1])/2;let nx=(b[1]-a[1])/l/2,nz=(a[0]-b[0])/l/2;if((x-c[0])*nx+(z-c[1])*nz<0){nx=-nx;nz=-nz}return{x,z,l,w:Math.atan2(nx,nz)}}
+export const ground=(W,P)=>Math.min(...P.map(p=>W.heightAt(...p)));
 /** Glass between bars, from y0 to y1 on the wall that k stands at. */
-function curtain(k,L,l,y0,y1,cols,rows,glass,bar,d=.2){const h=(y1-y0)/2,m=(y0+y1)/2;k.set(glass,PLAIN,.08,.35).box(0,m,d,l,h,.12,'');k.set(bar,PLAIN,.5,.3);if(!L){rows=Math.min(rows,4);cols=Math.min(cols,8)}for(let i=0;i<=cols;i++)k.box(-l+2*l*i/cols,m,d+.13,.05,h,.06);for(let j=0;j<=rows;j++)k.box(0,y0+2*h*j/rows,d+.13,l,.05,.06,'')}
+export function curtain(k,L,l,y0,y1,cols,rows,glass,bar,d=.2){const h=(y1-y0)/2,m=(y0+y1)/2;k.set(glass,PLAIN,.08,.35).box(0,m,d,l,h,.12,'');k.set(bar,PLAIN,.5,.3);if(!L){rows=Math.min(rows,4);cols=Math.min(cols,8)}for(let i=0;i<=cols;i++)k.box(-l+2*l*i/cols,m,d+.13,.05,h,.06);for(let j=0;j<=rows;j++)k.box(0,y0+2*h*j/rows,d+.13,l,.05,.06,'')}
 /** Lying disc on a wall: round windows, arches, clocks. */
-const disc=(k,u,y,z,r,n=14)=>k.tube([u,y,z-.05],[u,y,z+.05],r,r,n,true);
+export const disc=(k,u,y,z,r,n=14)=>k.tube([u,y,z-.05],[u,y,z+.05],r,r,n,true);
 function brasilia(G,M){const W=G.world,c=[-1405,-1290],F=[[-1449.1,-1286.9],[-1439.8,-1298.3],[-1430.2,-1317.8],[-1425,-1331.5]],E=[[-1425,-1331.5],[-1407.4,-1327.7]],y=ground(W,[...F,...E]);
   M.add({name:'Shopping Brasília',x:-1430,z:-1310,r:32,near:150,vis:900,y:0,build(k,L){const S=[...F.slice(1).map((p,i)=>side(F[i],p,c)),side(...E,c)];for(const[i,s]of S.entries()){k.at(s.x,y,s.z,s.w);const e=s.l+.25;k.set(0x1d7fb0,PLAIN,.5).box(0,5.4,.35,e,.8,.35,'');curtain(k,L,s.l,6.2,8.9,Math.round(s.l*.8),1,0x5d7f8c,0xd8d2c0);k.set(CREAM,PLASTER,.85).box(0,9.9,.45,e,1,.6,'');curtain(k,L,s.l-(i>1?.9:0),10.9,20.6,Math.round(s.l*.9),6,0x51616b,0xc9c4b8);k.set(CREAM,PLASTER,.85).box(0,21.8,.45,e,1.2,.7,'');if(i>1)for(const q of[-1,1])k.box(q*(s.l-.45),15.7,.4,.5,5,.45)}
     const s=S[1];k.at(s.x,y,s.z,s.w).set(0x1e6b52,PLAIN,.5).at(s.x+Math.sin(s.w)*1.25,y+9.45,s.z+Math.cos(s.w)*1.25,s.w);k.text('BRASILIA',1,.15);const t=S[3];k.at(t.x+Math.sin(t.w)*1.3,y+21.2,t.z+Math.cos(t.w)*1.3,t.w);k.text('BRASILIA',1.1,.15);k.at()}})}
