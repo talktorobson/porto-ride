@@ -74,3 +74,6 @@ The street answers in `people.js` and `traffic.js`, both on the crash event. A m
 
 ## Bikes
 `js/mods/bikes.js` lists the bikes (Classic, Flower, Off road) with their colours and parts. `js/mods/bike.js` keeps what moves (wheel groups, bars, basket goods, arms) and `fit(kind)` hangs the parts of one bike on it, so only the chosen one is ever in memory. `G.bike`: `kind, set(kind), root, steer, front` (front wheel), `load` (what lies in the basket), `parts()` (meshes of the present bike; look them up anew, `set` replaces them). `?bike=flower` for stills. The choice is kept in `localStorage` as `porto.bike`. After a change of shape run `node pipeline/bike_ao.mjs [kind]`, after any change of looks `node pipeline/bike_pictures.mjs`, which takes the pictures of the first screen.
+
+## The scooter rider
+`pipeline/rider.py` sits one of the Rocketbox people on the Vespa and writes `game/assets/vehicles/rider.json` (three levels, colours in the corners, no pictures). `helmet()` and `visor()` in `js/mods/vehicles.js` build the open face helmet. Paint of the helmet (kind 20, eight choices) and of the jacket (kind 21, four) follow from the picture number of the vehicle. After a change of the pose run `11_tighten.py`.
