@@ -256,7 +256,7 @@ vec3 L=directionalLights[0].direction,H=normalize(L+V);float nh=saturate(dot(nor
     uSun.value=G.sunDir;brake+=((r.input.brake||r.input.ease&&r.v>.3?1:0)-brake)*(1-Math.exp(-dt*13));turn=clamp(r.steer*1.25,-.6,.6);pitch=Math.atan(r.grade);
     // the bike hangs from the wheels, but slides along the slope so the bars stay where the arms can reach them
     const sl=pitch*EYE_BAR*.85,sy=Math.sin(r.yaw),cy=Math.cos(r.yaw),wob=r.shake*Math.sin(G.time*41)*.05;vib=lerp(vib,r.bump,.6);
-    root.position.set(r.pos.x-sy*sl,r.pos.y+sl*r.grade+r.bump*.35+vib*.9,r.pos.z-cy*sl);const down=r.fall?r.fall.tip:0,self=down<.35;root.rotation.set(pitch*(1-down)+vib*.35,r.yaw,r.lean*.62+wob+r.bump*.4+down*1.24*(r.fall?.side||1),'YXZ');for(const o of rider)o.visible=self;   // after a fall the bike lies on its side, without its rider
+    root.position.set(r.pos.x-sy*sl,r.pos.y+sl*r.grade+r.bump*.35+vib*.9,r.pos.z-cy*sl);const down=r.fall?r.fall.tip:0,self=r.fall?.staged?!!r.fall.mounted:down<.35;root.rotation.set(pitch*(1-down)+vib*.35,r.yaw,r.lean*.62+wob+r.bump*.4+down*1.24*(r.fall?.side||1),'YXZ');for(const o of rider)o.visible=self;   // after a fall the bike lies on its side, without its rider
     // loose things follow late: springs driven by the jolts of the road, stronger at speed
     const h=Math.min(dt,.033),fast=Math.min(1,r.speed/12.5),jolt=clamp((r.bump-lastY)/Math.max(h,.004),-1.2,1.2);lastY=r.bump;jv+=(-jy*2600-jv*26-jolt*22)*h;jy=clamp(jy+jv*h,-.006,.006);jw+=(-jr*1900-jw*20+jolt*(Math.sin(G.time*7.3)*90)+r.steer*6)*h;jr=clamp(jr+jw*h,-.035,.035);
     const hum=Math.sin(G.time*97)*fast*.0007;uJolt.value.set(jr,jy+hum,jr*.5,jy*1.2+hum*2.5+Math.sin(G.time*31)*fast*.0012);food.position.y=jy*1.5+Math.max(0,hum)*1.5;food.rotation.z=jr;

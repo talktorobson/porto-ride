@@ -139,10 +139,11 @@ if(kT.a>0.&&kM>0.)kC.rgb=mix(kC.rgb,kT.rgb*dot(kC.rgb,vec3(.2126,.7152,.0722)),k
   const ease=t=>t*t*(3-2*t),LAST=[0,.95,.8,.75];
   /** The body on its way down, lying, or getting up. Leaves joints and turns ready to be written. */
   const fallen=p=>{const f=p.fall,k=men[p.av],r=f.rag;if(f.at!=='rise'){r.turns(wq);joints(k);r.at(0,X1);for(let b=0;b<BN;b++){wp[b*3]+=(X1.x-p.x)/p.sc;wp[b*3+1]+=(X1.y-p.y)/p.sc;wp[b*3+2]+=(X1.z-p.z)/p.sc}return}
-    const n=f.leg,t=ease(clamp(f.t/LAST[n],0,1));if(n===3){moves(p,0);world(p);f.to.set(wq)}mixq(f.q,f.to,t,wq);joints(k);const l=lowest(k);for(let b=0;b<BN;b++)wp[b*3+1]-=l-f.h*(n===1?1-t:0)};
+    const s=f.plan?.[f.i],n=s?(s[0]==='up'?3:0):f.leg,t=ease(clamp(f.t/(s?s[1]:LAST[n]),0,1));if(n===3){moves(p,0);world(p);f.to.set(wq)}mixq(f.q,f.to,t,wq);joints(k);const l=lowest(k);for(let b=0;b<BN;b++)wp[b*3+1]-=l-f.h*(s?(s[0]==='back'?t:f.i===0||f.plan[f.i-1][0]==='back'?1-t:0):n===1?1-t:0)};
   const fallStep=(p,dt,ground,solid)=>{const f=p.fall,r=f.rag;f.t+=dt;p.v=0;
     if(f.at==='fall'){r.step(dt,ground,solid);r.at(0,X1);p.x=X1.x;p.z=X1.z;p.y=ground(p.x,p.z,X1.y);if(r.quiet>.25||r.t>4){f.at='lie';f.t=0}}
-    else if(f.at==='lie'){if(f.t>f.rest){const l=r.lying();p.yaw=l.back?Math.atan2(-l.x,-l.z):Math.atan2(l.x,l.z);r.turns(wq);joints(men[p.av]);f.h=(r.at(0,X1).y-p.y)/p.sc+lowest(men[p.av]);f.q=wq.slice();f.to=new Float32Array(88);stance(p,l.back?1:2,f.to);f.leg=1;f.at='rise';f.t=0;f.rag=null}}
+    else if(f.at==='lie'){if(f.t>f.rest){const l=r.lying();p.yaw=l.back?Math.atan2(-l.x,-l.z):Math.atan2(l.x,l.z);r.turns(wq);joints(men[p.av]);f.h=(r.at(0,X1).y-p.y)/p.sc+lowest(men[p.av]);f.q=wq.slice();f.to=new Float32Array(88);stance(p,l.back?1:2,f.to);f.leg=1;f.at='rise';f.t=0;f.rag=null;if(f.plan){f.i=0;f.back=l.back;f.lay=f.q}}}
+    else if(f.plan){const s=f.plan[f.i];if(f.t>=s[1]+s[2]){f.t=0;if(++f.i>=f.plan.length){p.fall=null;p.wk=0;return true}f.q=f.to;f.to=new Float32Array(88);const n=f.plan[f.i][0];if(n==='back')f.to.set(f.lay);else if(n!=='up')stance(p,n==='crouch'?3:f.back?1:2,f.to)}}
     else if(f.t>=LAST[f.leg]){f.t=0;if(++f.leg>3){p.fall=null;p.wk=0;return true}f.q=f.to;f.to=new Float32Array(88);if(f.leg===2)stance(p,3,f.to)}
     return false};
   const R0=G.touch?8:12,R1=G.touch?26:38,put=(f,row,a)=>{if(!f||f.n>=f.max)return false;f.a.array[f.n*2]=row;f.a.array[f.n*2+1]=a;f.n++;return true},P0=G.ride.pos;
@@ -235,7 +236,7 @@ export async function init(G){
   const faces=p=>Math.atan2(-(p.act.at.x-p.x),-(p.act.at.z-p.z)),turn=(p,to,k)=>{const d=to-p.yaw;p.yaw+=Math.atan2(Math.sin(d),Math.cos(d))*k};
   G.on('crash',e=>{if(e.speed<2.8)return;S={x:e.kind==='person'?e.x:P.x,z:e.kind==='person'?e.z:P.z,t:0,hard:e.hard,said:false,set:false,down:null}});
   /** Who does what: decided a moment after the crash, when it is clear who lies there. */
-  function roles(){S.set=true;const down=S.down=all.find(p=>p.fall&&Math.hypot(p.x-S.x,p.z-S.z)<6)||null,at=down||(ride.fall?P:S),near=all.filter(p=>!p.fall&&!p.act&&Math.hypot(p.x-S.x,p.z-S.z)<15&&Math.abs(p.y-P.y)<3).sort((a,b)=>Math.hypot(a.x-S.x,a.z-S.z)-Math.hypot(b.x-S.x,b.z-S.z));
+  function roles(){S.set=true;const down=S.down=all.find(p=>p.fall&&Math.hypot(p.x-S.x,p.z-S.z)<6)||null,at=down||(ride.fall?(G.drama?.on?G.me:P):S),near=all.filter(p=>!p.fall&&!p.act&&Math.hypot(p.x-S.x,p.z-S.z)<15&&Math.abs(p.y-P.y)<3).sort((a,b)=>Math.hypot(a.x-S.x,a.z-S.z)-Math.hypot(b.x-S.x,b.z-S.z));
     let helpers=all.some(p=>p.act?.k==='help'&&p.act.at===at)||!(down||ride.fall)?0:1,films=(S.hard?4:2)-(G.touch?1:0);const mate=down&&near.find(p=>p.mate===down||down.mate===p);if(mate&&helpers)near.unshift(...near.splice(near.indexOf(mate),1));
     for(const p of near){const g=Math.hypot(p.x-S.x,p.z-S.z);let k='stare';if(helpers&&!p.sit&&g<9&&!(p.hurt>0)){helpers--;k='help'}else if(films>0&&!p.sit&&g>2.5&&rnd()<.45){films--;k='film'}else if(rnd()>(S.hard?.95:.7)-g*.02)continue;
       p.act={k,at,t:-rnd()*.3-g*.02,end:k==='help'?22:(S.hard?9:5)+rnd()*(k==='film'?12:7),y0:p.yaw};if(g<11&&k!=='help')p.fl=.75+rnd()*.3}
@@ -243,7 +244,7 @@ export async function init(G){
     for(const p of all)if(p.mate&&!p.fall&&!p.mate.fall){const m=p.mate;if(p.act&&!m.act&&!m.fall)m.act={...p.act,k:'stare'};else if(m.act&&!p.act)p.act={...m.act,k:'stare'}}}
   /** One step of a reaction. True: nothing else moves this person now. */
   function acts(p,g,dt){const a=p.act;a.t+=dt;p.wx=p.wz=0;if(a.t<0)return false;const d=Math.hypot(a.at.x-p.x,a.at.z-p.z);
-    if(a.k==='help'){const lying=S?.down?!!S.down.fall:!!ride.fall,near=1.05;let sp=0;if(!lying&&!a.up){a.up=1;a.end=Math.min(a.end,a.t+2.6);if(a.spoke)cry(p,'helped')}
+    if(a.k==='help'){const lying=a.at.rider?a.at.fall&&a.at.fall.at!=='rise':S?.down?!!S.down.fall:!!ride.fall,near=1.05;if(lying&&a.there)a.end=Math.max(a.end,a.t+2);let sp=0;if(!lying&&!a.up){a.up=1;a.end=Math.min(a.end,a.t+2.6);if(a.spoke)cry(p,'helped')}
       if(d>near+(a.there?.5:0)&&!a.up){a.there=0;sp=Math.min(2.5,(d-near)*2.5+.3)}else if(!a.up){a.there=1;if(!a.spoke){a.spoke=1;cry(p,'help')}}
       p.bend=clamp((p.bend||0)+(a.there&&!a.up&&p.rs<.3?dt*1.7:-dt*1.9),0,1);const x=(a.at.x-p.x)/(d||1)*sp,z=(a.at.z-p.z)/(d||1)*sp;p.v+=(sp-p.v)*Math.min(1,dt*7);const k=p.v/(sp||1);if(sp){p.x+=x*k*dt;p.z+=z*k*dt;if((a.jam=(a.jam||0)+dt)>7){a.k='stare'}}
       if(g<.8&&!ride.fall&&g>.01){p.x+=(p.x-P.x)/g*dt*1.5;p.z+=(p.z-P.z)/g*dt*1.5}}
@@ -291,7 +292,8 @@ export async function init(G){
       p.y+=((p.ty??p.y)-p.y)*Math.min(1,dt*9)}
     // friends keep their distance
     for(let i=ns;i<all.length;i++){const p=all[i];if(p.fall)continue;for(let j=(i*7+frame)%5;j<all.length;j+=5){const q=all[j];if(q===p)continue;const x=p.x-q.x,z=p.z-q.z,d=x*x+z*z;if(d<.2&&d>1e-5){const k=dt*2.2/Math.sqrt(d);p.x+=x*k;p.z+=z*k}}}
-    C.draw(all,dt)});
+    if(G.drama?.seen){const M=G.me;for(const p of all)if(!p.fall&&!p.sit&&p.act?.k!=='help'){const x=p.x-M.x,z=p.z-M.z,d=Math.hypot(x,z);if(d<.9&&d>.01){p.x+=x/d*dt*1.4;p.z+=z/d*dt*1.4}}C.draw([M,...all],dt)}else C.draw(all,dt)});
+  Object.assign(C,{floor,solid});
   /** How the ground falls under the feet, so that legs reach it on Porto's hills. */
   function slope(p){const h=.3,k=.5/h;p.sx=clamp((W.heightAt(p.x+h,p.z)-W.heightAt(p.x-h,p.z))*k,-.4,.4);p.sz=clamp((W.heightAt(p.x,p.z+h)-W.heightAt(p.x,p.z-h))*k,-.4,.4);if(V.deck&&!p.stand)p.sx=p.sz=0}
   /** Wait at the kerb while something comes. */

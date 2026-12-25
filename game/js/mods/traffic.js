@@ -115,6 +115,7 @@ export async function init(G){
       for(const o of L){const dx=X-o.x,dz=Z-o.z,sx=-Math.sin(o.yaw),sz=-Math.cos(o.yaw),a=Math.abs(dx*sx+dz*sz),b=Math.abs(dx*sz-dz*sx);if(a<o.d.hl+.5&&b<o.d.hw+hw*.95&&q<best){best=q;who=o}else if(o.v>.5&&(c.railed?o.railed&&c.id>o.id:o.railed||c.id>o.id)&&Math.abs(sx*fx+sz*fz)<(c.railed?.999:2)){const t=(q+c.d.hl)/Math.max(c.v,2.5),X2=dx-o.vx*t,Z2=dz-o.vz*t;if(t<5&&Math.abs(X2*sx+Z2*sz)<o.d.hl+1.6&&Math.abs(X2*sz-Z2*sx)<o.d.hw+hw+.4&&q<best){best=q;who=o}}}
       if(rs&&(Math.hypot(X-P.x,Z-P.z)<hw+.75||ride.v>4&&Math.hypot(X-P.x+Math.sin(ride.yaw)*ride.v*.55,Z-P.z+Math.cos(ride.yaw)*ride.v*.55)<hw+.6)&&Math.abs(P.y-c.y)<3&&q<best){best=q;who=ride}
       if(G.walkers&&!c.railed&&q<16)for(const w of G.walkers)if((c.wait<5||w.fall||w.act?.k==='help')&&Math.abs(w.x-X)<hw+.35&&Math.abs(w.z-Z)<hw+.35&&q<best){best=q;who=w}
+      if(!c.railed&&G.drama?.on&&Math.hypot(G.me.x-X,G.me.z-Z)<hw+.8&&q<best){best=q;who=G.me}
       if(best<1e9)break}
     c.who=who;return best}
   /** Metres to swing out (right is plus) so that parked cars are passed with a hand's breadth to spare. */
@@ -135,7 +136,7 @@ export async function init(G){
     c.wait=c.v<.3?c.wait+dt:Math.max(0,c.wait-dt*2);
     if((c.who===ride&&c.wait>1.4||c.wait>3+(c.ph||0)*.4&&c.who&&(c.who.shock>0||c.who.fall||c.who.act))&&!c.horn&&Math.hypot(c.x-ride.pos.x,c.z-ride.pos.z)<20){c.horn=9;G.emit('horn',{x:c.x,y:c.y+1,z:c.z,kind:c.n==='tram'?'bell':c.n})}else if(c.horn)c.horn=Math.max(0,c.horn-dt);
     // a rider standing in the road is passed with care
-    let lat=c.room||0;if(!c.railed&&c.who===ride&&c.wait>2.2)c.pass=5;if(c.pass>0){c.pass-=dt;const w=N.w[c.e.s]/10;lat=w>5?-1.9:lat;if(lat&&c.v<.4){c.v=Math.max(c.v,.9)}}c.lat+=(lat-c.lat)*Math.min(1,dt*(c.room?2.2:1.1));if(Math.abs(c.lat)<.01)c.lat=0;
+    let lat=c.room||0;if(!c.railed&&c.who===ride&&c.wait>2.2&&!ride.fall)c.pass=5;if(c.pass>0){c.pass-=dt;const w=N.w[c.e.s]/10;lat=w>5?-1.9:lat;if(lat&&c.v<.4){c.v=Math.max(c.v,.9)}}c.lat+=(lat-c.lat)*Math.min(1,dt*(c.room?2.2:1.1));if(Math.abs(c.lat)<.01)c.lat=0;
     // nose to nose at a crossing: the one that came later backs off a little
     if(c.v>1)c.back=0;else if(!c.railed&&c.wait>2.5&&c.who&&c.who.d&&!c.who.parked&&c.who.wait>1&&(c.who.railed||c.id>c.who.id)&&(c.back||0)<6&&c.s>c.d.hl+3){const X=c.x+Math.sin(c.yaw)*(c.d.hl+1.2),Z=c.z+Math.cos(c.yaw)*(c.d.hl+1.2);let ok=Math.hypot(X-ride.pos.x,Z-ride.pos.z)>2.5;for(let i=0;ok&&i<cars.length;i++){const o=cars[i];if(o!==c&&Math.hypot(o.x-X,o.z-Z)<o.d.hl+1)ok=false}if(ok){c.s-=dt;c.back=(c.back||0)+dt;c.spin=(c.spin+dt/c.d.r)%YAW;place(c);return}}
     c.s+=c.v*dt;c.spin=(c.spin-c.v*dt/c.d.r)%YAW;place(c)}
