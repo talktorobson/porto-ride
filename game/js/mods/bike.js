@@ -85,7 +85,7 @@ vec3 L=directionalLights[0].direction,H=normalize(L+V);float nh=saturate(dot(nor
   const cv=document.createElement('canvas');cv.width=384;cv.height=240;const cx=cv.getContext('2d'),ct=new THREE.CanvasTexture(cv);ct.colorSpace=THREE.SRGBColorSpace;ct.anisotropy=8;
   const glass=shade(new THREE.MeshStandardMaterial({color:0x050607,roughness:.16,metalness:0,emissive:0xffffff,emissiveMap:ct,emissiveIntensity:1.15,envMapIntensity:.6}));
   { const g=new THREE.PlaneGeometry(.092,.0575);g.rotateX(-Math.PI/2);g.translate(0,.0074,-.003);add(g,glass,scr,false) }
-  let shown='';const draw=()=>{const r=G.ride,kmh=Math.round(r.speed*3.6||0),km=r.dist/1000,ba=Math.max(4,Math.round(92-km*1.6)),mode=r.input.boost&&r.input.go?'TURBO':r.input.go?'ASSIST':r.input.brake?'BRAKE':'GLIDE',k=kmh+'|'+ba+'|'+mode+'|'+km.toFixed(1);if(k===shown)return;shown=k;
+  let shown='';const draw=()=>{const r=G.ride,kmh=Math.round(r.speed*3.6||0),km=r.dist/1000,ba=Math.max(4,Math.round(92-km*1.6)),mode=r.input.boost&&r.input.go?'TURBO':r.input.go?'ASSIST':r.input.brake||r.input.ease?'BRAKE':'GLIDE',k=kmh+'|'+ba+'|'+mode+'|'+km.toFixed(1);if(k===shown)return;shown=k;
     cx.fillStyle='#0a0f14';cx.fillRect(0,0,384,240);const F=(s,w=600)=>`${w} ${s}px "Barlow","Inter","Segoe UI",system-ui,sans-serif`;
     cx.textBaseline='alphabetic';cx.textAlign='right';cx.fillStyle='#f6f3e8';cx.font=F(158,700);cx.fillText(kmh,212,166);cx.textAlign='left';cx.font=F(36);cx.fillStyle='#8fb4d4';cx.fillText('km/h',228,164);
     // battery
@@ -253,7 +253,7 @@ vec3 L=directionalLights[0].direction,H=normalize(L+V);float nh=saturate(dot(nor
   const ding=()=>{ring=1};G.on('bell',ding);G.on('key',k=>{if(k==='KeyB')ding()});
   G.late.push(dt=>{
     const r=G.ride;root.visible=!(G.mode==='intro'||G.mode==='map'||G.mode==='load'||G.freeCamera);if(!root.visible||!kind)return;
-    uSun.value=G.sunDir;brake+=((r.input.brake?1:0)-brake)*(1-Math.exp(-dt*13));turn=clamp(r.steer*1.25,-.6,.6);pitch=Math.atan(r.grade);
+    uSun.value=G.sunDir;brake+=((r.input.brake||r.input.ease&&r.v>.3?1:0)-brake)*(1-Math.exp(-dt*13));turn=clamp(r.steer*1.25,-.6,.6);pitch=Math.atan(r.grade);
     // the bike hangs from the wheels, but slides along the slope so the bars stay where the arms can reach them
     const sl=pitch*EYE_BAR*.85,sy=Math.sin(r.yaw),cy=Math.cos(r.yaw),wob=r.shake*Math.sin(G.time*41)*.05;vib=lerp(vib,r.bump,.6);
     root.position.set(r.pos.x-sy*sl,r.pos.y+sl*r.grade+r.bump*.35+vib*.9,r.pos.z-cy*sl);const down=r.fall?r.fall.tip:0,self=down<.35;root.rotation.set(pitch*(1-down)+vib*.35,r.yaw,r.lean*.62+wob+r.bump*.4+down*1.24*(r.fall?.side||1),'YXZ');for(const o of rider)o.visible=self;   // after a fall the bike lies on its side, without its rider

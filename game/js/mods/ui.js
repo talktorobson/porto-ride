@@ -59,26 +59,23 @@ export async function init(G){
     if(G.still){hud.show(true);const h=G.params.get('hud');if(h==='map'||h==='docks'){busy('map');map.show({docks:h==='docks'})}else if(h==='menu'){U.dress();menu.classList.add('on')}else if(h==='find')U.toast(finds.list[0][0],finds.list[0][1],'1 of 60',99);return}
     if(G.params.has('nointro')||G.back){intro.done();start();if(G.lite&&!G.back)U.toast('A lighter city','The full one was too much for this phone.','',7);if(G.back)U.toast('Here is your bike','Your device needed a short break. You are back where you were.','',6)}else{G.mode='intro';intro.fly(start,()=>U.openMap({start:true}));U.begin=d=>{G.ride.dock(d.x,d.z,d.y);intro.skip()}}
   });
-  /** One thumb rides: hold anywhere on the street to pedal, slide sideways to steer, up for fast, down for the brake. Let go and the bike rolls. */
-  function touch(){const I=G.ride.input,pad=el('div','thumb','<i class="up">Fast</i><i class="down">Brake</i><b class="pedal">Pedal</b>'),knob=pad.lastChild,NAME={pedal:'Pedal',fast:'Fast',brake:'Brake'};pad.setAttribute('aria-hidden','true');root.prepend(pad);
-    const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),EDGE=6,FULL=70,SLIDE=46,STAY=30,REACH=62;   // pixels: no steering yet, bars fully turned, slide to change to fast or brake, slide back to leave it, how far up and down the ring lets the thumb go
-    let id=null,x0=0,y0=0,how='';
-    const put=(x,y)=>{pad.style.left=x+'px';pad.style.top=y+'px'};
-    // at rest the ring waits where the thumb last was, so left and right hands both find it
-    const spot=()=>'thumb'+(innerWidth>innerHeight?'.wide':''),rest=()=>{const wide=innerWidth>innerHeight,[a,b]=store.get(spot(),wide?[.84,.5]:[.5,.68]);put(clamp(a*innerWidth,86,innerWidth-86),clamp(b*innerHeight,innerHeight*.5,innerHeight-(wide?150:240)))};
-    const mode=k=>{if(k===how)return;how=k;I.go=k==='pedal'||k==='fast'?1:0;I.boost=k==='fast'?1:0;I.brake=k==='brake'?1:0;knob.textContent=NAME[k]||NAME.pedal;pad.dataset.how=k;if(k==='fast'||k==='brake')store.set('thumb.known',1)};
-    const free=()=>{if(id===null)return;id=null;I.turn=0;mode('');pad.classList.remove('on');knob.style.transform='';rest()};
+  /** One thumb rides, as in a car with one pedal: hold anywhere on the street to pedal, slide sideways to steer, let go to brake. Tap and hold again at once for fast. Up and down do nothing, so the thumb never runs out of screen. */
+  function touch(){const I=G.ride.input,pad=el('div','thumb','<i class="up">Tap twice and hold: fast</i><i class="down">Let go: brake</i><b class="pedal">Hold to pedal</b>');pad.setAttribute('aria-hidden','true');root.prepend(pad);
+    const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),EDGE=5,FULL=52,AGAIN=300;   // pixels: no steering yet, bars fully turned. Milliseconds between letting go and a second tap that means fast
+    let id=null,x0=0,up=-1e9,seen=false;
+    // while standing still the ring waits where the thumb last was, so left and right hands both find it
+    const spot=()=>'thumb'+(innerWidth>innerHeight?'.wide':''),rest=()=>{const wide=innerWidth>innerHeight,[a,b]=store.get(spot(),wide?[.84,.5]:[.5,.68]);pad.style.left=clamp(a*innerWidth,92,innerWidth-92)+'px';pad.style.top=clamp(b*innerHeight,innerHeight*.5,innerHeight-(wide?150:240))+'px'};
+    const free=()=>{if(id===null)return;id=null;I.turn=I.go=I.boost=0;I.ease=1;rest()};
     U.letGo=free;const c=G.canvas;
-    c.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||G.mode!=='ride'||id!==null)return;root.classList.add('touch');id=e.pointerId;c.setPointerCapture(id);x0=e.clientX;y0=e.clientY;store.set(spot(),[x0/innerWidth,y0/innerHeight]);put(x0,y0);pad.classList.add('on');mode('pedal')});
-    c.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;let dx=e.clientX-x0,dy=e.clientY-y0;
-      // past the rim the ring comes along, so that sliding back answers at once
-      if(Math.abs(dx)>FULL){x0+=dx-Math.sign(dx)*FULL;dx=Math.sign(dx)*FULL}if(Math.abs(dy)>REACH){y0+=dy-Math.sign(dy)*REACH;dy=Math.sign(dy)*REACH}put(x0,y0);knob.style.transform=`translate(${dx}px,${dy}px)`;
-      I.turn=-Math.sign(dx)*clamp((Math.abs(dx)-EDGE)/(FULL-EDGE),0,1)**1.2;
-      const far=SLIDE+Math.abs(dx)*.2;   // a thumb slides in a bow, so a wide turn needs a clearer slide
-      mode(dy<-(how==='fast'?STAY:far)?'fast':dy>(how==='brake'?STAY:far)?'brake':'pedal')});
-    for(const k of['pointerup','pointercancel','lostpointercapture'])c.addEventListener(k,e=>{if(e.pointerId===id)free()});addEventListener('blur',free);
+    c.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||G.mode!=='ride'||id!==null)return;root.classList.add('touch');id=e.pointerId;c.setPointerCapture(id);x0=e.clientX;store.set(spot(),[x0/innerWidth,e.clientY/innerHeight]);I.go=1;I.ease=0;I.boost=e.timeStamp-up<AGAIN?1:0});
+    c.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;let dx=e.clientX-x0;
+      // past a full turn the middle comes along, so that sliding back answers at once
+      if(Math.abs(dx)>FULL){x0+=dx-Math.sign(dx)*FULL;dx=Math.sign(dx)*FULL}
+      I.turn=-Math.sign(dx)*clamp((Math.abs(dx)-EDGE)/(FULL-EDGE),0,1)**1.2});
+    for(const k of['pointerup','pointercancel','lostpointercapture'])c.addEventListener(k,e=>{if(e.pointerId!==id)return;if(k==='pointerup')up=e.timeStamp;free()});addEventListener('blur',free);G.on('key',()=>I.ease=0);
     // Safari must not swipe back a page, zoom or show its magnifier under a riding thumb
     c.addEventListener('touchstart',e=>{if(G.mode==='ride'&&e.cancelable)e.preventDefault()},{passive:false});c.addEventListener('contextmenu',e=>{if(G.touch)e.preventDefault()});
-    addEventListener('resize',()=>{if(id===null)rest()});rest();
-    G.on('start',()=>{if(root.classList.contains('touch')&&!store.get('thumb.known',0))U.toast('One thumb is enough','Hold to pedal and slide sideways to steer. Slide up to go fast, down to brake.','',9)})}
+    addEventListener('resize',rest);rest();
+    // the labels are for a rider who stands still
+    G.tick.push(()=>{const w=id===null&&!G.ride.fall&&Math.abs(G.ride.v)<.3;if(w!==seen){seen=w;pad.classList.toggle('wait',w)}})}
 }
