@@ -94,6 +94,8 @@ for i,p in enumerate(P):
     if i in got:
         q=A[got[i]]; L.append([round(float(q[:,0].mean()),2),round(float(q[:,1].mean()),2),round(float(q[0,2]),3),round(float(q[0,3]),3),round(float(q[:,4].sum()),2),TR.index(p['k']),p['n'],p['s']])
     else: loose.append([round(p['x'],1),round(p['z'],1),TR.index(p['k']),p['n']])
+for l in L:
+    if l[6]=='Majestic Café': l[0],l[1]=353.1,-175.9      # its own house, the map point sits next door
 json.dump(dict(about="Real businesses on their street fronts, from Overture Maps places (CDLA Permissive 2.0). See pipeline/09_places.py.",trades=TR,list=L,loose=loose),open('game/world/places.json','w'),ensure_ascii=False,separators=(',',':'))
 import os; print(len(L),'on a wall,',len(loose),'loose,',os.path.getsize('game/world/places.json')//1024,'KB'); print(collections.Counter(TR[l[5]] for l in L)); mv=[np.hypot(l[0]-P[i]['x'],l[1]-P[i]['z']) for i,l in zip(sorted(got),L)]; print('moved, median and 90%',np.percentile(mv,[50,90]))
 for t,b in(('Ribeira',(-320,20,480,650)),('Gaia',(-700,60,780,1010))):
