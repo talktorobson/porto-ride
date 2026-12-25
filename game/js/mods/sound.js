@@ -121,7 +121,7 @@ export async function init(G){
   /** Nearest water: look around in rings. */
   const water=()=>{const W=G.world,p=G.ride.pos;if(!W.H)return;for(const r of[6,14,26,45,75,120,200]){let n=0,sx=0,sz=0;for(let i=0;i<10;i++){const a=i/10*TAU+r,x=p.x+Math.cos(a)*r,z=p.z+Math.sin(a)*r;if(W.heightAt(x,z)<W.level+.2){n++;sx+=x;sz+=z}}if(n){const h=Math.max(0,p.y-W.level);st.water=near(Math.hypot(r,h),26);st.waterD=r;st.waterPan=ear(sx/n,sz/n).pan;return}}st.water=0;st.waterD=999};
   G.tick.push(dt=>{if(!V||!V.ready||ctx.state!=='running')return;const l=level();if(l!==lv){lv=l;V.fade(l*.95,.5)}
-    now+=dt;if((step+=dt)<.05)return;step=0;const r=G.ride,I=r.input,play=G.mode==='ride';st.riding=play;st.speed=r.speed||0;st.surface=r.surface;st.pedal=I.go?1:0;st.boost=I.boost;st.brake=I.brake;st.air=r.air;st.time=now;
+    now+=dt;if((step+=dt)<.05)return;step=0;const r=G.ride,I=r.input,play=G.mode==='ride';st.riding=play;st.speed=r.speed||0;st.surface=r.surface;st.pedal=I.go?1:0;st.boost=I.boost;st.brake=I.brake||(I.ease&&!I.go?.5:0);st.air=r.air;st.time=now;
     if((slow-=.05)<=0){slow=.8;water();const d=Math.hypot(r.pos.x-60,r.pos.z+20);st.town=clamp(Math.exp(-d*d/(900*900))+.55*near(ear(...RIBEIRA).d,150),0,1)}
     V.set(st);if(muted||G.mode==='pause')return;
     if(now>next.bell){const e=ear(...CLERIGOS),g=near(e.d,260);if(g>.012)V.play('clerigos',{gain:Math.min(1,g*1.25+.05),pan:e.pan,far:clamp(e.d/1500,0,1),at:ctx.currentTime+Math.min(3,e.d/340),strikes:1+Math.floor(Math.random()*3)});next.bell=now+110+Math.random()*70}

@@ -31,7 +31,7 @@ Safari on an iPhone ends the page without a word when it uses too much memory, e
 After a crash the page comes back with `G.lite` 1, then 2 (`howLight` in `lean.js`): plain picture, fewer modules (list in `main.js`). `?lite=1` and `?lite=2` show it.
 
 ## One thumb
-`touch()` in `js/mods/ui.js`: on a phone one thumb held anywhere on the canvas pedals, sideways steers, up is fast, down brakes. It listens on the canvas, so any `#ui` button above it still works. Never add a control that needs a second hand while riding. `node tools/thumb-test.mjs [outdir]` slides a real touch through all of it.
+`touch()` in `js/mods/ui.js`: on a phone one thumb held anywhere on the canvas pedals, sideways steers, letting go brakes (`input.ease`, softer than `input.brake`), tapping and holding again within 0.3 s is fast. Up and down do nothing on purpose. The labels show only while the bike stands. An iPhone since the 11 cannot feel a hard press. It listens on the canvas, so any `#ui` button above it still works. Never add a control that needs a second hand while riding. `node tools/thumb-test.mjs [outdir]` slides a real touch through all of it.
 
 ## Budget (whole page: 60 fps on a laptop)
 Merge or instance. Your module: at most about 40 draw calls and 400k triangles in view, near details within about 90–160 m only, nothing over 3 ms per frame, build steps under 8 ms each. Downloads of your module under 1.5 MB (JPG, PNG or WebP only, never AVIF; GLB fine). No per-frame allocation. Shadow casting only where it shows.
