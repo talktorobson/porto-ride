@@ -42,7 +42,7 @@ ul{list-style:none;margin:0;padding:0}li{padding:9px 0}li b{font-weight:650}li s
 <script>
 const el=(t,p,s)=>{const e=document.createElement(t);if(s)e.textContent=s;p.append(e);return e},web=u=>/^https?:\/\//.test(u)?u:null;
 for(const a of ['asphalt_04','cobblestone_floor_08','granite_tile_03','leafy_grass','coast_sand_01','grass_path_2','painted_plaster_wall','large_sandstone_blocks','clay_roof_tiles_03','kloofendal_48d_partly_cloudy_puresky']){const l=el('li',document.getElementById('ph')),k=el('a',l,a.replace(/_/g,' '));k.href='https://polyhaven.com/a/'+a}
-const T={ui:'Type',sound:'Sound',bridges:'Bridges',centre:'The old town',outer:'Around the city',facades:'House fronts',green:'Trees and gardens',street:'On the street',traffic:'Traffic',people:'People',river:'On the river',bike:'The bike'};
+const T={ui:'Type',sound:'Sound',bridges:'Bridges',centre:'The old town',houses:'Heights and colours of houses',outer:'Around the city',facades:'House fronts',green:'Trees and gardens',street:'On the street',traffic:'Traffic',people:'People',river:'On the river',bike:'The bike'};
 fetch('assets/credits.json').then(r=>r.json()).then(d=>{const box=document.getElementById('more');for(const k of Object.keys(T).concat(Object.keys(d).filter(k=>!T[k]))){const list=d[k];if(!list||!list.length)continue;el('h2',box,T[k]||k[0].toUpperCase()+k.slice(1));const ul=el('ul',box);for(const a of list){const li=el('li',ul),b=el('b',li);if(web(a.url)){const l=el('a',b,a.name||a.url);l.href=a.url}else b.textContent=a.name;const by=[a.by,a.licence,a.changes].filter(Boolean).join('. ');if(by)el('span',li,by)}}}).catch(()=>{el('p',document.getElementById('more'),'The rest of the list could not be loaded. It is in assets/credits.json.')});
 </script>
 </main></body>

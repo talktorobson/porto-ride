@@ -429,6 +429,141 @@
 "changes": "One needle twig cut from its picture, gathered into boughs and rendered into game/assets/green/leaves_*.webp"
 }
 ],
+"houses": [
+{
+"name": "EUBUCCO v0.2, building heights for northern Portugal",
+"by": "EUBUCCO, Potsdam Institute for Climate Impact Research and partners",
+"licence": "ODbL 1.0",
+"url": "https://eubucco.com/",
+"changes": "Estimated heights mixed with our own guess for buildings whose storeys nobody counted"
+},
+{
+"name": "Photo: View of Porto from Marginal de Gaia, 20250605 1614 9870",
+"by": "Jakub Hałun",
+"licence": "CC BY 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:View_of_Porto_from_Marginal_de_Gaia%2C_20250605_1614_9870.jpg",
+"changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+},
+{
+"name": "Photo: View of Porto old town from Cais de Gaia with Porto Cathedral, 20250605 1614 9873",
+"by": "Jakub Hałun",
+"licence": "CC BY 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:View_of_Porto_old_town_from_Cais_de_Gaia_with_Porto_Cathedral%2C_20250605_1614_9873.jpg",
+"changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+},
+{
+"name": "Photo: View of Morro da Sé and Ribeira from Gaia, 20250605 1628 9891",
+"by": "Jakub Hałun",
+"licence": "CC BY 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:View_of_Morro_da_S%C3%A9_and_Ribeira_from_Gaia%2C_20250605_1628_9891.jpg",
+"changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+},
+{
+"name": "Photo: View of Ribeira from Jardim do Morro (1)",
+"by": "Krzysztof Golik",
+"licence": "CC BY SA 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:View_of_Ribeira_from_Jardim_do_Morro_%281%29.jpg",
+"changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+},
+{
+"name": "Photo: Porto, Praça da Ribeira (01)",
+"by": "Palickap",
+"licence": "CC BY SA 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:Porto%2C_Pra%C3%A7a_da_Ribeira_%2801%29.jpg",
+"changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+},
+{
+"name": "Photo: Tasca do Chico (55243057868)",
+"by": "Michael Gaylard",
+"licence": "CC BY 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:Tasca_do_Chico_%2855243057868%29.jpg",
+"changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+},
+{
+"name": "Photo: Vila Nova de Gaia, Gaia5793",
+"by": "lumoplank",
+"licence": "CC0",
+"url": "https://commons.wikimedia.org/wiki/File:Vila_Nova_de_Gaia_-_Gaia5793.jpg",
+"changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+},
+{
+"name": "Photo: Vila Nova de Gaia, Portugal (411372489)",
+"by": "Vitor Oliveira",
+"licence": "CC BY SA 2.0",
+"url": "https://commons.wikimedia.org/wiki/File:Vila_Nova_de_Gaia_-_Portugal_%28411372489%29.jpg",
+"changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+},
+{
+"name": "Photo: Oporto Club Fluvial Portuense (36726391030)",
+"by": "Jorge Franganillo",
+"licence": "CC BY 2.0",
+"url": "https://commons.wikimedia.org/wiki/File:Oporto-_Club_Fluvial_Portuense_%2836726391030%29.jpg",
+"changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+},
+{
+"name": "Photo: Portugal no mês de Julho de Dois Mil e Catorze P7181321 (14725440066)",
+"by": "Luca Boldrini",
+"licence": "CC BY 2.0",
+"url": "https://commons.wikimedia.org/wiki/File:Portugal_no_m%C3%AAs_de_Julho_de_Dois_Mil_e_Catorze_P7181321_%2814725440066%29.jpg",
+"changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+},
+{
+"name": "Photo: Porto (23816057914)",
+"by": "Sergei Gussev",
+"licence": "CC BY 2.0",
+"url": "https://commons.wikimedia.org/wiki/File:Porto_%2823816057914%29.jpg",
+"changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+},
+{
+"name": "Photo: PortugalPorto027 (48106839491)",
+"by": "tjabeljan",
+"licence": "CC BY 2.0",
+"url": "https://commons.wikimedia.org/wiki/File:PortugalPorto027_%2848106839491%29.jpg",
+"changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+},
+{
+"name": "Photo: Casa no Passeio Alegre 04",
+"by": "JotaCartas",
+"licence": "CC BY SA 3.0",
+"url": "https://commons.wikimedia.org/wiki/File:Casa_no_Passeio_Alegre_04.jpg",
+"changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+},
+{
+"name": "Photo: Casa no Passeio Alegre 06",
+"by": "JotaCartas",
+"licence": "CC BY SA 3.0",
+"url": "https://commons.wikimedia.org/wiki/File:Casa_no_Passeio_Alegre_06.jpg",
+"changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+},
+{
+"name": "Photo: Casa de Margarida Rosa Pereira Machado 02",
+"by": "JotaCartas",
+"licence": "CC BY SA 3.0",
+"url": "https://commons.wikimedia.org/wiki/File:Casa_de_Margarida_Rosa_Pereira_Machado_02.jpg",
+"changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+},
+{
+"name": "Photo: R Passeio Alegre (Porto)",
+"by": "Manuel de Sousa",
+"licence": "CC BY SA 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:R_Passeio_Alegre_%28Porto%29.jpg",
+"changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+},
+{
+"name": "Photo: Porto, Portugal (14842416239)",
+"by": "Vitor Oliveira",
+"licence": "CC BY SA 2.0",
+"url": "https://commons.wikimedia.org/wiki/File:Porto_-_Portugal_%2814842416239%29.jpg",
+"changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+},
+{
+"name": "Photo: Mansão dos Oliveira Maia, Porto, Portugal (11529496785)",
+"by": "Vitor Oliveira",
+"licence": "CC BY SA 2.0",
+"url": "https://commons.wikimedia.org/wiki/File:Mans%C3%A3o_dos_Oliveira_Maia_-_Porto_-_Portugal_%2811529496785%29.jpg",
+"changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+}
+],
 "outer": [
 {
 "name": "Landmark footprints (Gaia lodges, Serra do Pilar, forts, moles, rocks)",

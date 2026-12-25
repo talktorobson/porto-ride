@@ -43,6 +43,7 @@ Poly Haven (CC0) is reachable: `https://api.polyhaven.com/assets?t=models|textur
 
 ## Facts by hand
 `pipeline/known_*.json` hold what the map lacks for single buildings and squares: storeys, height, wall, colours by map id, plus slabs, lawns, hedges, trees and parked cars. Facts that are estimates say so in `about`. After a change: `03_pack.py buildings` (add `props masks walls` for the rest), `05_bundle.py`, `06_web.py`, `07_shade.py`. Never take facts from Google imagery. `js/mods/ribeira.js` and `js/mods/foz.js` add what no footprint can say. `11_brick.py` adds the brick layer once.
+`pipeline/01b_heights.py` fetches the EUBUCCO height estimates (ODbL) into data/heights.npz, which 03_pack.py mixes with its own guess where nobody counted storeys. Entries in known_*.json marked "from a photo" were read off openly licensed Wikimedia Commons photos, listed in credits/houses.json. Do not take facts from Google Street View: its terms forbid it.
 
 `03_pack.py masks` also fills the blank ground between street and house: paved at flats and in old quarters, short grass at houses further out.
 

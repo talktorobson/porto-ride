@@ -75,6 +75,11 @@ if want("buildings"):
     ar=np.maximum(np.array([g.area for _,g in B]),1); X=np.column_stack([cen,150*np.log(ar)])
     kn=np.flatnonzero(np.isfinite(fl)&np.array([bool(r["num_floors"]) for r,_ in B])); dd,ii=cKDTree(X[kn]).query(X,k=5)
     est=np.median(fl[kn][ii],axis=1); est=np.where(dd[:,2]>500,2,est)
+    # A second opinion where there is one (01b_heights.py): when the two differ by more than a storey, the truth is usually in between.
+    more=np.zeros(len(B),bool)
+    if os.path.exists("data/heights.npz"):
+        z=np.load("data/heights.npz"); at=dict(zip(z["id"],z["height"])); e=np.array([at.get(r["id"],np.nan) for r,_ in B],float)/3.1; more=np.isfinite(e)
+        est=np.where(more&(abs(e-est)>=1.2),(e+est)/2,est)
     rng=np.random.default_rng(7)
     hexc=lambda s: [int(s[i:i+2],16) for i in(1,3,5)] if s and re.fullmatch("#[0-9A-Fa-f]{6}",s) else None
     KIND=dict(church=1,chapel=1,cathedral=1,monastery=1,industrial=2,warehouse=2,garage=3,garages=3,shed=3,hut=3,carport=4,roof=4,service=3,greenhouse=3,house=5,detached=5,semidetached_house=5,terrace=5,apartments=6,residential=6,office=7,commercial=7,retail=7,hotel=7,school=8,university=8,hospital=8,public=8,stadium=9,grandstand=9)
@@ -126,7 +131,7 @@ if want("buildings"):
                     elif kd==5: n=min(n,3)
                     elif kd==2: n=2
                     elif kd==1: n=3
-                    n=max(1,round(n+rng.choice([-1,0,0,0,1]))) if a>=28 else 1
+                    j=rng.choice([-1,0,0,0,1]); n=max(1,round(n+(0 if more[i] else j))) if a>=28 else 1
                 hh=n*3.15+.5
             if not np.isfinite(f): f=max(1,round((hh-.5)/3.2))
             kd={"brick":10,"white":11,"concrete":12}.get(r.get("wall"),kd)
