@@ -1,11 +1,7 @@
 """Joins the recorded lines of each voice into one file in game/assets/voices/ and writes list.json: where each line begins and how long it is, in bytes.
-Used by 13_voices.py. Every line is an MP3 of its own (Safari cannot be trusted with the newer kinds), so a slice of the file can be unpacked alone."""
-import json,os,re,subprocess
+Used by 14_voices_acted.py. Every line is an MP3 of its own (Safari cannot be trusted with the newer kinds), so a slice of the file can be unpacked alone."""
+import json,os,subprocess
 ROOT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..');OUT=os.path.join(ROOT,'game','assets','voices')
-def lines(rider=False):
-    js="import(process.argv[1]).then(m=>console.log(JSON.stringify(m[process.argv[2]])))"
-    src=open(os.path.join(ROOT,'game','js','lines.js'),encoding='utf-8').read()
-    return json.loads(subprocess.run(['node','-e',js,'data:text/javascript,'+__import__('urllib.parse',fromlist=['quote']).quote(src),'RIDER' if rider else 'LINES'],capture_output=True,text=True,check=True).stdout)
 def pack(clips,about):
     """clips: {voice:{line:path of a wav}}, about: {voice:{woman,old}}"""
     os.makedirs(OUT,exist_ok=True);out={}
