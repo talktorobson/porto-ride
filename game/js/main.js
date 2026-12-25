@@ -54,7 +54,10 @@ const only=P.get('only')?.split(','),skip=P.get('skip')?.split(',')||[];
   const run=async l=>{for(const m of l)try{const k=await import(m.src);await k.init(G)}catch(e){console.error('module '+m.name,e)}};
   await run(early);
   await Promise.all([G.world.load(v=>bar(v*.5)),sky()]);await makeCity(G);bar(.7);
-  await run(rest);G.world._walls(G.noWall);
+  // with the opening flight ahead, what only matters on the street waits until the start button shows (or the ride begins)
+  const wait=still||P.has('nointro')||!early.some(m=>m.name==='ui')?[]:rest.filter(m=>m.late);
+  await run(rest.filter(m=>!wait.includes(m)));G.world._walls(G.noWall);
+  let asked=false;const others=async()=>{if(asked)return;asked=true;await Promise.all(wait.map(m=>run([m])));G.allIn=true};G.on('open',others);G.on('start',others);
   if(P.has('at')){const[a,b,y]=P.get('at').split(',').map(Number);ride.dock(a,b,y);if(P.has('rev'))ride.yaw+=Math.PI}else if(P.has('x'))ride.place(num('x',0),num('z',0),0,num('ry',undefined));else ride.dock(...G.start);if(P.has('yaw'))ride.yaw=num('yaw',0);
   bar(.8);G.mode='ride';G.emit('ready');
   const fwd=new THREE.Vector3;

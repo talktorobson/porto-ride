@@ -4,9 +4,120 @@
 <meta charset="utf-8">
 <title>Ride a bike through Porto</title>
 <meta name="claude:search" content="A 3D bike ride through Porto, Portugal in the browser. Pedal real streets from the Ribeira to Foz, cross the Dom Luís I bridge, follow the map and find hidden stories. A game and virtual city tour.">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html,body{margin:0;height:100%;background:#c3d2dc;overflow:hidden;font-family:Figtree,system-ui,sans-serif}#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}</style>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
+<!-- preload: written by tools/preload.mjs -->
+<link rel="modulepreload" href="./js/main.js">
+<link rel="modulepreload" href="./lib/three.module.js">
+<link rel="modulepreload" href="./js/world.js">
+<link rel="modulepreload" href="./js/stream.js">
+<link rel="modulepreload" href="./js/city.js">
+<link rel="modulepreload" href="./js/ride.js">
+<link rel="modulepreload" href="./js/modules.js">
+<link rel="modulepreload" href="./js/post.js">
+<link rel="modulepreload" href="./js/air.js">
+<link rel="modulepreload" href="./js/lib.js">
+<link rel="modulepreload" href="./js/materials.js">
+<link rel="modulepreload" href="./lib/three.core.js">
+<link rel="modulepreload" href="./js/mods/ui.js">
+<link rel="modulepreload" href="./js/mods/ui/shell.js">
+<link rel="modulepreload" href="./js/mods/ui/intro.js">
+<link rel="modulepreload" href="./js/mods/ui/hud.js">
+<link rel="modulepreload" href="./js/mods/ui/nav.js">
+<link rel="modulepreload" href="./js/mods/ui/map.js">
+<link rel="modulepreload" href="./js/mods/ui/finds.js">
+<link rel="modulepreload" href="./js/mods/ui/atlas.js">
+<link rel="modulepreload" href="./js/mods/ui/data.js">
+<link rel="modulepreload" href="./js/mods/ui/route.js">
+<link rel="modulepreload" href="./js/mods/sound.js">
+<link rel="preload" href="./assets/ui/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./world/terrain.json" as="fetch" crossorigin>
+<link rel="preload" href="./world/net.json" as="fetch" crossorigin>
+<link rel="preload" href="./world/rails.json" as="fetch" crossorigin>
+<link rel="preload" href="./world/props.json" as="fetch" crossorigin>
+<link rel="preload" href="./world/walls.json" as="fetch" crossorigin>
+<link rel="preload" href="./world/shore.json" as="fetch" crossorigin>
+<link rel="preload" href="./world/buildings.json" as="fetch" crossorigin>
+<link rel="preload" href="./tex/light.webp" as="image" crossorigin>
+<link rel="preload" href="./tex/sky.webp" as="image" crossorigin>
+<link rel="preload" href="./tex/ground_c.webp" as="fetch" crossorigin>
+<link rel="preload" href="./tex/ground_n.webp" as="fetch" crossorigin>
+<link rel="preload" href="./tex/wall_c.webp" as="fetch" crossorigin>
+<link rel="preload" href="./tex/wall_n.webp" as="fetch" crossorigin>
+<link rel="preload" href="./world/over.webp" as="fetch" crossorigin>
+<link rel="preload" href="./tex/wear.webp" as="fetch" crossorigin>
+<link rel="preload" href="./world/sun.webp" as="fetch" crossorigin>
+<link rel="preload" href="./world/houses.json" as="fetch" crossorigin>
+<link rel="preload" href="./world/kerbs.json" as="fetch" crossorigin>
+<link rel="modulepreload" href="./js/mods/bridges.js">
+<link rel="modulepreload" href="./js/style.js">
+<link rel="modulepreload" href="./lib/earcut.js">
+<link rel="modulepreload" href="./js/mods/centre.js">
+<link rel="modulepreload" href="./js/mods/centre/kit.js">
+<link rel="modulepreload" href="./js/mods/centre/plan.js">
+<link rel="modulepreload" href="./js/mods/centre/clerigos.js">
+<link rel="modulepreload" href="./js/mods/centre/tiled.js">
+<link rel="modulepreload" href="./js/mods/centre/se.js">
+<link rel="modulepreload" href="./js/mods/centre/civic.js">
+<link rel="modulepreload" href="./js/mods/centre/monuments.js">
+<link rel="modulepreload" href="./js/mods/centre/parts.js">
+<link rel="preload" href="./assets/centre/bento.webp" as="image" crossorigin>
+<link rel="preload" href="./assets/centre/carmo.webp" as="image" crossorigin>
+<link rel="preload" href="./assets/centre/almas.webp" as="image" crossorigin>
+<link rel="preload" href="./assets/centre/ildefonso.webp" as="image" crossorigin>
+<link rel="preload" href="./assets/centre/congregados.webp" as="image" crossorigin>
+<link rel="modulepreload" href="./js/mods/outer.js">
+<link rel="modulepreload" href="./js/mods/outer/kit.js">
+<link rel="modulepreload" href="./js/mods/outer/gaia.js">
+<link rel="modulepreload" href="./js/mods/outer/town.js">
+<link rel="modulepreload" href="./js/mods/outer/coast.js">
+<link rel="modulepreload" href="./js/mods/outer/feet.js">
+<link rel="modulepreload" href="./js/mods/names.js">
+<link rel="modulepreload" href="./js/mods/facades_shops.js">
+<link rel="modulepreload" href="./js/mods/site.js">
+<link rel="preload" href="./world/places.json" as="fetch" crossorigin>
+<link rel="modulepreload" href="./js/mods/facades.js">
+<link rel="modulepreload" href="./js/mods/facades_art.js">
+<link rel="preload" href="./assets/facades/playfair.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./assets/facades/limelight.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./assets/facades/josefin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./assets/facades/lobster.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./assets/facades/cinzel.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./assets/facades/oswald.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./assets/facades/rooms.webp" as="fetch" crossorigin>
+<link rel="modulepreload" href="./js/mods/riverside.js">
+<link rel="modulepreload" href="./js/mods/street.js">
+<link rel="modulepreload" href="./js/mods/green.js">
+<link rel="preload" href="./assets/green/leaves_c.webp" as="fetch" crossorigin>
+<link rel="preload" href="./assets/green/leaves_a.webp" as="fetch" crossorigin>
+<link rel="preload" href="./assets/green/leaves_n.webp" as="fetch" crossorigin>
+<link rel="preload" href="./assets/green/trees.json" as="fetch" crossorigin>
+<link rel="modulepreload" href="./js/mods/bike.js">
+<link rel="modulepreload" href="./lib/BufferGeometryUtils.js">
+<link rel="modulepreload" href="./js/mods/vehicles.js">
+<link rel="modulepreload" href="./js/mods/kit.js">
+<link rel="preload" href="./assets/bike/cloth.webp" as="image" crossorigin>
+<link rel="preload" href="./assets/bike/cloth_n.webp" as="image" crossorigin>
+<link rel="preload" href="./assets/bike/ao.json" as="fetch" crossorigin>
+<link rel="preload" href="./assets/bike/hand.json" as="fetch" crossorigin>
+<link rel="preload" href="./assets/bike/glove.jpg" as="image" crossorigin>
+<link rel="preload" href="./assets/bike/glove_n.jpg" as="image" crossorigin>
+<link rel="modulepreload" href="./js/mods/ui/worker.js">
+<link rel="preload" href="./world/m_7_5.webp" as="fetch" crossorigin>
+<link rel="preload" href="./world/m_8_5.webp" as="fetch" crossorigin>
+<link rel="preload" href="./world/m_7_6.webp" as="fetch" crossorigin>
+<link rel="preload" href="./world/m_8_6.webp" as="fetch" crossorigin>
+<link rel="preload" href="./world/m_7_4.webp" as="fetch" crossorigin>
+<link rel="preload" href="./world/s_3_2.webp" as="fetch" crossorigin>
+<link rel="preload" href="./world/s_4_3.webp" as="fetch" crossorigin>
+<link rel="preload" href="./world/s_3_3.webp" as="fetch" crossorigin>
+<link rel="preload" href="./world/s_4_2.webp" as="fetch" crossorigin>
+<link rel="preload" href="./world/m_8_4.webp" as="fetch" crossorigin>
+<link rel="preload" href="./world/m_6_5.webp" as="fetch" crossorigin>
+<link rel="modulepreload" href="./js/mods/clutter.js">
+<!-- /preload -->
 </head>
 <body><canvas id="view" tabindex="0"></canvas><script type="module" src="./js/main.js"></script></body>
 </html>
