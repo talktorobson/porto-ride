@@ -170,7 +170,7 @@ if want("buildings"):
         c=lambda k:np.array([ (a[k][0]<<16|a[k][1]<<8|a[k][2]) if a[k] else 0xFFFFFFFF for a in A],np.uint32)
         pack(f"{OUT}/b_{tx}_{tz}.bin",dict(tx=tx,tz=tz,x=X0+tx*T-500,z=Z0+tz*T-500,scale=.05),dict(vx=V[:,0],vz=V[:,1],ef=ef[ek:ek+len(V)],op=np.concatenate(O),ring=np.array(ring,np.uint8 if max(ring)<256 else np.uint16),nr=np.array(nr,np.uint8),base=np.array([a[0] for a in A],np.float32).round(2),top=np.array([a[1] for a in A],np.float32).round(2),hh=np.array([a[2] for a in A],np.float32).round(2),mh=np.array([a[3] for a in A],np.float32).round(2),floors=np.array([a[4] for a in A],np.uint8),roof=np.array([a[5] for a in A],np.uint8),kind=np.array([a[6] for a in A],np.uint8),fcol=c(7),rcol=c(8),hid=np.array([a[9] for a in A],np.uint16)))
         tot+=len(L); ek+=len(V)
-    json.dump(dict(tiles=[list(k) for k in sorted(tiles)],named=named,parked=KNOWN["parked"]),open(f"{OUT}/buildings.json","w"),ensure_ascii=False,separators=(",",":")); log("buildings",tot)
+    json.dump(dict(tiles=[list(k) for k in sorted(tiles)],named=named,parked=KNOWN["parked"],mown=KNOWN["lawns"]),open(f"{OUT}/buildings.json","w"),ensure_ascii=False,separators=(",",":")); log("buildings",tot)
 if want("props") or want("masks") or want("kerbs"):
     LU=load("land_use",["class","subtype","geometry"]); LA=load("land",["class","geometry","source_tags","names"])
 if want("props"):
@@ -305,16 +305,28 @@ if want("masks") or want("kerbs"):
     def sdf(m,sc,rng_):
         d=ndimage.distance_transform_edt(m)-ndimage.distance_transform_edt(~m); d=d-np.sign(d)*.5
         n=m.shape[0]//sc; d=d.reshape(n,sc,n,sc).mean((1,3))/sc
-        return np.round(128+d*(127/rng_)).clip(0,255).astype(np.uint8)
+        d=np.round(d*(127/rng_)); d=np.where(abs(d)>16,np.round(d/10)*10,d)       # exact within .75 m of an edge, coarse further off: a quarter less to download
+        return (128+d).clip(0,255).astype(np.uint8)
     # one picture a tile, 1 m a texel, two halves: [road, paved, green] over [cobbles, cycleway, sand]
     def tile(k):
         tx,tz=k; x=X0+tx*T-1; z=Z0+tz*T-1; n=1002; sc=3; bx=shapely.box(x-6,z-6,x+n+6,z+n+6)
         o=[]
+        # the map leaves the ground between pavement and house blank: a paved forecourt at blocks of flats and in the old town, a strip of short grass at houses further out
+        M=20; big_=shapely.box(x-M-8,z-M-8,x+n+M+8,z+n+M+8); t,a=trees["road"]; gap=ndimage.distance_transform_edt(~ras(a[t.query(big_)],x-M,z-M,1,n+2*M,1)); near=gap<15
+        q=allb[bt.query(big_)]; ar=shapely.area(q); c=shapely.centroid(q); town=np.minimum(np.hypot(shapely.get_x(c)+150,shapely.get_y(c)+50),np.hypot(shapely.get_x(c)+300,shapely.get_y(c)-900)+500)<2600 if len(q) else np.zeros(0,bool); block=town|(ar>260)|(np.hypot(shapely.get_x(c)+5100,shapely.get_y(c)+380)<560)
+        by=lambda g,d:ndimage.distance_transform_edt(~ras(g,x-M,z-M,1,n+2*M,1))<d if len(g) else np.zeros_like(near)
+        court=near&by(q[block],10); yard=near&by(q[~block],8)&~court; court|=yard&(gap<3.2); yard&=~court
+        fill={"ped":court,"green":yard}; have={}
         for nm_ in("road","ped","green","cob","bike","sand"):
-            t,a=trees[nm_]; o.append(sdf(ras(a[t.query(bx)],x,z,1,n,sc),sc,6))
+            t,a=trees[nm_]; have[nm_]=ras(a[t.query(bx)],x,z,1,n,sc)
+        free=~(have["road"]|have["ped"]|have["green"]|have["bike"]|have["sand"])
+        for nm_ in("road","ped","green","cob","bike","sand"):
+            m=have[nm_]
+            if nm_ in fill: m=m|(free&np.repeat(np.repeat(fill[nm_][M:-M,M:-M],sc,0),sc,1))
+            o.append(sdf(m,sc,6))
         im=np.zeros((2*n,n,3),np.uint8); im[:n]=np.dstack(o[:3]); im[n:]=np.dstack(o[3:])
         if (im>1).any()==False: return 0
-        Image.fromarray(im).save(f"{OUT}/m_{tx}_{tz}.webp",lossless=True,quality=60,method=4); return os.path.getsize(f"{OUT}/m_{tx}_{tz}.webp")
+        Image.fromarray(im).save(f"{OUT}/m_{tx}_{tz}.webp",lossless=True,quality=80,method=5); return os.path.getsize(f"{OUT}/m_{tx}_{tz}.webp")
     if want("masks"):
         ks=[(a,b) for a in range(NX) for b in range(NZ)]
         import multiprocessing as mp

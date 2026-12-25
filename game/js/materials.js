@@ -1,5 +1,7 @@
 // Textures and the two big city materials: houses and ground.
 import * as THREE from 'three';
+import {WIN,WINM} from './style.js';
+const winGLSL=(()=>{const f=t=>t.slice(0,3).map((w,i)=>`wk<${i}.5?vec3(${w.map(v=>v.toFixed(3))}):`).join('')+`vec3(${t[3].map(v=>v.toFixed(3))})`;return`modern?(${f(WINM)}):(${f(WIN)})`})();
 import {sunMap,FARSUN} from './air.js';
 import {mirror,MIRROR} from './post.js';
 export async function layers(url,n,srgb,aniso){
@@ -37,7 +39,7 @@ vec3 gN;float gR;float gAO=1.;`)
   float seed=vA.z/255.;
   vec3 wr=texture2D(wear,q/vec2(9.,13.)+seed*7.).rgb,wr2=texture2D(wear,q/vec2(3.7,5.3)-seed*5.).rgb;
   if(part==3){c*=1.-.35*wr.g;c=mix(c,vec3(.11,.105,.075)*(.6+big),smoothstep(.45,.95,big*.55+wr2.g*.7)*.55);gAO=1.;}
-  if(part<=2){ float u=vUvw.x,v=vUvw.y,L=vUvw.z,H=vUvw.w,n=vA.x,fl=max(1.,vA.y);float bits=vA.w;bool church=bits>=128.;bits=mod(bits,128.);bool modern=bits>=64.;bits=mod(bits,64.);bool shed=bits>=32.;float acc=mod(bits,32.);
+  if(part<=2){ float u=vUvw.x,v=vUvw.y,L=vUvw.z,H=vUvw.w,n=vA.x,fl=max(1.,vA.y);float bits=vA.w;bool church=bits>=128.;bits=mod(bits,128.);bool modern=bits>=64.;bits=mod(bits,64.);bool shed=bits>=32.;float acc=mod(bits,32.);float wk=floor(acc/8.);acc=mod(acc,8.);bool thin=!modern&&wk>.5&&!church&&!shed;
     vec2 fw=max(vec2(fwidth(u),fwidth(v)),1e-4);
     // rain and dust from the ground up, and under the eaves
     c*=mix(.72,1.,smoothstep(-.2,1.6,v+big*.6));c*=mix(1.,.86,smoothstep(H-1.4,H,v)*big);
@@ -46,18 +48,18 @@ vec3 gN;float gR;float gAO=1.;`)
     if(plas)c*=1.-.45*wr.r*smoothstep(.0,.4,big);
     gAO=mix(.58,1.,smoothstep(0.,min(H,14.),v))*mix(.72,1.,smoothstep(0.,.7,v))*mix(.75,1.,smoothstep(0.,.5,H-v));
     vec3 stone=texture(wC,vec3(vec2(u,v)/3.6,1.)).rgb*vec3(1.1,1.07,1.);
-    float edge=part==0&&!modern?1.-smoothstep(.0,fw.x,min(u,L-u)-.24):0.; // granite quoins
-    float cor=part==0&&!modern?smoothstep(-fw.y,fw.y,v-(H-.34)):0.;float plinth=(part<2&&!modern)?1.-smoothstep(-fw.y,fw.y,v-.55):0.;
-    float st=max(max(edge,cor),plinth);c=mix(c,stone,st);gR=mix(gR,.85,st);
+    float edge=part==0&&!modern&&!thin?1.-smoothstep(.0,fw.x,min(u,L-u)-.24):0.; // granite quoins
+    float cor=part==0&&!modern&&!thin?smoothstep(-fw.y,fw.y,v-(H-.34)):0.;float plinth=(part<2&&!modern)?1.-smoothstep(-fw.y,fw.y,v-.55):0.;
+    float st=max(max(edge,cor),plinth);if(thin&&wk<1.5&&part==0)stone=(acc<1.5?vec3(.42,.41,.38):acc<2.5?vec3(.10,.18,.38):acc<3.5?vec3(.55,.33,.10):acc<5.5?vec3(.30,.30,.29):acc<6.5?vec3(.12,.24,.20):vec3(.38,.12,.09))*(.8+.3*big);c=mix(c,stone,st);gR=mix(gR,.85,st);
     if(part<2&&n>0.&&v<H-.3&&!(church&&part==1)){
       float cw=L/n,fh=H/fl;float i=floor(u/cw),j=clamp(floor(v/fh),0.,fl-1.);vec2 p=vec2(u-(i+.5)*cw,v-j*fh);
-      float w=min(modern?1.7:1.12,cw*.62),h=min(modern?1.45:2.05,fh*.7),sill=modern?fh*.3:fh*.12;float rnd=h21(vec2(i*7.+seed*91.,j*3.+seed*17.));
+      vec3 wd=${winGLSL};float w=min(wd.x,cw*.68),h=min(wd.y,fh*.7),sill=fh*wd.z;float rnd=h21(vec2(i*7.+seed*91.,j*3.+seed*17.));
       bool ground=j<.5;if(ground&&part==0){sill=.05;h=min(fh-.45,2.7);w=min(w*1.18,cw*.72);}
       if(shed){w=min(1.4,cw*.5);h=ground&&part==0?2.4:.8;if(!ground||part==1)sill=fh*.62;if(rnd<.5)h=0.;}
       if(church){h=min(2.6,fh*.7);w=.8;if(mod(i,2.)>.5)h=0.;}
       vec2 o=p-vec2(0.,sill+h*.5);
-      if(h>.1){ float fr=modern?.05:.2;float outer=bx(o,vec2(w*.5+fr,h*.5+fr),fw),inner=bx(o,vec2(w,h)*.5,fw);
-        vec3 frame=modern?vec3(.75):stone*1.12;c=mix(c,frame,outer);gR=mix(gR,.8,outer);nn.xy*=1.-outer*.6;
+      if(h>.1){ float fr=modern?.05:thin?.11:.2;float outer=bx(o,vec2(w*.5+fr,h*.5+fr),fw),inner=bx(o,vec2(w,h)*.5,fw);
+        vec3 frame=modern?vec3(.75):thin?vec3(.70,.68,.62):stone*1.12;c=mix(c,frame,outer);gR=mix(gR,.8,outer);nn.xy*=1.-outer*.6;
         // leaves and glazing bars
         vec2 g=vec2(w,h)*.5-abs(o);float bar=1.-min(1.,bx(vec2(abs(o.x)-w*.25,o.y),vec2(w*.25-.06,h*.5-.07),fw));
         if(!modern){float k=(o.y+h*.5)/h*3.;bar=max(bar,(1.-smoothstep(.0,fw.y*3./h+.001,abs(fract(k+.5)-.5)-.02))*.9);}

@@ -63,12 +63,15 @@ export async function init(G){
             if(N.lv[i]&3||!clear(x,z,2.4))continue;const y=W.heightAt(x,z);if(y<W.level+.6)continue;
             let bad=false;for(const[p,c]of[[1,1],[1,-1],[-1,1],[-1,-1]]){const X=x+ux*d.hl*p-uz*d.hw*c,Z=z+uz*d.hl*p+ux*d.hw*c,k=W.maskAt(X,Z);if(!k||k.road<-.12)bad=true;}
             if(bad||W.collide(x,z,y+.4,d.hw+.1).hit)continue;
-            const ns=W.nearestStreet(x+uz*sd*.2,z-ux*sd*.2,6);if(ns&&ns.seg!==e.s&&(ns.dist<Math.abs(off)-.6||N.cls[ns.seg]<=7&&ns.dist<2.7))continue;
+            const ns=W.nearestStreet(x+uz*sd*.2,z-ux*sd*.2,6);if(ns&&ns.seg!==e.s&&(ns.dist<Math.abs(off)-.6||N.cls[ns.seg]<=7&&ns.dist<2.7)||crosses(x,z,ux,uz,d.hl,e.s))continue;
             if(out.some(p=>Math.hypot(p.x-x,p.z-z)<p.d.hl+d.hl-.4&&Math.abs((p.x-x)*uz-(p.z-z)*ux)<1.9))continue;
             const dir=e.ow===2||!e.ow&&sd<0?-1:1,yaw=Math.atan2(-ux*dir,-uz*dir)+(jit-.5)*.03,P={n,d,x,z,yaw,parked:true,c:PAINT[Math.floor(r()*PAINT.length)],pic:Math.floor(r()*64),spin:r()*6,st:(r()-.5)*.3,v:0,vx:0,vz:0,brake:0};
             if(n==='van'||n==='cargo')P.c=r()<.7?PAINT[Math.floor(r()*3)]:P.c;pose(P);out.push(P)}
           at+=L}}}
     return out}
+  /** Would a car parked here stand in the lane of another street? */
+  function crosses(x,z,ux,uz,hl,own){const L=W.segCells.get(Math.floor(x/50)*4096+Math.floor(z/50))||[];for(let q=0;q<L.length;q+=2){const s=L[q],i=L[q+1];if(s===own||N.cls[s]>7||N.lv[i]&3)continue;const ax=N.px[i],az=N.pz[i],dx=N.px[i+1]-ax,dz=N.pz[i+1]-az,l=dx*dx+dz*dz||1,w=Math.min(2.5,N.w[s]/20+.5);
+      for(const k of[-hl,0,hl]){const X=x+ux*k,Z=z+uz*k,t=((X-ax)*dx+(Z-az)*dz)/l;if(t>=0&&t<=1&&Math.hypot(ax+dx*t-X,az+dz*t-Z)<w)return true}}return false}
   /** Height, pitch and roll from the ground under the wheels. */
   function pose(c,deck=null){const fx=-Math.sin(c.yaw),fz=-Math.cos(c.yaw),b=c.d.wb/2,h=(x,z)=>W.surfaceAt(x,z,(deck!==null?deck:W.heightAt(x,z))+.9).y,f=h(c.x+fx*b,c.z+fz*b),r=h(c.x-fx*b,c.z-fz*b),q=c.d.hw*.8,le=h(c.x+fz*q,c.z-fx*q),ri=h(c.x-fz*q,c.z+fx*q);c.y=(f+r)/2;c.p=Math.atan2(f-r,c.d.wb);c.ro=Math.atan2(ri-le,2*q)}
   // ---- driving: a leg is one street with its lane, then the bend into the next
@@ -144,6 +147,11 @@ export async function init(G){
     const k=Math.min(d,Math.max(d*Math.min(1,dt*14),.02));let X=P.x+nx*k,Z=P.z+nz*k;const w=W.collide(X,Z,P.y+.3,.42);P.x=w.x;P.z=w.z;
     const vx=-Math.sin(ride.yaw)*ride.v-(c.vx||0),vz=-Math.cos(ride.yaw)*ride.v-(c.vz||0),into=-(vx*nx+vz*nz);if(into>.2){if(into>2.6&&hit<=0){G.emit('crash',{speed:into});ride.shake=Math.min(1,into/8);hit=.8}ride.v*=1-Math.min(1,dt*(into>5?36:18))*Math.min(1,into/Math.max(1,Math.abs(ride.v)));
       const t=Math.sign(-Math.sin(ride.yaw)*-nz+-Math.cos(ride.yaw)*nx)||1;ride.yaw+=turnBy(ride.yaw,Math.atan2(nz*t,-nx*t))*Math.min(1,dt*2.5)}if(!c.parked)c.v*=Math.exp(-dt*6)}
+  /** Two that have run into each other after a long wait: the one further from the rider leaves, out of sight or at a distance. */
+  let mess=0;
+  function untangle(){for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++){const a=cars[i],b=cars[j];if(a.dead||b.dead||a.n==='metro'||b.n==='metro'||Math.abs(a.y-b.y)>2)continue;const dx=b.x-a.x,dz=b.z-a.z;if(dx*dx+dz*dz>(a.d.hl+b.d.hl)**2)continue;
+      let gap=-1e9;for(const o of[a,b]){const fx=-Math.sin(o.yaw),fz=-Math.cos(o.yaw);for(const[ux,uz]of[[fx,fz],[-fz,fx]]){const e=q=>{const gx=-Math.sin(q.yaw),gz=-Math.cos(q.yaw);return q.d.hl*Math.abs(gx*ux+gz*uz)+q.d.hw*Math.abs(-gz*ux+gx*uz)};gap=Math.max(gap,Math.abs(dx*ux+dz*uz)-e(a)-e(b))}}
+      if(gap>-.15)continue;const g=o=>Math.hypot(o.x-P.x,o.z-P.z),c=a.railed!==b.railed?(a.railed?b:a):g(a)>g(b)?a:b;if(g(c)>32||!sees(G,c.x,c.y+1,c.z,4))c.dead=true}}
   let ax=NaN,az=NaN,first=true,want=30,list=[];
   G.tick.push(dt=>{
     // a jump across town clears the streets
@@ -155,6 +163,7 @@ export async function init(G){
     const free=cars.length-trams.length-metros.length;if(free<want)for(let i=0;i<(first?160:2);i++){spawn(first);if(cars.length-trams.length-metros.length>=want)break}
     for(let i=0;i<(trams.fresh?14:1);i++)if(trams.length<3&&(trams.fresh||rnd()<dt*.5))railStart(tramNet,trams,'tram',6.5,420);for(let i=0;i<(metros.fresh?14:1);i++)if(metros.length<2&&(metros.fresh||rnd()<dt*.3))railStart(metroNet,metros,'metro',11,600);first=trams.fresh=metros.fresh=false;
     hit-=dt;for(const c of cars){if(c.railed){const e=c.path[c.path.length-1].s;while(!c.end&&e-c.s<75&&extend(c)&&c.path[c.path.length-1].s-c.s<75);if(c.halt>0){c.halt-=dt;c.v=0;continue}const m=c.n==='metro'?16:c.d.hl;if(c.end){const l=c.path[c.path.length-1].s-c.s-m;c.path[c.path.length-1].v=0;if(l<6)c.vmax=Math.min(c.vmax,Math.max(.4,l*.8));if(l<.7){if(c.n==='metro')c.dead=true;else back(c);continue}}}driveOne(c,dt)}
+    if((mess-=dt)<0){mess=.5;untangle()}
     for(const f of ALL)f.begin();obs.length=0;oc=0;
     for(const l of parked.values())for(const c of l){const d=Math.hypot(c.x-P.x,c.z-P.z);if(d<190)draw(c.n,c.x,c.y,c.z,c.yaw,c.p,c.ro,c.c,c.spin,c.st,c.pic,c.on??(c.pic%19?0:2),c.d.hl);if(d<60)circles(c);if(d<4.5)bump(c,dt)}
     for(const c of cars){if(c.n==='metro'){for(const[k,o]of segs){const h=k==='cab'?6.1:5.8,q=along(c,Math.max(0,c.s-o+1.6)),fx=q.x,fz=q.z,fy=q.y,b=along(c,Math.max(0,c.s-o-1.6));if(q.t||b.t||c.s-o<2)continue;const y=fy!==null&&b.y!==null?(fy+b.y)/2+.04:W.heightAt((fx+b.x)/2,(fz+b.z)/2)+.04,yf=fy??W.heightAt(fx,fz),yb=b.y??W.heightAt(b.x,b.z),yaw=Math.atan2(-(fx-b.x),-(fz-b.z)),last=o>20,x=(fx+b.x)/2,z=(fz+b.z)/2,pt=Math.atan2(yf-yb,3.2);draw(k,x,y,z,last?yaw+Math.PI:yaw,last?-pt:pt,0,c.c,last?-c.spin:c.spin,0,o>11&&o<13?1000:0,c.brake+2,3.4);

@@ -111,11 +111,22 @@ function streets(G){
     const g=m.geometry();if(!g)return null;const o=new THREE.Mesh(g,stone);o.position.set(x0,0,z0);o.castShadow=o.receiveShadow=true;return o}});
   // ---- garden and retaining walls
   const wc=new Map(),V=W.walls;for(let k=0;k<V.k.length;k++){const i=V.off[k],c=Math.floor((V.p[i*2]*V.scale+V.x0)/Q)+','+Math.floor((V.p[i*2+1]*V.scale+V.z0)/Q);let l=wc.get(c);if(!l)wc.set(c,l=[]);l.push(k)}
-  const hedge=new THREE.MeshStandardMaterial({color:0x39482a,roughness:1}),wall=weather(new THREE.MeshStandardMaterial({color:0xb9b2a5,roughness:.95}),{stone:G.tex.wC});
-  streams.add({name:'walls',size:Q,radius:420,build(a,b,x0,z0){const l=wc.get(a+','+b);if(!l)return null;const m=new Mesher,h=new Mesher;for(const k of l)for(let i=V.off[k];i<V.off[k+1]-1;i++){const f=j=>[V.p[j*2]*V.scale+V.x0,V.p[j*2+1]*V.scale+V.z0],[ax,az]=f(i),[bx,bz]=f(i+1),L=Math.hypot(bx-ax,bz-az);if(L<.1||G.noWall((ax+bx)/2,(az+bz)/2))continue;const n=Math.max(1,Math.ceil(L/6)),M=V.k[k]===4?h:m,t=V.k[k]===4?.4:V.k[k]===2?.8:.16,H=V.k[k]===2?5:V.k[k]===3||V.k[k]===5?.9:1.7;
+  const hedge=new THREE.MeshStandardMaterial({map:leaves(),roughness:.9}),wall=weather(new THREE.MeshStandardMaterial({color:0xb9b2a5,roughness:.95}),{stone:G.tex.wC});
+  streams.add({name:'walls',size:Q,radius:420,build(a,b,x0,z0){const l=wc.get(a+','+b);if(!l)return null;const m=new Mesher,h=new Mesher;for(const k of l)for(let i=V.off[k];i<V.off[k+1]-1;i++){const f=j=>[V.p[j*2]*V.scale+V.x0,V.p[j*2+1]*V.scale+V.z0],[ax,az]=f(i),[bx,bz]=f(i+1),L=Math.hypot(bx-ax,bz-az);if(L<.1||G.noWall((ax+bx)/2,(az+bz)/2))continue;if(V.k[k]===4){clip(h,ax-x0,az-z0,bx-x0,bz-z0,L,(x,z)=>W.heightAt(x+x0,z+z0));continue}const n=Math.max(1,Math.ceil(L/6)),M=m,t=V.k[k]===2?.8:.16,H=V.k[k]===2?5:V.k[k]===3||V.k[k]===5?.9:1.7;
       for(let s=0;s<n;s++){const u=(s+.5)/n,X=ax+(bx-ax)*u,Z=az+(bz-az)*u,ya=W.heightAt(X-(bz-az)/L,Z+(bx-ax)/L),yb=W.heightAt(X+(bz-az)/L,Z-(bx-ax)/L),y=Math.max(ya,yb),lo=Math.min(ya,yb)-1;M.box(X-x0,(y+H*.6+lo)/2,Z-z0,L/n/2+.02,(y+H*.6-lo)/2,t,Math.atan2(az-bz,bx-ax))}}
     const o=new THREE.Group;for(const[M,t]of[[m,wall],[h,hedge]]){const g=M.geometry();if(g){const k=new THREE.Mesh(g,t);k.castShadow=k.receiveShadow=true;o.add(k)}}o.position.set(x0,0,z0);return o}});
 }
+/** A clipped hedge from a to b: a rounded bank of leaves that follows the ground, 1.05 m high and .8 m thick. */
+const HEDGE=[[-.36,-.3],[-.41,.45],[-.33,.92],[0,1.05],[.33,.92],[.41,.45],[.36,-.3]];
+function clip(M,ax,az,bx,bz,L,ground){const ux=(bx-ax)/L,uz=(bz-az)/L,n=Math.max(1,Math.round(L/.8)),wob=(x,z,k)=>((hash2(Math.round(x*5)+k*31,Math.round(z*5))%100)/100-.5)*.11;let prev=null;
+  for(let i=0;i<=n;i++){const e=i===0?-.3:i===n?.3:0,s=i/n*L+e,cx=ax+ux*s,cz=az+uz*s,y=ground(cx,cz),row=HEDGE.map(([d,h],k)=>{const w=k&&k<6?wob(cx,cz,k):0,q=d*(1+w),len=Math.hypot(d,.45);return M.v(cx-uz*q,y+h+w,cz+ux*q,-uz*d/len,k===3?1:h>.8?.75:.15,ux*d/len,s*.8,k*.42)});
+    if(prev)for(let k=0;k<6;k++)M.quad(prev[k],prev[k+1],row[k+1],row[k]);
+    if(!i||i===n)for(let k=1;k<5;k++){const t=i?[row[0],row[k],row[k+1]]:[row[0],row[k+1],row[k]];M.i.push(...t);if(k===4)M.i.push(...(i?[row[0],row[5],row[6]]:[row[0],row[6],row[5]]))}
+    prev=row}}
+/** Small leaves, painted once. */
+function leaves(){const c=new OffscreenCanvas(256,256),x=c.getContext('2d'),r=rng(77);x.fillStyle='#10190b';x.fillRect(0,0,256,256);
+  for(let i=0;i<2600;i++){const t=i/2600,px=r()*256,py=r()*256,l=3+r()*4,a=r()*6.3;x.fillStyle=`hsl(${84+r()*26},${34+r()*18}%,${9+t*20+r()*7}%)`;for(const dx of[0,-256])for(const dy of[0,-256]){x.beginPath();x.ellipse(px+dx+(px<20?256:0),py+dy+(py<20?256:0),l,l*.55,a,0,7);x.fill()}}
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t}
 function rails(G){const {world:W,streams}=G,R=W.rails,Q=500,c=new Map();for(let s=0;s<R.cls.length;s++)for(let i=R.off[s];i<R.off[s+1]-1;i++){if((R.lv[i]|R.lv[i+1])&2)continue;const k=Math.floor(R.p[i*2]/Q)+','+Math.floor(R.p[i*2+1]/Q);let l=c.get(k);if(!l)c.set(k,l=[]);l.push(s,i)}
   const steel=new THREE.MeshStandardMaterial({color:0x8d8f93,roughness:.35,metalness:.8,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
   streams.add({name:'rails',size:Q,radius:600,build(a,b,x0,z0){const l=c.get(a+','+b);if(!l)return null;const m=new Mesher;for(let q=0;q<l.length;q+=2){const s=l[q],i=l[q+1],ax=R.p[i*2],az=R.p[i*2+1],bx=R.p[i*2+2],bz=R.p[i*2+3],L=Math.hypot(bx-ax,bz-az);if(L<.1)continue;const ux=(bx-ax)/L,uz=(bz-az)/L,br=(R.lv[i]|R.lv[i+1])&1,up=R.cls[s]===3?.18:.02,g=R.cls[s]===3?.83:.72;

@@ -42,7 +42,7 @@ function build(d,hide){
       for(let i=0;i<n;i++){const a=q[i],c=q[(i+1)%n],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<.05)continue;
         const tx=(c[0]-a[0])/L,tz=(c[1]-a[1])/L,nx=tz,nz=-tx,fl=f[i]&3||(overMuro([a[0]+ox,a[1]+oz],[c[0]+ox,c[1]+oz])?2:0),arch=f[i]&4,part=fl===0?2:fl===2?0:1,vb=yb-g,yl=arch?Math.min(yt-.4,g+3.3):yb;
         const face=(a,c,L,S)=>{const G=wallGrid(S,L,H-mh,floors),lay=part===0||S.modern||S.layer<3?S.layer:0,col=part===0||lay===S.layer?S.col:[222,216,204];
-          const at=[Math.min(255,G.n),floors,S.seed,S.accent+(S.modern?64:0)+(kind===1?128:0)+(kind===2||kind===3?32:0)];
+          const at=[Math.min(255,G.n),floors,S.seed,S.accent+(S.win||0)*8+(S.modern?64:0)+(kind===1?128:0)+(kind===2||kind===3?32:0)];
           const w=(p,y,u)=>B.v(p[0],y,p[1],nx,0,nz,part,col,lay,u,Math.max(0,y-g+4),L,H,at); // v is stored 4 m up so cellars fit
           const k=w(a,yl,0);w(c,yl,L);w(c,yt,L);w(a,yt,0);B.i.push(k,k+2,k+1,k,k+3,k+2)};
         const sp=part===0&&!arch?splitWall({x:cx+ox,z:cz+oz,kind,floors,hh:H,area:ar},S,L,d.hid[b]>0):null;
