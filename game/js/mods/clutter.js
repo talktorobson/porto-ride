@@ -63,6 +63,7 @@ attribute vec4 iA,iB,iC;uniform float uT;uniform vec3 uEye;varying vec3 vCv;vary
   const up=crowd(card(),false,touch?5200:14000),low=crowd(flat(),true,touch?1500:4000);
   // ---- what grows on a square of 8 m
   const cells=new Map,have=new Set(W.index.tiles.map(t=>t.join('_'))),nr=[0,1,0],B=[.95,.95,.95,.95,.62,1.05,1.3,1,1,1,1,1];
+  const lawns=(W.index.mown||[]).map(q=>[q,Math.min(...q.map(p=>p[0])),Math.max(...q.map(p=>p[0])),Math.min(...q.map(p=>p[1])),Math.max(...q.map(p=>p[1]))]),mown=(x,z)=>{for(const[q,a,b,c,d]of lawns){if(x<a||x>b||z<c||z>d)continue;let s=false;for(let i=0,j=q.length-1;i<q.length;j=i++){const p=q[i],o=q[j];if(p[1]>z!==o[1]>z&&x<(o[0]-p[0])*(z-p[1])/(o[1]-p[1])+p[0])s=!s}if(s)return true}return false};
   const open=(x,z)=>{const k=Math.floor((x-W.x0)/1000)+'_'+Math.floor((z-W.z0)/1000);return W.masks.has(k)&&(!have.has(k)||G.houses.has(k))};
   const seed=(a,b)=>{const x0=a*Q,z0=b*Q,cx=x0+Q/2,cz=z0+Q/2;if(!open(cx,cz))return null;const r=rng(hash2(a,b)^0x2f1d),L=[],F=[],m0=W.maskAt(cx,cz);if(!m0||W.heightAt(cx,cz)<1.6)return[L,F];
     W.normalAt(cx,cz,nr);const sx=-nr[0]/nr[1],sz=-nr[2]/nr[1],steep=Math.hypot(sx,sz);
@@ -74,7 +75,7 @@ attribute vec4 iA,iB,iC;uniform float uT;uniform vec3 uEye;varying vec3 vCv;vary
     const near=[[1,1],[7,1],[4,4],[1,7],[7,7]].map(([u,v])=>W.maskAt(x0+u,z0+v)),bank=steep>.27&&!OLD.some(([p,q,R])=>Math.hypot(p-cx,q-cz)<R),lawn=near.some(k=>k&&k.green>0),soft=bank||near.some(k=>k&&(k.green>-1||k.road<-3&&k.paved<-1.8));
     if(soft){const n=touch?(lawn?430:290):lawn?640:420;for(let i=0;i<n;i++){const x=x0+r()*Q,z=z0+r()*Q,k=W.maskAt(x,z);if(!k)continue;const g=k.green>.1||G.lawn?.(x,z)>.35;
         if(k.road>-.35||k.bike>-.3||k.sand>.3&&r()>.04)continue;const p1=bank?Math.max(.45,vn(x*.11,z*.11)):vn(x*.11,z*.11),p2=vn(x*.31+40,z*.31),t=r();
-        if(g){if(k.paved>.1&&!(G.lawn?.(x,z)>.35)||path(x,z))continue;const wild=steep>.22||p1>.72,s=wild?lerp(.7,1.25,r()):lerp(.36,.62,r())*lerp(.8,1.25,p1);
+        if(g){if(k.paved>.1&&!(G.lawn?.(x,z)>.35)||path(x,z))continue;if(mown(x,z)){add(x,z,t<.72?TURF:t<.95?LUSH:CLOVER,t<.72?lerp(.7,1.2,r()):lerp(.2,.3,r()));continue}const wild=steep>.22||p1>.72,s=wild?lerp(.7,1.25,r()):lerp(.36,.62,r())*lerp(.8,1.25,p1);
           if(k.green<.6&&t<.2){add(x,z,TURF,lerp(.6,1.2,r()));continue}
           if(t<.045)add(x,z,t<.025?CLOVER:TURF,lerp(.6,1.1,r()));
           else add(x,z,wild?(t<.55?LUSH:t<.72?NETTLE:t<.8&&p2>.5?FERN:t<.87?DRY:MEADOW):(p2>.66&&t<.35?MEADOW:LUSH),s,{dry:p1<.3?.35:0})}

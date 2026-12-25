@@ -142,8 +142,15 @@
  {
   "name": "Overture Maps places",
   "by": "Overture Maps Foundation, Meta, Foursquare, Microsoft and others",
-  "licence": "CDLA Permissive 2.0",
+  "licence": "CDLA Permissive 2.0; Foursquare records Apache License 2.0",
   "url": "https://docs.overturemaps.org/guides/places/",
-  "changes": "Names, trades and positions of open businesses in Porto, Gaia and Matosinhos, matched to house fronts"
+  "changes": "Names, trades and positions of open businesses in Porto, Gaia and Matosinhos, matched to house fronts. Foursquare records: Copyright 2024 Foursquare Labs, Inc."
+ },
+ {
+  "name": "Brick Wall 12",
+  "by": "Poly Haven",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/brick_wall_12",
+  "changes": "Reduced to 1024, a layer of the wall sheet for brick blocks of flats"
  }
 ]
