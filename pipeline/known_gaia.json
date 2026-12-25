@@ -1,0 +1,7 @@
+{"about": "Avenida da República in Gaia, the flats round Casa Barbot. From open photos, listed in credits/houses.json. Storeys and heights are read by eye.",
+"buildings":{
+"808563eb-59e6-4c64-a90c-805a18cdb512":{"floors": 9, "height": 28.0, "facade_color": "#dbc5a8", "roof": "flat", "about": "storeys, height and colour from a photo"},
+"e4c1a847-17ea-43b5-b2a5-d0e5ea20d1ec":{"floors": 11, "height": 33.5, "facade_color": "#e3d5c0", "roof": "flat", "about": "storeys, height and colour from a photo"},
+"175aa243-0c7b-4972-a838-850afeeff4f0":{"floors": 10, "height": 31.0, "facade_color": "#abadb0", "roof": "flat", "about": "storeys, height and colour from a photo"},
+"dbee8dbf-9814-47a1-b390-e276a78a1604":{"floors": 10, "height": 31.0, "facade_color": "#b3b5b8", "roof": "flat", "about": "storeys, height and colour from a photo"}
+}}
