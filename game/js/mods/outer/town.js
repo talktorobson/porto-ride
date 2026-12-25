@@ -25,26 +25,26 @@ export function rosaMota(G,M){const W=G.world,x=-1256.5,z=-135.5,g=77.2;G.hideAt
   for(const[a,b]of[[-1264.2,-272.5],[-1203.7,-255.5]])circle(G,a,b,5.5,fy(a,b)-1,fy(a,b)+3)}
 export function musica(G,M){const x=-1666.5,z=-1473,g=84.3;for(const p of[[-1668,-1472]])G.hideAt(...p);
   G.hideAt(-1621,-1478);G.hideAt(-1671,-1401.8);G.hideAt(-1684,-1514);G.hideAt(-1730,-1437);
-  const P=[[-1691,g,-1483],[-1693,g,-1465],[-1684,g,-1455],[-1653,g,-1451],[-1642,g,-1462],[-1650,g,-1488],[-1677,g,-1495],
-    [-1705,g+15,-1456],[-1705,g+15,-1481],[-1697.3,g+22,-1448],[-1653.9,g+20,-1442.2],[-1627,g+15,-1453],[-1627,g+15,-1481],[-1641.9,g+24,-1499],[-1681,g+17,-1508.8],
-    [-1696,g+35,-1458],[-1696,g+35,-1488],[-1640,g+41,-1451],[-1640,g+41,-1489]];
-  const H=hull(P);
+  // The solid by eye from open photos (credits/houses.json): upright walls on the mapped outline, corners cut away underneath, one low corner in the north east.
+  const A=[-1695.6,-1491.7],B=[-1706.9,-1459.4],C=[-1697.9,-1448],D=[-1642.8,-1444.5],E=[-1626.7,-1465],F=[-1642.4,-1498.4],N=[-1681.6,-1508.8],mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),up=(p,h)=>[p[0],g+h,p[1]];
+  /** Where the plane through three points meets the ground on the line from a to b. */
+  const foot=(p,q,r,a,b)=>{const u=q.map((v,i)=>v-p[i]),w=r.map((v,i)=>v-p[i]),n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]],h=s=>n[0]*(s[0]-p[0])+n[1]*(g-p[1])+n[2]*(s[1]-p[2]),s=h(a),e=h(b);return mix(a,b,s/(s-e))};
+  const c0=mix(C,D,.4),d0=mix(C,D,.7),e0=foot(up(D,17),up(E,15.5),up(d0,0),E,F),b0=foot(up(C,25),up(B,20),up(c0,0),B,A),f0=mix(E,F,.86),f1=mix(F,N,.48),base=[A,b0,c0,d0,e0,f0,f1,N];
+  const H=hull([...base.map(p=>up(p,0)),up(B,20),up(C,25),up(D,17),up(E,15.5),up(F,14),up(A,39),up(N,38),up(B,37),up(C,38),up(D,39),up(E,38),up(F,25)]);
   M.add({name:'Casa da Música',x,z,r:42,near:240,*build(k,L){
-    const S=(R,f,o=0,n=[0,0,0],c)=>R.map(p=>[0,1,2].map(i=>c[i]+(p[i]-c[i])*f+n[i]*o));
-    const pane=(f0,s,o,bars)=>{let f=f0;if(f.ring.length===3){const R=f.ring,l=i=>Math.hypot(...R[i].map((v,j)=>v-R[(i+1)%3][j])),b=[0,1,2].sort((a,c)=>l(c)-l(a))[0],A=R[b],B=R[(b+1)%3],C=R[(b+2)%3],m=(p,q,t)=>p.map((v,i)=>v+(q[i]-v)*t),Q=[A,B,m(B,C,.6),m(A,C,.6)];f={n:f.n,ring:Q,o:[0,1,2].map(i=>Q.reduce((s,p)=>s+p[i]/4,0))}}const g1=S(f.ring,s,o,f.n,f.o);k.set(0x2b3337,PLAIN,.6,.2).face(S(f.ring,s*1.02,o-.02,f.n,f.o));k.set(0x1a2a31,PLAIN,.06,.1).face(S(f.ring,s,o+.03,f.n,f.o));if(!L||!bars)return;
-      // folded glass: bright vertical pleats
-      const t=[f.n[2],0,-f.n[0]],l=Math.hypot(...t)||1,T=t.map(v=>v/l),B=[f.n[1]*T[2]-f.n[2]*T[1],f.n[2]*T[0]-f.n[0]*T[2],f.n[0]*T[1]-f.n[1]*T[0]],q=g1.map(p=>[0,1].map(i=>{const D=i?B:T;return D[0]*(p[0]-f.o[0])+D[1]*(p[1]-f.o[1])+D[2]*(p[2]-f.o[2])}));let a=1e9,b=-1e9;for(const p of q){a=Math.min(a,p[0]);b=Math.max(b,p[0])}k.set(0x9fb4ba,PLAIN,.12,.25);
-      for(let u=a+.5;u<b;u+=1.1){let lo=1e9,hi=-1e9;for(let i=0;i<q.length;i++){const p=q[i],r=q[(i+1)%q.length];if((p[0]-u)*(r[0]-u)<=0&&p[0]!==r[0]){const v=p[1]+(r[1]-p[1])*(u-p[0])/(r[0]-p[0]);lo=Math.min(lo,v);hi=Math.max(hi,v)}}if(hi-lo>.4){const W=(v,o)=>[0,1,2].map(i=>f.o[i]+T[i]*u+B[i]*v+f.n[i]*(.12+o));k.tube(W(lo,0),W(hi,0),.16,.16,4)}}};
-    k.set(0xe9e6dd,BOARD,.82);for(const f of H)if(f.n[1]>-.95)k.face(f.ring);yield;
-    // the great windows: one looks down the avenue to the roundabout, one to the sea, a few cut into the flanks
-    const by=(d,up,min)=>H.filter(f=>f.n[0]*d[0]+f.n[2]*d[1]>.72&&(up===0||Math.sign(f.n[1])===up||f.n[1]>-.2&&up>0)).map(f=>({f,s:f.ring.length>=3?size(f.ring):0})).filter(o=>o.s>(min||60)).sort((a,b)=>b.s-a.s);
-    const used=new Set;for(const[d,up,s]of[[[1,.1],1,.8],[[-1,.1],1,.78],[[1,-.3],1,.6]]){const o=by(d,up)[0];if(o&&!used.has(o.f)){used.add(o.f);pane(o.f,s,.06,true)}}yield;
-    const so=H.filter(f=>f.n[2]>.6).map(f=>({f,s:size(f.ring)})).sort((a,b)=>b.s-a.s);so.forEach((o,i)=>{if(!used.has(o.f)&&i<2){used.add(o.f);pane(o.f,i?.3:.36,.06,i===0)}});const no=H.filter(f=>f.n[2]<-.6).map(f=>({f,s:size(f.ring)})).sort((a,b)=>b.s-a.s);no.forEach((o,i)=>{if(!used.has(o.f)&&i<2)pane(o.f,i?.32:.5,.06,true)});yield;
+    k.set(0xeeece5,BOARD,.82);for(const f of H)if(f.n[1]>-.95)k.face(f.ring);yield;
+    /** Glass on the wall from a to b (seen from outside, left to right), u0 to u1 along it: panes in rows and columns, folded where pleats is set. */
+    const glass=(a,b,u0,u1,y0,y1,rows,cols,pleats)=>{const p=mix(a,b,(u0+u1)/2),l=Math.hypot(b[0]-a[0],b[1]-a[1])*(u1-u0)/2,h=(y1-y0)/2;k.at(p[0],g+(y0+y1)/2,p[1],Math.atan2(-(b[1]-a[1]),b[0]-a[0]));k.set(0x1d4650,PLAIN,.07,.2).box(0,0,.02,l,h,.08,'');k.set(0xc9cdc8,PLAIN,.45,.3);for(let j=0;j<=rows;j++)k.box(0,-h+2*h*j/rows,.12,l,.14,.1,'');if(!L)return;if(pleats){k.set(0x4d7f86,PLAIN,.1,.25);for(let u=-l+.5;u<l;u+=1.1)k.tube([u,-h,.12],[u,h,.12],.17,.17,4)}else for(let j=0;j<=cols;j++)k.box(-l+2*l*j/cols,0,.12,.07,h,.08,'')};
+    glass(D,E,.02,.82,17.6,37.7,3,0,true);glass(B,C,.04,.97,26,36.6,2,0,true);glass(C,D,.66,.82,29.6,37.6,2,6);glass(N,A,.04,.97,22,33,3,0,true);glass(N,A,.14,.9,14.6,17.4,1,5);glass(N,A,.08,.8,8,10.6,1,8);glass(N,A,.2,.9,.5,3.4,1,5);glass(F,N,.42,.64,20,29.5,2,3);glass(C,D,.5,.6,.3,3.2,1,8);yield;
+    // the glass slit beside the low corner, and the long window under the overhang towards the roundabout
+    const o=.1,pane=(q,n,rows,cols)=>{const P=(u,v,d)=>mix(mix(q[0],q[1],u),mix(q[3],q[2],u),v).map((c,i)=>c+n[i]*d);k.at();k.set(0x1d4650,PLAIN,.07,.2).face(q.map(p=>p.map((c,i)=>c+n[i]*o)));if(!L)return;k.set(0xc9cdc8,PLAIN,.45,.3);for(let i=0;i<=cols;i++)k.tube(P(i/cols,0,o),P(i/cols,1,o),.07,.07,4);for(let j=0;j<=rows;j++)k.tube(P(0,j/rows,o),P(1,j/rows,o),.09,.09,4)};
+    const s=Math.hypot(F[0]-E[0],F[1]-E[1]),ne=[-(F[1]-E[1])/s,0,(F[0]-E[0])/s],q=mix(E,F,.72);pane([up(q,3),up(F,14),up(F,24.6),up(q,28.3)],ne,6,3);
+    const a=[up(d0,0),up(e0,0),up(E,15.5),up(D,17)],at=(u,v)=>mix(mix(a[0],a[1],u),mix(a[3],a[2],u),v),U=a[1].map((v,i)=>v-a[0][i]),V=a[3].map((v,i)=>v-a[0][i]);let n=[U[1]*V[2]-U[2]*V[1],U[2]*V[0]-U[0]*V[2],U[0]*V[1]-U[1]*V[0]];const w=Math.hypot(...n)*(n[1]>0?-1:1);n=n.map(v=>v/w);pane([at(.1,.03),at(.9,.03),at(.9,.44),at(.1,.44)],n,2,12);yield;
     // the wide stair that climbs from the travertine plaza into the building
-    k.at(-1669,g,-1449,.1);k.set(0x20262a,PLAIN,.2).box(0,7.4,-1.2,4.2,2.5,1);k.set(0xd8d4ca,BOARD,.8);const n=L?26:8;for(let i=0;i<n;i++){const h=5*(i+1)/n;k.box(0,h-.35-.0,9.6-i*(9.6/n),4,.35,4.8/n+.05,'y')}for(const s of[-1,1])k.face([[s*4.1,.2,9.8],[s*4.1,1,9.8],[s*4.1,6.2,0],[s*4.1,4.4,0]]).face([[s*4.35,.2,9.8],[s*4.35,1,9.8],[s*4.35,6.2,0],[s*4.35,4.4,0]].reverse()).quad([s*4.1,1,9.8],[s*4.35,1,9.8],[s*4.35,6.2,0],[s*4.1,6.2,0]);k.at();
+    k.at(-1670.5,g,-1446.4,.06);k.set(0x20262a,PLAIN,.2).box(0,7.4,-.75,4.2,2.5,1);k.set(0xd8d4ca,BOARD,.8);const m=L?26:8;for(let i=0;i<m;i++){const h=5*(i+1)/m;k.box(0,h-.35-.0,9.6-i*(9.6/m),4,.35,4.8/m+.05,'y')}for(const s of[-1,1])k.face([[s*4.1,.2,9.8],[s*4.1,1,9.8],[s*4.1,6.2,0],[s*4.1,4.4,0]]).face([[s*4.35,.2,9.8],[s*4.35,1,9.8],[s*4.35,6.2,0],[s*4.35,4.4,0]].reverse()).quad([s*4.1,1,9.8],[s*4.35,1,9.8],[s*4.35,6.2,0],[s*4.1,6.2,0]);k.at();
     // the metro canopy in the middle of the avenue
     k.at(-1672,0,-1402.3,-.21).set(0xe8e8e4,PLAIN,.4).box(0,g+5.1,0,19,.16,2.6,'');k.set(0x6d7377,PLAIN,.4,.5);for(let i=-3;i<=3;i++)k.tube([i*5.6,g,0],[i*5.6,g+5,0],.16,.16,8);k.at()
-  }});ring(G,ccw(P.slice(0,7).map(p=>[p[0],p[2]])),g-2,g+40);G.world.addWall(-1673.4,-1449,-1672.4,-1439,g-2,g+6);G.world.addWall(-1664.6,-1449,-1663.6,-1439,g-2,g+6);G.world.addWall(-1672.4,-1439,-1663.6,-1439,g-2,g+6)}
+  }});ring(G,ccw(base),g-2,g+40);G.world.addWall(-1673.4,-1449,-1672.4,-1439,g-2,g+6);G.world.addWall(-1664.6,-1449,-1663.6,-1439,g-2,g+6);G.world.addWall(-1672.4,-1439,-1663.6,-1439,g-2,g+6)}
 function size(R){let n=[0,0,0];for(let i=1;i+1<R.length;i++){const a=R[i].map((v,j)=>v-R[0][j]),b=R[i+1].map((v,j)=>v-R[0][j]);n[0]+=a[1]*b[2]-a[2]*b[1];n[1]+=a[2]*b[0]-a[0]*b[2];n[2]+=a[0]*b[1]-a[1]*b[0]}return Math.hypot(...n)/2}
 export function column(G,M){const x=-1531,z=-1368,g=87;
   M.add({name:'Boavista column',x,z,r:14,near:260,*build(k,L){const N=L?28:12,BR=0x5d6f60;

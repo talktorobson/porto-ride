@@ -1,0 +1,20 @@
+{"about": "Round the Boavista roundabout and Casa da Música. From open photos, listed in credits/houses.json. Storeys and heights are read by eye, not surveyed.",
+"buildings":{
+"e2772b07-e47f-48d6-a8ec-82fd1875447b":{"floors": 4, "height": 14.5, "facade_color": "#dbb548", "roof": "hipped", "about": "storeys, height and colour from a photo"},
+"73eab447-b92f-4777-8f98-b2fe47dd68f2":{"floors": 3, "height": 12.0, "facade_color": "#2b5d4a", "roof": "hipped", "about": "storeys, height and colour from a photo"},
+"83bd9199-d96f-423d-a192-26260406a0d4":{"floors": 3, "height": 12.0, "facade_color": "#337562", "roof": "hipped", "about": "storeys, height and colour from a photo"},
+"7dab5267-f96a-45e7-867f-0a4dd07ca9b2":{"floors": 3, "height": 12.0, "facade_color": "#3b756a", "roof": "hipped", "about": "storeys, height and colour from a photo"},
+"65d5d019-c9bb-414a-b30b-e16ee8bc42a2":{"floors": 4, "height": 14.5, "facade_color": "#bb3552", "roof": "hipped", "about": "storeys, height and colour from a photo"},
+"8be48beb-a613-4c74-8b9c-481426aec7cf":{"floors": 4, "height": 14.0, "facade_color": "#5b9532", "roof": "hipped", "about": "storeys, height and colour from a photo"},
+"cccc6e1e-f54d-455f-bb03-42922be43626":{"floors": 4, "height": 14.0, "facade_color": "#1b7d5a", "roof": "hipped", "about": "storeys, height and colour from a photo"},
+"d5d188db-2039-415e-b60b-01c18206c8bb":{"floors": 2, "height": 8.4, "facade_color": "#d39d5a", "roof": "hipped", "about": "storeys, height and colour from a photo"},
+"ec72b99a-e4e3-4393-b33b-267d1b7059aa":{"floors": 1, "height": 5.0, "facade_color": "#f3f5f0", "roof": "hipped", "about": "storeys, height and colour from a photo"},
+"fdb35968-bf20-456e-a472-68c1383cfed2":{"floors": 6, "height": 22.0, "facade_color": "#ebddb0", "roof": "flat", "about": "storeys, height and colour from a photo", "wall": "white"},
+"3696b2bb-ab31-468f-adb8-e51706c86652":{"floors": 10, "height": 36.0, "facade_color": "#bbb5a8", "roof": "flat", "about": "storeys, height and colour from a photo", "wall": "white"},
+"4598da61-8d36-4098-8e40-a3dd91199332":{"floors": 3, "height": 9.5, "facade_color": "#ebddb0", "roof": "hipped", "about": "storeys, height and colour from a photo"},
+"b6487867-cfea-4a37-8149-477bba272370":{"floors": 9, "height": 29.0, "facade_color": "#bba590", "roof": "flat", "about": "storeys, height and colour from a photo", "wall": "concrete"},
+"4c75fa83-fb37-41a8-816b-a69e5e052779":{"floors": 10, "height": 33.0, "facade_color": "#7b7d80", "roof": "flat", "about": "storeys, height and colour from a photo", "wall": "concrete"},
+"24c556f7-6735-418a-acfd-54375485f7f5":{"floors": 5, "height": 19.0, "facade_color": "#9b9588", "roof": "flat", "about": "storeys, height and colour from a photo", "wall": "concrete"},
+"0af7472a-c9e5-4c27-bcb8-caf6f42bcaec":{"floors": 3, "height": 13.5, "facade_color": "#ebe5d0", "roof": "flat", "about": "storeys, height and colour from a photo", "wall": "white"},
+"2344879d-e16d-4770-9504-58e7e1704c70":{"floors": 9, "height": 32.0, "facade_color": "#ebedf0", "roof": "flat", "about": "storeys, height and colour from a photo", "wall": "white"}
+}}
