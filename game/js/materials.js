@@ -27,7 +27,7 @@ attribute vec4 bn;attribute vec4 bc;attribute vec4 buv;attribute vec4 ba;varying
 uniform mediump sampler2DArray wC,wN;uniform sampler2D wear;varying vec4 vC;varying vec4 vUvw;varying vec4 vA_;varying float vPart;varying vec3 vW;varying vec3 vWN;
 ${NOISE}${FARSUN}
 float bx(vec2 p,vec2 b,vec2 fw){vec2 d=b-abs(p);d=clamp(d/fw+.5,0.,1.);return d.x*d.y;}
-vec3 gN;float gR;float gAO=1.;`)
+vec3 gN;float gR;float gAO=1.;vec3 gLit=vec3(0.);`)
     .replace('#include <map_fragment>',`
 { int part=int(vPart+.5);vec3 N=normalize(vWN);vec3 T=normalize(vec3(N.z,0.,-N.x)+vec3(1e-5,0.,0.));if(abs(N.y)>.97)T=vec3(1,0,0);vec3 Bv=cross(N,T);T=-T;if(Bv.y<0.)Bv=-Bv;
   vec4 vA=floor(vA_+.5);float lay=floor(vC.a*255.+.5);vec2 q=vec2(dot(vW,T),dot(vW,Bv));float tile=lay==2.?2.6:lay==9.?2.2:lay>=3.?1.12:lay==1.?3.6:4.;
@@ -68,7 +68,8 @@ vec3 gN;float gR;float gAO=1.;`)
         vec3 glass=mix(vec3(.018,.024,.03),vec3(.42,.4,.36)*(.5+.5*rnd),step(.55,rnd)*smoothstep(-h*.5,h*.1,o.y+rnd*h*.4)*.75);
         if(rnd>.86&&!ground)glass=vec3(.5,.49,.45)*(.85+.15*step(.5,fract(o.y*12.))); // blind down
         bool solid=ground&&part==0&&rnd<.62;vec3 leaf=solid?ac*(.8+.4*bx(vec2(abs(o.x)-w*.25,abs(o.y)-h*.24),vec2(w*.16,h*.16),fw)):glass;
-        vec3 win=solid?leaf:mix(leaf,paint,bar);float shade=mix(.45,1.,smoothstep(0.,.28,h*.5-o.y))*mix(.7,1.,smoothstep(0.,.12,w*.5-abs(o.x)));
+        vec3 win=solid?leaf:mix(leaf,paint,bar);if(uNight>.5&&!solid){float on=h21(vec2(i*3.+seed*57.,j*5.+seed*29.)+.5);gLit=mix(vec3(1.,.62,.28),vec3(1.,.84,.6),h21(vec2(i,j)+seed*9.))*step(.62,on)*(.35+.9*fract(on*37.))*inner*(1.-bar)*(.65+.35*smoothstep(-h*.5,h*.4,o.y))*smoothstep(45.,110.,length(vViewPosition));}
+        float shade=mix(.45,1.,smoothstep(0.,.28,h*.5-o.y))*mix(.7,1.,smoothstep(0.,.12,w*.5-abs(o.x)));
         c=mix(c,win*shade,inner);gR=mix(gR,solid?.55:mix(.07,.5,bar),inner);nn.xy*=1.-inner;}
     }
   }
@@ -76,7 +77,7 @@ vec3 gN;float gR;float gAO=1.;`)
   gSunV=farSun(vW.xz+N.xz*2.5,part==3||part==4?vUvw.w+2.:vUvw.y);
   float far=smoothstep(60.,400.,length(vViewPosition));nn.xy*=1.-far;
   diffuseColor.rgb=c;gN=normalize(T*nn.x+Bv*nn.y+N*nn.z);if(!gl_FrontFacing)gN=-gN; }`)
-    .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(gR,.05,1.);')
+    .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(gR*(1.-.3*uWet*step(uNight,.5)),.05,1.);').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=gLit;')
     .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=gAO;reflectedLight.indirectSpecular*=gAO;')
     .replace('#include <normal_fragment_maps>','normal=normalize((viewMatrix*vec4(gN,0.)).xyz);if(!gl_FrontFacing)normal=normal;');
   };
@@ -117,7 +118,7 @@ vec3 sd(vec2 uv,float h){return (texture2D(mask,vec2(uv.x,h>0.?uv.y*.5:uv.y*.5+.
   gSunV=farSun(vW.xz,0.);
   // it rained at noon: puddles in the hollows, damp around them
   float dw=length(vViewPosition),wetK=${opt.strip?'.55*step(.5,1.-vK)':'max(road,paved*.62)*(1.-green)*(1.-sand)'}*smoothstep(.012,.003,1.-clamp(vWN.y,0.,1.)),wn=vnoise(vW.xz*.21+3.)*.62+vnoise(vW.xz*.93)*.25+vnoise(vW.xz*3.1)*.13${opt.strip?'':'+.10*road*(1.-smoothstep(.2,1.5,A.x))'}+.05*(1.-n.z);
-  float pud=smoothstep(.665,.70,wn)*wetK,damp=smoothstep(.50,.68,wn)*wetK;c*=1.-.42*damp-.12*pud;gWet=max(pud,damp*.16);
+  float pud=smoothstep(.665-.13*uWet,.70-.10*uWet,wn)*wetK,damp=smoothstep(.50-.62*uWet,.68-.50*uWet,wn)*wetK;c*=1.-.42*damp-.12*pud;gWet=max(pud,damp*.16);
   vec3 N=normalize(vWN);float far=1.-smoothstep(25.,160.,dw);vec2 t=(n.xy*2.-1.)*far*(1.-pud*.96);
   gNn=normalize(N+vec3(t.x,0.,-t.y));gR=mix(mix(mix(.92,n.z,far),.42,damp),.07,pud);diffuseColor.rgb=c;}`)
     .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(gR,.06,1.);').replace('#include <opaque_fragment>',`if(gWet>.02&&length(vViewPosition)<90.){vec3 I=normalize(vW-cameraPosition),Nn=normalize(mix(vec3(0,1,0),gNn,.6)+vec3(0.,1e-3,0.));float Fr=.03+.97*pow(1.-clamp(-dot(I,Nn),0.,1.),5.);vec3 Rr=reflect(I,Nn);Rr.y=abs(Rr.y)+.01;vec4 h=ssr(vW,normalize(Rr),h21(gl_FragCoord.xy));outgoingLight=mix(outgoingLight,h.rgb,h.a*gWet*min(1.,Fr*1.25));}\n#include <opaque_fragment>`).replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=gAO;reflectedLight.indirectSpecular*=gAO;').replace('#include <normal_fragment_maps>','normal=normalize((viewMatrix*vec4(gNn,0.)).xyz);');};

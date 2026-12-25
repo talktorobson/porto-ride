@@ -39,3 +39,6 @@ Poly Haven (CC0) is reachable: `https://api.polyhaven.com/assets?t=models|textur
 `pipeline/known_*.json` hold what the map lacks for single buildings and squares: storeys, height, wall, colours by map id, plus slabs, lawns, hedges, trees and parked cars. Facts that are estimates say so in `about`. After a change: `03_pack.py buildings` (add `props masks walls` for the rest), `05_bundle.py`, `06_web.py`, `07_shade.py`. Never take facts from Google imagery. `js/mods/ribeira.js` and `js/mods/foz.js` add what no footprint can say. `11_brick.py` adds the brick layer once.
 
 `03_pack.py masks` also fills the blank ground between street and house: paved at flats and in old quarters, short grass at houses further out.
+
+## Sky
+`js/mods/weather.js`: `G.setSky(evening|cloudy|rain|night)`, chosen in the pause menu, `?sky=rain` for stills. Shaders that include `FARSUN` can read `uWet` and `uNight`. Every street lamp reports itself through `G.lampAt`; at night the nearest 6 (3 on a phone) are real lights, the rest only glow. The lights are made the first time night is chosen, so other skies cost nothing extra.
