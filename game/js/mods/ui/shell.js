@@ -6,6 +6,10 @@ export const metres=d=>d<995?`${d<200?Math.max(10,Math.round(d/10)*10):Math.roun
 export const minutes=s=>`${Math.max(1,Math.round(s/60))} min`;
 /** The preposition a street wants: into Rua das Flores, onto the path. */
 export const into=n=>/^the |^Ponte |^Viaduto /.test(n)?'onto '+n:'into '+n;
+/** Street names as a Portuguese street sign shortens them: Av. de Gustavo Eiffel. */
+export const brief=n=>n.replace(/\b(Avenida|Rua|Largo|Travessa|Alameda|Calçada|Estrada|Praça|Praceta)(?= )/g,w=>({Avenida:'Av.',Rua:'R.',Largo:'Lg.',Travessa:'Tv.',Alameda:'Al.',Calçada:'Calç.',Estrada:'Estr.',Praça:'Pç.',Praceta:'Pct.'}[w]));
+/** Writes the first of several wordings that fits on the one line of e. The last one may end in dots. */
+export const fit=(e,...say)=>{const key=say.join('|')+e.clientWidth+document.fonts?.status;if(e.fits===key)return;e.fits=key;for(const s of say){e.textContent=s;if(e.scrollWidth<=e.clientWidth)break}};
 const I=(d,x='')=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${x}>${d}</svg>`;
 export const icon={
   search:I('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/>'),close:I('<path d="M5 5l14 14M19 5 5 19"/>'),menu:I('<path d="M4 7h16M4 12h16M4 17h16"/>'),map:I('<path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20zM9 4v13.5M15 6.5V20"/>'),
