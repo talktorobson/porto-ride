@@ -20,9 +20,7 @@ f=im[...,:3]*np.ldexp(1.,im[...,3:].astype(int)-136); lum=f.mean(-1); y,x=np.unr
 k=w//512; s=f.reshape(h//k,k,w//k,k,3).mean((1,3)); s=s/s[:s.shape[0]//2].mean()          # mean brightness of the sky is 1
 Image.fromarray((np.clip(s/12,0,1)**(1/2.2)*255+.5).astype(np.uint8)).save("game/tex/light.webp",lossless=True,method=6)
 j=Image.open("data/sky/evening.jpg").convert("RGB"); j=j.resize((4096,2048),Image.LANCZOS).crop((0,0,4096,1100)); j.save("game/tex/sky.webp",quality=84,method=6)
-def unpack(b):
-    r=zlib.decompress(b); n=np.frombuffer(r,'<u4',1)[0]; h=json.loads(r[4:4+n]); a=4+n
-    return {**{k:v for k,v in h.items() if k!='_a'},**{k:np.frombuffer(r,t,l,a+o) for k,(t,o,l) in h['_a'].items()}}
+from packs import unpack
 def load(p):
     o=json.load(open(p)); return unpack(base64.b64decode(o['pack']))
 R=4; W,H=NX*1000//R,NZ*1000//R

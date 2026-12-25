@@ -4,9 +4,7 @@ gives each one a stretch of street front near its position, the right street fir
 x,z middle of the shop front on the wall, nx,nz outward, size 0 small, 1 chain, 2 supermarket. loose: found no wall of an ordinary house (kiosks, market halls, landmarks)."""
 import duckdb,struct,json,base64,zlib,re,unicodedata,collections,numpy as np
 from scipy.spatial import cKDTree
-def unpack(b):
-    r=zlib.decompress(b); n=np.frombuffer(r,'<u4',1)[0]; h=json.loads(r[4:4+n]); a=4+n
-    return {**{k:v for k,v in h.items() if k!='_a'},**{k:np.frombuffer(r,t,l,a+o) for k,(t,o,l) in h['_a'].items()}}
+from packs import unpack
 def fold(s): return re.sub(r'[^a-z0-9 ]',' ',unicodedata.normalize('NFD',(s or '').lower()).encode('ascii','ignore').decode())
 STOP=set('de da do das dos e o a rua r av avenida praca pc largo lg travessa tv trav cais beco viela calcada estrada escadas dr doutor'.split())
 toks=lambda s:frozenset(t for t in fold(s).split() if t not in STOP and not t.isdigit() and len(t)>1)
