@@ -3,7 +3,7 @@
 import {clamp,lerp} from '../lib.js';
 const DIR='./assets/voices/',MOST=2,KEEP=8,REACH=45;
 // how much it matters: a cry or an angry driver is heard over a greeting, never the other way round
-const RANK={hurt:4,cross:3,driver:3,help:2,helped:2,brush:2,shock:2,watch:1},LOUD={hurt:2.4,cross:2.4,driver:2.7,brush:2.1,shock:2,watch:1.7,help:1.8,helped:1.6};
+const RANK={hurt:4,cross:3,driver:3,help:2,helped:2,brush:2,shock:2,bell:1,bell_cross:1,watch:1},LOUD={hurt:2.4,cross:2.4,driver:2.7,brush:2.1,shock:2,watch:1.7,bell:1.8,bell_cross:2.1,help:1.8,helped:1.6};
 export async function init(G){
   let list=null,files=null,asked=null;const on=[],kept=new Map,heard=[];
   const api=G.voices={on,heard,get list(){return list},load};

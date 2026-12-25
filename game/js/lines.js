@@ -10,6 +10,8 @@ export const LINES={
   shock:['Ai, Jesus!','Meu Deus!','Credo!','Ó pá, viram aquilo?!'],
   help:['Está bem? Magoou-se?','Calma, eu ajudo.','Dê cá a mão.'],
   helped:['Pronto, já passou.','Vá com calma, sim?'],
+  bell:['Ui! Que susto!','Ai, desculpe!','Passe, passe!','Já saio, já saio!'],
+  bell_cross:['Já ouvi, já ouvi!','Tem pressa, é?!','Calma aí, ó campeão!','Isto é um passeio, pá!'],
   driver:['O meu carro!','Está maluco?!','Olhe para isto! E agora, quem é que paga?','Não vê por onde anda?!']};
 const last={};
 /** One line of a kind, never the same twice in a row. */
