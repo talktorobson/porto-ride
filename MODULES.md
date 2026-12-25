@@ -64,6 +64,7 @@ Poly Haven (CC0) is reachable: `https://api.polyhaven.com/assets?t=models|textur
 
 ## Level ground
 Every street is flat from side to side, pavements included, and only climbs along its way. `pipeline/13_level.py` makes it so: it refines the ground of 03_pack.py to a grid of 2.5 m, gives streets that run side by side one height, and lets every corner a street touches take the height of the middle of that street. Then it puts streets, rails and house feet on the new ground. Order after any rebuild: `03_pack.py`, `05_bundle.py`, `06_web.py`, `13_level.py`, `11_tighten.py` last. The page needs step 13, the ground of 06 alone does not load. `python3 tools/tilt.py --worst` measures the side tilt of the whole city and lists the worst spots.
+Sidewalks take the height of their street out to the house front, 9 m at most; only streets up to class unclassified have them, service ways do not, or a lane on a quay would claim the square above it. Step 13 also evens out pedestrian streets and writes `kerbs.json`: kerbs of service ways over a pedestrian square get width 0, and their cells go to `flat`, where `maskAt` says there is no road near, so nobody steps up 13 cm there. `tools/tilt.py` measures sidewalks from kerb to house too.
 `world.H` holds half centimetres, so ask `heightAt`, never `H` itself. The page draws the finer corners only in squares that are not flat.
 
 ## Sky
