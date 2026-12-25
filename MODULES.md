@@ -20,6 +20,9 @@ Events: progress(0..1), ready, key(code), crash{speed}, land, edge, frame, fail.
 ## Loading
 Modules marked `'late'` in `modules.js` start once the start button shows, so nothing else may need them in `init` (use `G.traffic?.` and the like). With `?still` or `?nointro` everything loads before `ready`, as before. After adding, removing or renaming files that load before the start button, run `node tools/preload.mjs`. After writing any number pack into `game/`, run `python3 pipeline/11_tighten.py` last: it packs the same numbers smaller.
 
+## Memory
+Phones have little. Once the graphics card has a shape, the page drops its own copy (`js/lean.js`) for streams added with `lean:true` and for modules marked `'fixed'` in `modules.js`. Use these only if nobody reads or changes the numbers afterwards and no two shapes share them, otherwise three.js fails with "null". If the device takes the graphics away, the page loads again and puts the rider back.
+
 ## Budget (whole page: 60 fps on a laptop)
 Merge or instance. Your module: at most about 40 draw calls and 400k triangles in view, near details within about 90–160 m only, nothing over 3 ms per frame, build steps under 8 ms each. Downloads of your module under 1.5 MB (JPG, PNG or WebP only, never AVIF; GLB fine). No per-frame allocation. Shadow casting only where it shows.
 

@@ -7,6 +7,7 @@ import {Ride} from './ride.js';
 import {MODULES} from './modules.js';
 import {makePost} from './post.js';
 import {air,sunMap} from './air.js';
+import {lean,recover,whereWas} from './lean.js';
 const P=new URLSearchParams(location.search),still=P.has('still'),num=(k,d)=>P.has(k)?+P.get(k):d;
 const plain=()=>{try{return JSON.parse(localStorage.getItem('porto.quality'))==='low'}catch{return false}};
 const canvas=document.getElementById('view');
@@ -18,7 +19,7 @@ const ev={};
 const G=window.G={THREE,scene,camera,renderer,canvas,params:P,still,tick:[],late:[],streams:new Streams(scene),world:new World,mode:'load',time:0,touch:matchMedia('(pointer:coarse)').matches,
   on:(k,f)=>(ev[k]??=[]).push(f),emit:(k,d)=>{for(const f of ev[k]||[])f(d)}};
 G.far=G.touch?3500:9000;G.start=[-150,545];
-const ride=G.ride=new Ride(G);
+const ride=G.ride=new Ride(G);if(!still){G.back=whereWas();recover(G)}
 function size(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}addEventListener('resize',size);size();
 async function sky(){
   const L=new THREE.TextureLoader(),[light,img]=await Promise.all([L.loadAsync('tex/light.webp'),L.loadAsync('tex/sky.webp')]);
@@ -51,14 +52,14 @@ const only=P.get('only')?.split(','),skip=P.get('skip')?.split(',')||[];
 (async()=>{
   const bar=v=>G.emit('progress',v);
   const early=MODULES.filter(m=>m.early&&!(only&&!only.includes(m.name))&&!skip.includes(m.name)),rest=MODULES.filter(m=>!m.early&&!(only&&!only.includes(m.name))&&!skip.includes(m.name));
-  const run=async l=>{for(const m of l)try{const k=await import(m.src);await k.init(G)}catch(e){console.error('module '+m.name,e)}};
+  const run=async l=>{for(const m of l)try{const k=await import(m.src);const had=new Set(scene.children);await k.init(G);if(m.fixed)for(const o of scene.children)if(!had.has(o))lean(o)}catch(e){console.error('module '+m.name,e)}};
   await run(early);
   await Promise.all([G.world.load(v=>bar(v*.5)),sky()]);await makeCity(G);bar(.7);
   // with the opening flight ahead, what only matters on the street waits until the start button shows (or the ride begins)
-  const wait=still||P.has('nointro')||!early.some(m=>m.name==='ui')?[]:rest.filter(m=>m.late);
+  const wait=still||P.has('nointro')||G.back||!early.some(m=>m.name==='ui')?[]:rest.filter(m=>m.late);
   await run(rest.filter(m=>!wait.includes(m)));G.world._walls(G.noWall);
   let asked=false;const others=async()=>{if(asked)return;asked=true;await Promise.all(wait.map(m=>run([m])));G.allIn=true};G.on('open',others);G.on('start',others);
-  if(P.has('at')){const[a,b,y]=P.get('at').split(',').map(Number);ride.dock(a,b,y);if(P.has('rev'))ride.yaw+=Math.PI}else if(P.has('x'))ride.place(num('x',0),num('z',0),0,num('ry',undefined));else ride.dock(...G.start);if(P.has('yaw'))ride.yaw=num('yaw',0);
+  if(P.has('at')){const[a,b,y]=P.get('at').split(',').map(Number);ride.dock(a,b,y);if(P.has('rev'))ride.yaw+=Math.PI}else if(P.has('x'))ride.place(num('x',0),num('z',0),0,num('ry',undefined));else if(G.back){ride.dock(G.back.x,G.back.z,G.back.y);ride.yaw=G.back.yaw}else ride.dock(...G.start);if(P.has('yaw'))ride.yaw=num('yaw',0);
   bar(.8);G.mode='ride';G.emit('ready');
   const fwd=new THREE.Vector3;
   const freecam=()=>{if(!P.has('y')&&!P.has('up'))return;const g=G.world.heightAt(ride.pos.x,ride.pos.z);camera.position.set(ride.pos.x,P.has('y')?num('y',0):g+num('up',0),ride.pos.z);camera.rotation.set(num('pitch',0),ride.yaw,0,'YXZ');camera.updateMatrixWorld()};

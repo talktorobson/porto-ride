@@ -40,7 +40,7 @@ export async function makeCity(G){
     for(const [f,flip] of [[i=>[i,0],1],[i=>[i,n],0],[i=>[0,i],0],[i=>[n,i],1]]){let p0=-1,q0=-1;for(let i=0;i<m;i++){const [a,b]=f(i),p=b*m+a,q=put(a,b,st*1.2);if(i){flip?I.push(p0,p,q0,p,q,q0):I.push(p0,q0,p,p,q0,q)}p0=p;q0=q}}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,4,true));g.setIndex(I);g.computeBoundingSphere();return g};
   const S=500;for(const [st,r,near] of [[5,650,0],[10,1700,650],[25,14000,1700]]){
-    streams.add({name:'ground'+st,size:S,radius:r,drop:r+S*.9,build(a,b,x,z){if(x<W.x0||z<W.z0||x>=W.x0+W.w||z>=W.z0+W.h)return null;const m=new THREE.Mesh(grid(x,z,S,st),matFor(x+1,z+1));m.position.set(x,-(st===5?0:st===10?.35:1.2),z);m.receiveShadow=true;m.userData.st=st;m.matrixAutoUpdate=false;m.updateMatrix();return m}})}
+    streams.add({name:'ground'+st,lean:true,size:S,radius:r,drop:r+S*.9,build(a,b,x,z){if(x<W.x0||z<W.z0||x>=W.x0+W.w||z>=W.z0+W.h)return null;const m=new THREE.Mesh(grid(x,z,S,st),matFor(x+1,z+1));m.position.set(x,-(st===5?0:st===10?.35:1.2),z);m.receiveShadow=true;m.userData.st=st;m.matrixAutoUpdate=false;m.updateMatrix();return m}})}
   // a coarser square under a finer one is hidden
   const gs=streams.list.filter(o=>o.name.startsWith('ground'));
   G.tick.push(()=>{for(let i=1;i<gs.length;i++)for(const [k,m] of gs[i].live)if(m){let f=false;for(let j=0;j<i;j++)if(gs[j].live.get(k))f=true;m.visible=!f}});
@@ -48,7 +48,7 @@ export async function makeCity(G){
   const workers=Array.from({length:Math.min(3,Math.max(1,(navigator.hardwareConcurrency||4)-2))},()=>new Worker(new URL('../workers/buildings.js',import.meta.url),{type:'module'})),wait=new Map();let wid=0;
   for(const w of workers)w.onmessage=e=>{const f=wait.get(e.data.id);wait.delete(e.data.id);f(e.data)};
   const have=new Set(W.index.tiles.map(t=>t.join('_')));
-  streams.add({name:'houses',size:1000,radius:G.far||9000,drop:20000,async build(a,b,x,z){const tx=Math.round((x-W.x0)/1000),tz=Math.round((z-W.z0)/1000);if(!have.has(tx+'_'+tz))return null;
+  streams.add({name:'houses',lean:true,size:1000,radius:G.far||9000,drop:20000,async build(a,b,x,z){const tx=Math.round((x-W.x0)/1000),tz=Math.round((z-W.z0)/1000);if(!have.has(tx+'_'+tz))return null;
       const url=await houseBytes(tx+'_'+tz),d=await new Promise(f=>{const id=++wid;wait.set(id,f);workers[id%workers.length].postMessage({id,hide,url},[url])});if(d.error){console.error(d.error);return null}
       const o=new THREE.Group;for(const g of d.geo){if(!g.i.length)continue;const q=new THREE.BufferGeometry(),A=(n,a,norm=false)=>q.setAttribute(n,new THREE.BufferAttribute(a,4,norm));A('position',g.p);A('bn',g.n);A('bc',g.c,true);A('buv',g.uv);A('ba',g.a);q.setIndex(new THREE.BufferAttribute(g.p.length/4>65535?g.i:new Uint16Array(g.i),1));
         const s=[1e9,1e9,1e9,-1e9,-1e9,-1e9];for(let i=0;i<g.p.length;i+=4)for(let c=0;c<3;c++){const v=g.p[i+c]*(c===1?.02:.05);if(v<s[c])s[c]=v;if(v>s[c+3])s[c+3]=v}
@@ -71,7 +71,7 @@ function streets(G){
   const {world:W,streams}=G,N=W.net,Q=250;
   // ---- pavements with granite kerbs
   let K=null,kc=new Map();loadPack('world/kerbs.json').then(k=>{for(let r=0;r<k.off.length-1;r++)for(let i=k.off[r];i<k.off[r+1]-1;i++){const x=k.p[i*2]*k.scale+k.x0,z=k.p[i*2+1]*k.scale+k.z0,c=Math.floor(x/Q)+','+Math.floor(z/Q);let l=kc.get(c);if(!l)kc.set(c,l=[]);l.push(i,k.off[r],k.off[r+1])}K=k;add()});
-  const add=()=>streams.add({name:'kerbs',size:Q,radius:430,build(a,b,x0,z0){const l=kc.get(a+','+b);if(!l)return null;const m=new Mesher;
+  const add=()=>streams.add({name:'kerbs',lean:true,size:Q,radius:430,build(a,b,x0,z0){const l=kc.get(a+','+b);if(!l)return null;const m=new Mesher;
     const P=(i,s,e)=>{ // corner i with its outward direction
       const n=e-1-s,j=s+((i-s)%n+n)%n,f=q=>{const t=s+((q-s)%n+n)%n;return[K.p[t*2]*K.scale+K.x0,K.p[t*2+1]*K.scale+K.z0]},p=f(j),u=f(j-1),v=f(j+1);let ax=p[0]-u[0],az=p[1]-u[1],bx=v[0]-p[0],bz=v[1]-p[1];const la=Math.hypot(ax,az)||1,lb=Math.hypot(bx,bz)||1;ax/=la;az/=la;bx/=lb;bz/=lb;let nx=az+bz,nz=-ax-bx;const q=Math.max(.5,1+ax*bx+az*bz);return[p[0],p[1],nx/q,nz/q,K.w[j]/20]};
     for(let q=0;q<l.length;q+=3){const i=l[q],s=l[q+1],e=l[q+2],A=P(i,s,e),B=P(i+1,s,e),w=Math.min(A[4],B[4]);if(w<.75)continue;
@@ -83,7 +83,7 @@ function streets(G){
   const paint=new THREE.MeshStandardMaterial({color:0xd8d6cc,roughness:.75,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
   const cells=new Map(),put=(x,z,s)=>{const c=Math.floor(x/Q)+','+Math.floor(z/Q);let l=cells.get(c);if(!l)cells.set(c,l=[]);if(l[l.length-1]!==s)l.push(s)};
   for(let s=0;s<N.count;s++){const c=N.cls[s];if(c<=4||N.fl[s]&8)put(N.px[N.off[s]],N.pz[N.off[s]],s)}
-  streams.add({name:'paint',size:Q,radius:330,build(a,b,x0,z0){const l=cells.get(a+','+b);if(!l)return null;const m=new Mesher;
+  streams.add({name:'paint',lean:true,size:Q,radius:330,build(a,b,x0,z0){const l=cells.get(a+','+b);if(!l)return null;const m=new Mesher;
     const strip=(x,z,dx,dz,len,wid,y=null)=>{const n=Math.max(1,Math.ceil(len/2.5)),nx=-dz,nz=dx;let p=-1,q=-1;for(let i=0;i<=n;i++){const X=x+dx*len*i/n,Z=z+dz*len*i/n,f=s=>{const xx=X+nx*wid/2*s,zz=Z+nz*wid/2*s;return m.v(xx-x0,(y?y(i/n):W.heightAt(xx,zz))+.018,zz-z0,0,1,0)};const u=f(-1),v=f(1);if(i)m.i.push(p,q,u,u,q,v);p=u;q=v}};
     for(const s of l){const o=N.off[s],e=N.off[s+1],w=N.w[s]/10,c=N.cls[s];
       if(N.fl[s]&8){let L=0;for(let i=o;i<e-1;i++)L+=Math.hypot(N.px[i+1]-N.px[i],N.pz[i+1]-N.pz[i]);const ax=N.px[o],az=N.pz[o],bx=N.px[e-1],bz=N.pz[e-1],D=Math.hypot(bx-ax,bz-az);if(D<2.5||D>32||N.lv[o]&3)continue;const dx=(bx-ax)/D,dz=(bz-az)/D;
@@ -96,7 +96,7 @@ function streets(G){
   const con=G.mat.concrete=weather(new THREE.MeshStandardMaterial({color:0xa9a59c,roughness:.92}),{stone:G.tex.wC}),tar=G.mat.tar=new THREE.MeshStandardMaterial({color:0x4c4c4e,roughness:.95,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
   const dc=new Map();G.skipDeck=new Set(); // street pieces (segment index) whose deck a landmark draws itself
   for(const d of W.decks)if(d.seg>=0){const c=Math.floor(d.ax/500)+','+Math.floor(d.az/500);let l=dc.get(c);if(!l)dc.set(c,l=[]);l.push(d)}
-  streams.add({name:'decks',size:500,radius:2600,build(a,b,x0,z0){const l=dc.get(a+','+b);if(!l)return null;const m=new Mesher,r=new Mesher;
+  streams.add({name:'decks',lean:true,size:500,radius:2600,build(a,b,x0,z0){const l=dc.get(a+','+b);if(!l)return null;const m=new Mesher,r=new Mesher;
     for(const d of l){if(G.skipDeck.has(d.seg))continue;const dx=d.bx-d.ax,dz=d.bz-d.az,L=Math.hypot(dx,dz);if(L<.05)continue;const ux=dx/L,uz=dz/L,e=.15,C=(t,o,h)=>[d.ax+dx*t+ux*(t?e:-e)-uz*o-x0,d.ay+(d.by-d.ay)*t+h,d.az+dz*t+uz*(t?e:-e)+ux*o-z0],q=(M,p,n)=>{const k=p.map(v=>M.v(...v,...n));M.quad(...k)};const w=d.half,car=N.cls[d.seg]<=8,hh=car?1:.35;
       q(r,[C(0,-w,0),C(0,w,0),C(1,w,0),C(1,-w,0)],[0,1,0]);
       for(const s of[-1,1]){const nn=[-uz*s,0,ux*s],f=(p,n)=>q(m,s>0?p:p.slice().reverse(),n);f([C(0,s*(w+.25),-hh),C(1,s*(w+.25),-hh),C(1,s*(w+.25),1),C(0,s*(w+.25),1)].reverse(),nn);f([C(0,s*w,1),C(1,s*w,1),C(1,s*w,-.02),C(0,s*w,-.02)].reverse(),nn.map(v=>-v));f([C(0,s*w,1),C(0,s*(w+.25),1),C(1,s*(w+.25),1),C(1,s*w,1)],[0,1,0])}
@@ -107,18 +107,18 @@ function streets(G){
   // ---- stairs
   const st=new Map();for(let s=0;s<N.count;s++)if(N.cls[s]===14){const i=N.off[s],c=Math.floor(N.px[i]/Q)+','+Math.floor(N.pz[i]/Q);let l=st.get(c);if(!l)st.set(c,l=[]);l.push(s)}
   const stone=G.mat.stone=weather(new THREE.MeshStandardMaterial({color:0xb0a99c,roughness:.9}),{stone:G.tex.wC});
-  streams.add({name:'stairs',size:Q,radius:300,build(a,b,x0,z0){const l=st.get(a+','+b);if(!l)return null;const m=new Mesher;for(const s of l)for(let i=N.off[s];i<N.off[s+1]-1;i++){if((N.lv[i]|N.lv[i+1])&2)continue;const dx=N.px[i+1]-N.px[i],dz=N.pz[i+1]-N.pz[i],L=Math.hypot(dx,dz),dy=N.py[i+1]-N.py[i],n=Math.min(60,Math.max(1,Math.ceil(Math.max(Math.abs(dy)/.17,L/1.4)))),w=N.w[s]/20;if(L<.2)continue;for(let k=0;k<n;k++){const t=(k+.5)/n,X=N.px[i]+dx*t,Z=N.pz[i]+dz*t,y=Math.max(N.py[i]+dy*t,W.heightAt(X,Z));m.box(X-x0,y-.35,Z-z0,L/n/2+.01,.42,w,Math.atan2(-dz,dx))}}
+  streams.add({name:'stairs',lean:true,size:Q,radius:300,build(a,b,x0,z0){const l=st.get(a+','+b);if(!l)return null;const m=new Mesher;for(const s of l)for(let i=N.off[s];i<N.off[s+1]-1;i++){if((N.lv[i]|N.lv[i+1])&2)continue;const dx=N.px[i+1]-N.px[i],dz=N.pz[i+1]-N.pz[i],L=Math.hypot(dx,dz),dy=N.py[i+1]-N.py[i],n=Math.min(60,Math.max(1,Math.ceil(Math.max(Math.abs(dy)/.17,L/1.4)))),w=N.w[s]/20;if(L<.2)continue;for(let k=0;k<n;k++){const t=(k+.5)/n,X=N.px[i]+dx*t,Z=N.pz[i]+dz*t,y=Math.max(N.py[i]+dy*t,W.heightAt(X,Z));m.box(X-x0,y-.35,Z-z0,L/n/2+.01,.42,w,Math.atan2(-dz,dx))}}
     const g=m.geometry();if(!g)return null;const o=new THREE.Mesh(g,stone);o.position.set(x0,0,z0);o.castShadow=o.receiveShadow=true;return o}});
   // ---- garden and retaining walls
   const wc=new Map(),V=W.walls;for(let k=0;k<V.k.length;k++){const i=V.off[k],c=Math.floor((V.p[i*2]*V.scale+V.x0)/Q)+','+Math.floor((V.p[i*2+1]*V.scale+V.z0)/Q);let l=wc.get(c);if(!l)wc.set(c,l=[]);l.push(k)}
   const hedge=new THREE.MeshStandardMaterial({color:0x39482a,roughness:1}),wall=weather(new THREE.MeshStandardMaterial({color:0xb9b2a5,roughness:.95}),{stone:G.tex.wC});
-  streams.add({name:'walls',size:Q,radius:420,build(a,b,x0,z0){const l=wc.get(a+','+b);if(!l)return null;const m=new Mesher,h=new Mesher;for(const k of l)for(let i=V.off[k];i<V.off[k+1]-1;i++){const f=j=>[V.p[j*2]*V.scale+V.x0,V.p[j*2+1]*V.scale+V.z0],[ax,az]=f(i),[bx,bz]=f(i+1),L=Math.hypot(bx-ax,bz-az);if(L<.1||G.noWall((ax+bx)/2,(az+bz)/2))continue;const n=Math.max(1,Math.ceil(L/6)),M=V.k[k]===4?h:m,t=V.k[k]===4?.4:V.k[k]===2?.8:.16,H=V.k[k]===2?5:V.k[k]===3||V.k[k]===5?.9:1.7;
+  streams.add({name:'walls',lean:true,size:Q,radius:420,build(a,b,x0,z0){const l=wc.get(a+','+b);if(!l)return null;const m=new Mesher,h=new Mesher;for(const k of l)for(let i=V.off[k];i<V.off[k+1]-1;i++){const f=j=>[V.p[j*2]*V.scale+V.x0,V.p[j*2+1]*V.scale+V.z0],[ax,az]=f(i),[bx,bz]=f(i+1),L=Math.hypot(bx-ax,bz-az);if(L<.1||G.noWall((ax+bx)/2,(az+bz)/2))continue;const n=Math.max(1,Math.ceil(L/6)),M=V.k[k]===4?h:m,t=V.k[k]===4?.4:V.k[k]===2?.8:.16,H=V.k[k]===2?5:V.k[k]===3||V.k[k]===5?.9:1.7;
       for(let s=0;s<n;s++){const u=(s+.5)/n,X=ax+(bx-ax)*u,Z=az+(bz-az)*u,ya=W.heightAt(X-(bz-az)/L,Z+(bx-ax)/L),yb=W.heightAt(X+(bz-az)/L,Z-(bx-ax)/L),y=Math.max(ya,yb),lo=Math.min(ya,yb)-1;M.box(X-x0,(y+H*.6+lo)/2,Z-z0,L/n/2+.02,(y+H*.6-lo)/2,t,Math.atan2(az-bz,bx-ax))}}
     const o=new THREE.Group;for(const[M,t]of[[m,wall],[h,hedge]]){const g=M.geometry();if(g){const k=new THREE.Mesh(g,t);k.castShadow=k.receiveShadow=true;o.add(k)}}o.position.set(x0,0,z0);return o}});
 }
 function rails(G){const {world:W,streams}=G,R=W.rails,Q=500,c=new Map();for(let s=0;s<R.cls.length;s++)for(let i=R.off[s];i<R.off[s+1]-1;i++){if((R.lv[i]|R.lv[i+1])&2)continue;const k=Math.floor(R.p[i*2]/Q)+','+Math.floor(R.p[i*2+1]/Q);let l=c.get(k);if(!l)c.set(k,l=[]);l.push(s,i)}
   const steel=new THREE.MeshStandardMaterial({color:0x8d8f93,roughness:.35,metalness:.8,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
-  streams.add({name:'rails',size:Q,radius:600,build(a,b,x0,z0){const l=c.get(a+','+b);if(!l)return null;const m=new Mesher;for(let q=0;q<l.length;q+=2){const s=l[q],i=l[q+1],ax=R.p[i*2],az=R.p[i*2+1],bx=R.p[i*2+2],bz=R.p[i*2+3],L=Math.hypot(bx-ax,bz-az);if(L<.1)continue;const ux=(bx-ax)/L,uz=(bz-az)/L,br=(R.lv[i]|R.lv[i+1])&1,up=R.cls[s]===3?.18:.02,g=R.cls[s]===3?.83:.72;
+  streams.add({name:'rails',lean:true,size:Q,radius:600,build(a,b,x0,z0){const l=c.get(a+','+b);if(!l)return null;const m=new Mesher;for(let q=0;q<l.length;q+=2){const s=l[q],i=l[q+1],ax=R.p[i*2],az=R.p[i*2+1],bx=R.p[i*2+2],bz=R.p[i*2+3],L=Math.hypot(bx-ax,bz-az);if(L<.1)continue;const ux=(bx-ax)/L,uz=(bz-az)/L,br=(R.lv[i]|R.lv[i+1])&1,up=R.cls[s]===3?.18:.02,g=R.cls[s]===3?.83:.72;
       for(const e of[-g,g]){const k=[];for(const[t,o]of[[0,-.035],[0,.035],[1,.035],[1,-.035]]){const X=ax+(bx-ax)*t-uz*(e+o),Z=az+(bz-az)*t+ux*(e+o);k.push(m.v(X-x0,(br?R.h[i+t]+.05:W.heightAt(X,Z))+up,Z-z0,0,1,0))}m.quad(...k)}}
     const g=m.geometry();if(!g)return null;const o=new THREE.Mesh(g,steel);o.position.set(x0,0,z0);steel.side=THREE.DoubleSide;return o}})}
 function water(G){
