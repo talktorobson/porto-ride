@@ -10,7 +10,7 @@ sys.argv=[sys.argv[0],R,OUT,"none"]; sys.path.insert(0,HERE); import people as P
 P.W=W=os.path.join(HERE,"../data/riders"); os.makedirs(W,exist_ok=True); P.TRI=[(11000,"a")]
 BROWN,BLUE=(.30,.15,.06),(.27,.38,.52)
 # body, head, woman, height in metres, colour of the eyes, of the gloves (the same as in bikes.js)
-WHO={"classic":("Professions/Business_Male_02","Adults/Male_Adult_08",0,1.82,BROWN,(.075,.07,.07)),
+WHO={"classic":("Professions/Business_Male_02","Professions/Business_Male_06",0,1.82,BROWN,(.075,.07,.07)),
      "flower":("Professions/Business_Female_04","Adults/Female_Adult_08",1,1.76,BROWN,(.075,.07,.07)),
      "offroad":("Adults/Male_Adult_12","Adults/Male_Adult_06",0,1.90,BLUE,(.36,.21,.12))}
 BOOTS="Professions/Construction_Male_03"; SHIFT=(.02,-.09)   # boots for the off road rider, moved to where the old shoes were in the picture
@@ -69,6 +69,11 @@ def both(f):
     if kind=="offroad": M2,more=boots(M)
     H.matrix_world=w; bpy.context.view_layer.update()
     if rim is not None: reach(H,rim,at(a))
+    if kind=="flower":   # the long hair hangs clear of the jacket on the back
+        iw=H.matrix_world.inverted(); c=at(a)
+        for v in H.data.vertices:
+            q=H.matrix_world@v.co; f=np.clip((c.z+.10-q.z)/.10,0,1)*np.clip((q.y-c.y-.02)/.05,0,1)
+            if f>0: q.y+=.016*f; v.co=iw@q
     for o in bpy.data.objects: o.select_set(o in(M,H) or kind=="offroad" and o is M2)
     bpy.context.view_layer.objects.active=M; bpy.ops.object.join()
     for o in new+(more if kind=="offroad" else []):
@@ -83,7 +88,20 @@ def like(c,m,to):
 def hue(c,m,col,lo,hi,g=1.):
     """Paint: only light and dark of the old picture stay, between lo and hi of the new colour."""
     l=lum(c); a,b=np.percentile(l[m],[3,97]); t=np.clip((l-a)/(b-a),0,1)**g; c[...,:3]=np.where(m[...,None],np.array(col)*(lo+(hi-lo)*t)[...,None],c[...,:3])
-def colours(kind,im,top,shoe):
+def step(a,b,x): t=np.clip((x-a)/(b-a),0,1); return t*t*(3-2*t)
+def lengths(hd,im,u,v,high):
+    """Long hair: brown at the roots, honey in the lengths, by how high each spot sits on the body."""
+    H=len(hd); y0,x0=4*K,AW-4*K-H; part=step(.40,.27,lum(hd)); part[(((u-.5)/.165)**2+((v-.34)/.17)**2<1)|(np.hypot(u-.262,v-.935)<.075)|(v>.60)&(u<.13)]=0
+    w=np.zeros(im.shape[:2],np.float32); w[int(516*K):,AW//2:]=1; w[y0:y0+H,x0:x0+H]=ND.gaussian_filter(part.astype(np.float32),K)
+    l=lum(im); t=step(1.70,1.44,high)[...,None]; c=np.array([.205,.130,.082])*(1-t)+np.array([.56,.40,.255])*t; m=np.median(l[(w>.9)&(im[...,3]>.5)]); k=np.clip(l/m,.3,1.9)**.8; w=w*step(1.2,1.25,high)
+    im[...,:3]=im[...,:3]*(1-w[...,None])+np.clip(c*k[...,None],0,1)*w[...,None]
+def beard(hd,u,v):
+    """A short dark beard, painted into the skin."""
+    H=len(hd); a=np.abs(u-.5); m=Image.new("L",(H,H)); d=ImageDraw.Draw(m)
+    for s in(1,-1): d.polygon([((.5+s*x)*H,y*H) for x,y in((.215,.29),(.185,.30),(.165,.375),(.115,.405),(.075,.385),(.05,.362),(0,.366),(0,.525),(.10,.515),(.19,.475),(.225,.40))],fill=255)
+    m=ND.gaussian_filter(np.asarray(m,np.float32)/255,.011*H); lips=np.clip(1.35-((u-.5)/.052)**2-((v-.402)/.019)**2,0,1); m=m*(1-np.clip(lips*2,0,1))
+    rnd=np.random.default_rng(4); n=ND.gaussian_filter(rnd.random((H,H)).astype(np.float32),(1.5*K/2,.45*K/2)); n=(n-n.mean())/n.std(); f=np.clip(m*(.47+.15*n),0,.88)[...,None]; hd[...,:3]=hd[...,:3]*(1-f)+f*np.array([.085,.062,.05])
+def colours(kind,im,top,shoe,high):
     x,y,w,h=CELL["head"]; hd=im[y:y+h,x:x+w]; v,u=np.mgrid[0:h,0:w]/h
     # eyes
     ex,ey=.262,.935; r=np.hypot(u-ex,v-ey); l=lum(hd); f=np.clip((.021-r)/.004,0,1)[...,None]; hd[...,:3]=hd[...,:3]*(1-f)+f*np.array(WHO[kind][4])*np.clip(l*2.1,.05,1.5)[...,None]
@@ -97,9 +115,9 @@ def colours(kind,im,top,shoe):
         legs=(top==2)&body; im[...,:3]=np.where(legs[...,None],im[...,:3]*np.array([.62,.66,.74]),im[...,:3])
     if kind=="flower":
         c=im[...,:3]; skinny=body&(c[...,0]>c[...,2]*1.25)&(lum(c)>.12); H=len(hd); neck=hd[int(.60*H):int(.70*H),int(.42*H):int(.58*H),:3].reshape(-1,3); like(im[...,:3],skinny&(bv<.3)&(lum(c)>.25),face); m=skinny&(bv>.40)&(bv<.56)&(abs(bu-.5)<.08); c[m]=np.clip(c[m]*(neck.mean(0)/np.median(c[m],0)*.97),0,1)
-        for q in(im[int(516*K):,AW//2:],): q[...,:3]=np.clip(q[...,:3]*np.array([1.32,1.22,1.08]),0,1)
-        hair=(lum(hd)<.30)&~((u>.17)&(u<.36)&(v>.84))&((v<.42)|(v>.6)|(np.abs(u-.5)>.2)); f=ND.gaussian_filter(hair.astype(np.float32),2)[...,None]; hd[...,:3]=np.clip(hd[...,:3]*(1-f)+f*hd[...,:3]*np.array([1.32,1.22,1.08]),0,1)
+        lengths(hd,im,u,v,high)
     if kind=="classic":
+        beard(hd,u,v)
         c=im[...,:3]; skin=hand&(bv>.80)&((bu<.25)|(bu>.75))&(c[...,0]>c[...,2]*1.3)&(lum(c)>.2); like(c,skin,face)
     glove=hand&body&~shoe&((bv<.27)&((bu<.19)|(bu>.81)) if WHO[kind][2] else (bv>.80)&((bu<.25)|(bu>.75)))&(im[...,0]>im[...,2]*1.12)&(lum(im)>.1); glove=ND.binary_closing(glove,iterations=3)&hand; hue(im,glove,WHO[kind][5],.45,1.15); gloss[glove]=1
     return gloss
@@ -120,7 +138,13 @@ def pictures(kind):
     for f in d["af"]:
         q=uv[f]/[AW,AH]; q=np.minimum(q[:,0]*AW/CELL["body"][2],1-(q[:,0]*AW-CELL["body"][0])/CELL["body"][2])
         if kind=="offroad" and (pos[f,1]<.22).all() and (q>.2).all() and (q<.49).all() and (uv[f][:,1]>CELL["body"][3]*.58).all(): dr.polygon([tuple(uv[i]) for i in f],fill=1)
-    shoe=np.asarray(m)>0; gloss=colours(kind,im,top,shoe)
+    shoe=np.asarray(m)>0; high=np.zeros((AH,AW),np.float32); many=high.copy()
+    for f in d["af"]:   # how high above the ground each spot of the picture sits
+        q=uv[f]; a,b=np.floor(q.min(0)).astype(int),np.ceil(q.max(0)).astype(int)+1; gx,gy=np.meshgrid(np.arange(a[0],b[0]),np.arange(a[1],min(b[1],AH))); e,g2=q[1]-q[0],q[2]-q[0]; D=e[0]*g2[1]-e[1]*g2[0]
+        if abs(D)<1e-6: continue
+        px,py=gx-q[0,0],gy-q[0,1]; s=(px*g2[1]-py*g2[0])/D; t=(e[0]*py-e[1]*px)/D; m=(s>=-.05)&(t>=-.05)&(s+t<=1.05)&(gx<AW); many[gy[m],gx[m]]+=1; high[gy[m],gx[m]]+=(pos[f[0],1]+s*(pos[f[1],1]-pos[f[0],1])+t*(pos[f[2],1]-pos[f[0],1]))[m]
+    high/=np.maximum(many,1); i=ND.distance_transform_edt(high<=0,return_distances=False,return_indices=True); high=ND.gaussian_filter(high[i[0],i[1]],2*K); gloss=colours(kind,im,top,shoe,high)
+    if kind=="flower": nm[int(516*K):,AW//2:]=.5   # loose hair lies flat
     # what no triangle uses is filled from its nearest used neighbour
     for zone in(body,op,~body&~op):
         m=ok&zone

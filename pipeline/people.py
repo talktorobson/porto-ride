@@ -52,7 +52,7 @@ def tex(p,kind,what="color"):
     f=[x for x in glob.glob(f"{R}/Avatars/{p}/Textures/*_{kind}_{what}.tga") if "glasses" not in x]; return Image.open(f[0]) if f else None
 def region(kind,u,v,w):  # what a corner is: 0 skin and shoes, 1 upper clothes, 2 lower, 3 eye, 4 hair card, 5 head. v down
     if kind=="opacity": return 4
-    if kind=="head": return 3 if .19<u<.36 and v>.86 else 5
+    if kind=="head": return 3 if (u-.262)**2+(v-.935)**2<.0049 else 5
     side=u<.335 or u>.665
     if not w:   # the men's pictures are laid out the other way up
         if v<.415 and side: return 2
