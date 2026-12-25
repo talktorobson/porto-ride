@@ -73,12 +73,13 @@ export async function makeCity(G){
 function streets(G){
   const {world:W,streams}=G,N=W.net,Q=250;
   // ---- pavements with granite kerbs
-  let K=null,kc=new Map();loadPack('world/kerbs.json').then(k=>{for(let r=0;r<k.off.length-1;r++)for(let i=k.off[r];i<k.off[r+1]-1;i++){const x=k.p[i*2]*k.scale+k.x0,z=k.p[i*2+1]*k.scale+k.z0,c=Math.floor(x/Q)+','+Math.floor(z/Q);let l=kc.get(c);if(!l)kc.set(c,l=[]);l.push(i,k.off[r],k.off[r+1])}K=k;add()});
+  let K=null,kc=new Map();loadPack('world/kerbs.json').then(k=>{if(k.flat){let a=0;W.flat=new Set(Array.from(k.flat,d=>a+=d))}   // squares without kerbs, cells of 2 m
+    for(let r=0;r<k.off.length-1;r++)for(let i=k.off[r];i<k.off[r+1]-1;i++){const x=k.p[i*2]*k.scale+k.x0,z=k.p[i*2+1]*k.scale+k.z0,c=Math.floor(x/Q)+','+Math.floor(z/Q);let l=kc.get(c);if(!l)kc.set(c,l=[]);l.push(i,k.off[r],k.off[r+1])}K=k;add()});
   const add=()=>streams.add({name:'kerbs',lean:true,size:Q,radius:430,build(a,b,x0,z0){const l=kc.get(a+','+b);if(!l)return null;const m=new Mesher;
     const P=(i,s,e)=>{ // corner i with its outward direction
       const n=e-1-s,j=s+((i-s)%n+n)%n,f=q=>{const t=s+((q-s)%n+n)%n;return[K.p[t*2]*K.scale+K.x0,K.p[t*2+1]*K.scale+K.z0]},p=f(j),u=f(j-1),v=f(j+1);let ax=p[0]-u[0],az=p[1]-u[1],bx=v[0]-p[0],bz=v[1]-p[1];const la=Math.hypot(ax,az)||1,lb=Math.hypot(bx,bz)||1;ax/=la;az/=la;bx/=lb;bz/=lb;let nx=az+bz,nz=-ax-bx;const q=Math.max(.5,1+ax*bx+az*bz);return[p[0],p[1],nx/q,nz/q,K.w[j]/20]};
     for(let q=0;q<l.length;q+=3){const i=l[q],s=l[q+1],e=l[q+2],A=P(i,s,e),B=P(i+1,s,e),w=Math.min(A[4],B[4]);if(w<.75)continue;
-      const row=(C,w)=>{const o=[];for(const [d,h] of[[0,-.05],[.02,.13],[.2,.14],[w*.5,.15],[w,.15],[w+.12,-.25]]){const X=C[0]+C[2]*d,Z=C[1]+C[3]*d;o.push([X,W.heightAt(X,Z)+h,Z])}return o},wa=A[4],wb=B[4],R=row(A,wa),T=row(B,wb),ks=[1,1,1,0,0,0];
+      const row=(C,w)=>{const o=[],y0=W.heightAt(C[0],C[1]);for(const [d,h] of[[0,-.05],[.02,.13],[.2,.14],[w*.5,.15],[w,.15],[w+.12,-.25]]){const X=C[0]+C[2]*d,Z=C[1]+C[3]*d,y=W.heightAt(X,Z);o.push([X,(y<y0&&y>y0-.12?y0:y)+h,Z])}return o},wa=A[4],wb=B[4],R=row(A,wa),T=row(B,wb),ks=[1,1,1,0,0,0];
       for(let h=0;h<5;h++){const nx=h===0?-1:h===4?1:0,ny=h===0||h===4?.15:1,f=(r,C,k,kk)=>m.v(r[k][0]-x0,r[k][1],r[k][2]-z0,C[2]*nx,ny,C[3]*nx,0,0,null,kk),kk=ks[h];
         const a1=f(R,A,h,kk),b1=f(T,B,h,kk),b2=f(T,B,h+1,kk),a2=f(R,A,h+1,kk);m.i.push(a1,a2,b1,b1,a2,b2)}}
     const g=m.geometry();if(!g)return null;const o=new THREE.Mesh(g,G.stripFor(x0+1,z0+1));o.position.set(x0,0,z0);o.receiveShadow=true;return o}});

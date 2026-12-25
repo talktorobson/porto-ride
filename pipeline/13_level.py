@@ -1,6 +1,6 @@
 """Level streets: every street is flat from side to side, pavements included, and only climbs along its way.
 The ground of 03_pack.py is a grid of 5 m, too coarse for a street of 6 m beside a cliff or a quay: one corner in the hill or in the river tilts the asphalt. Here the ground gets a grid of 2.5 m,
-and every corner that a street or its pavement touches takes the height of the middle of that street straight across from it. The hills between the streets stay.
+and every corner that a street or its pavement touches, out to the front of the houses up to 9 m from the kerb, takes the height of the middle of that street straight across from it. The hills between the streets stay.
 Reads data/packs/{terrain,net,rails}.bin as 03_pack.py and 06_web.py left them, so it can run any number of times. Writes game/world/{terrain,net,rails}.json and the foot and head of every house in houses.json.
 Run after 06_web.py and before 11_tighten.py. python3 tools/tilt.py measures the result."""
 import json,base64,zlib,os,sys,numpy as np
@@ -13,14 +13,25 @@ d=(t['lo'].astype(np.uint16)|(t['hi'].astype(np.uint16)<<8)).view(np.int16).asty
 x0,z0=t['x0'],t['z0']; h,w=old.shape; W,H=2*w-1,2*h-1
 # the old ground at twice the fineness, along the triangles the page draws
 g=np.empty((H,W),np.float32); g[::2,::2]=old; g[::2,1::2]=(old[:,1:]+old[:,:-1])/2; g[1::2,::2]=(old[1:]+old[:-1])/2; g[1::2,1::2]=(old[:-1,1:]+old[1:,:-1])/2
-X=n['x']*n['scale']+n['x0']; Z=n['z']*n['scale']+n['z0']; Y=n['h']*.01-10; Y0=Y.copy(); lv=n['lv']; off=n['off'].astype(int); cls=n['cls']; wd=n['w']/20; m=len(X)
-seg=np.repeat(np.arange(len(cls)),np.diff(off)); CAR=cls<=8; STEP=cls==14
+# ---- streets for cars get a point every 3 m, so that they can level out where another street crosses
+def dense():
+    x=n['x']*n['scale']+n['x0']; z=n['z']*n['scale']+n['z0']; y=n['h']*.01-10; s=np.repeat(np.arange(len(n['cls'])),np.diff(n['off'].astype(int))); l=np.r_[np.hypot(np.diff(x),np.diff(z)),0]; l[np.r_[s[:-1]!=s[1:],True]]=0
+    k=np.where((n['cls'][s]<=8)&(n['lv']==0)&(np.r_[n['lv'][1:],0]==0),np.maximum(np.ceil(l/3),1),1).astype(int); own=np.r_[0,np.cumsum(k)[:-1]]; i=np.repeat(np.arange(len(x)),k); f=(np.arange(len(i))-own[i])/k[i]; j=np.minimum(i+1,len(x)-1)
+    return x[i]+(x[j]-x[i])*f,z[i]+(z[j]-z[i])*f,y[i]+(y[j]-y[i])*f,n['lv'][i],s[i],own
+X,Z,Y,lv,seg,own=dense(); Y0=Y.copy(); cls=n['cls']; wd=n['w']/20
+CAR=cls<=8; STEP=cls==14
 #    motorway trunk primary secondary tertiary residential living unclassified service pedestrian cycleway footway path track steps unknown
 PRI=np.array([1.5,1.5,2,2,1.5,1,1,1,.35,.6,.1,.04,.03,.15,.01,.03])*1.
+PAVED=(cls>=1)&(cls<=8)&~(n['fl']&(32|64)>0)     # no pavement along motorways, driveways and rows of parked cars
+WIDE=PAVED&(cls<=7)                               # a service way has no wide pavement, least of all on a square or a quay
 pri=PRI[cls]*np.where(n['fl']&(8|16|32|64),.3,1)
 def height(a,x,z,c=C):
     fx=np.clip((x-x0)/c,0,a.shape[1]-1.001); fz=np.clip((z-z0)/c,0,a.shape[0]-1.001); i=fx.astype(int); j=fz.astype(int); u=fx-i; v=fz-j; p,q,r_,s=a[j,i],a[j,i+1],a[j+1,i],a[j+1,i+1]
     return np.where(u+v<=1,p+(q-p)*u+(r_-p)*v,s+(r_-s)*(1-u)+(q-s)*(1-v))
+# ---- where the pavement lies: hard ground from the pictures of 03_pack.py, up to the houses and a corner further, so that no slab hangs on a corner in the hill. Under the houses the ground may slope as it likes
+sys.path.insert(0,'tools'); from tilt import layers
+hard,house,_=layers(); hard&=~house; walk=np.zeros((H,W),bool)
+r_=ndimage.distance_transform_edt(~hard); jj=np.clip((np.arange(H)*C).astype(int),0,6999); ii=np.clip((np.arange(W)*C).astype(int),0,11999); walk=(r_[jj][:,ii]<3.6); REACH=9.
 pieces=np.flatnonzero(seg[:-1]==seg[1:]); L=np.hypot(X[pieces+1]-X[pieces],Z[pieces+1]-Z[pieces]); pieces=pieces[(L>.05)&(lv[pieces]==0)&(lv[pieces+1]==0)]
 key=np.round(X*5).astype(np.int64)*1000003+np.round(Z*5).astype(np.int64)
 tied=np.isin(key,key[lv>0])                       # the ends of bridges and tunnels stay where they are
@@ -35,37 +46,62 @@ def together():
     S=[]
     for i in pieces[CAR[seg[pieces]]]:
         d=np.hypot(X[i+1]-X[i],Z[i+1]-Z[i]); k=max(1,round(d/3)); f=(np.arange(k)+.5)/k; S.append(np.c_[np.full(k,i),f,X[i]+(X[i+1]-X[i])*f,Z[i]+(Z[i+1]-Z[i])*f,np.full(k,(X[i+1]-X[i])/d),np.full(k,(Z[i+1]-Z[i])/d)])
-    S=np.vstack(S); i=S[:,0].astype(int); y=lambda Q:Q[i]+(Q[i+1]-Q[i])*S[:,1]; T=cKDTree(S[:,2:4]); p=T.query_pairs(14,output_type='ndarray'); p=p[seg[i[p[:,0]]]!=seg[i[p[:,1]]]]
+    S=np.vstack(S); i=S[:,0].astype(int); y=lambda Q:Q[i]+(Q[i+1]-Q[i])*S[:,1]; T=cKDTree(S[:,2:4]); p=T.query_pairs(18,output_type='ndarray'); p=p[seg[i[p[:,0]]]!=seg[i[p[:,1]]]]
     A,B=p.T; q=S[B,2:4]-S[A,2:4]; along=np.abs(q[:,0]*S[A,4]+q[:,1]*S[A,5]); side=np.abs(q[:,1]*S[A,4]-q[:,0]*S[A,5]); par=np.abs(S[A,4]*S[B,4]+S[A,5]*S[B,5]); gap=side-wd[seg[i[A]]]-wd[seg[i[B]]]
-    k=(par>.8)&(along<1.8)&(gap<4)&(side>.5); A,B,side,gap=A[k],B[k],side[k],gap[k]; Y1=Y.copy(); c=np.zeros(N)
+    nm=n['name']; twin=(nm[seg[i[A]]]==nm[seg[i[B]]])&(nm[seg[i[A]]]>0)&((n['fl'][seg[i[A]]]&3)>0)&((n['fl'][seg[i[B]]]&3)>0)      # the two sides of one avenue, trees between them
+    k=(par>.8)&(along<1.8)&(gap<np.where(twin,12,4))&(side>.5); A,B,side,gap,twin=A[k],B[k],side[k],gap[k],twin[k]; gap=np.where(twin,np.minimum(gap,1.),gap); Y1=Y.copy(); c=np.zeros(N)
+    # where a street crosses another it lies in the plane of the wider one, pavement to pavement, and climbs only behind it
+    P_,Q_=np.r_[p[:,0],p[:,1]],np.r_[p[:,1],p[:,0]]; v=S[Q_,2:4]-S[P_,2:4]; al=np.abs(v[:,0]*S[P_,4]+v[:,1]*S[P_,5]); sd=np.abs(v[:,1]*S[P_,4]-v[:,0]*S[P_,5]); pr=np.abs(S[P_,4]*S[Q_,4]+S[P_,5]*S[Q_,5]); sa,sb=seg[i[P_]],seg[i[Q_]]; rank=pri*1000+wd*2-np.arange(len(pri))*1e-6
+    k=(pr<=.8)&(al<1.6)&(sd<wd[sa]+2.6)&(rank[sa]>rank[sb]); A=np.r_[A,P_[k]]; B=np.r_[B,Q_[k]]; side=np.r_[side,sd[k]]; gap=np.r_[gap,np.full(k.sum(),-1.)]; hold=np.r_[np.full(len(A)-k.sum(),2.),np.full(k.sum(),12.)]; print('points in the plane of a wider street',int(k.sum()))
     for turn in range(3):
-        yy=y(Y1); dh=yy[A]-yy[B]; g=np.clip(1-gap/4,0,1)*2*(np.abs(dh)<np.where(cls[seg[i[A]]]<2,.45,.22)*side+.5); j=np.arange(len(A)); ia,ib,fa,fb=i[A],i[B],S[A,1],S[B,1]
+        yy=y(Y1); dh=yy[A]-yy[B]; g=np.clip(1-gap/4,0,1)*hold*(np.abs(dh)<np.where(cls[seg[i[A]]]<2,.45,.22)*side+.5); j=np.arange(len(A)); ia,ib,fa,fb=i[A],i[B],S[A,1],S[B,1]
         D=sparse.coo_matrix((np.r_[1-fa,fa,fb-1,-fb],(np.r_[j,j,j,j],np.r_[node[ia],node[ia+1],node[ib],node[ib+1]])),shape=(len(A),N)).tocsr(); y0=y(Y); W_=sparse.diags(g)
         K=M+D.T@W_@D; c,info=cg(K,-D.T@(g*(y0[A]-y0[B])),x0=c,rtol=1e-6,maxiter=4000,M=sparse.diags(1/K.diagonal())); Y1=Y+c[node]; print('streets side by side: pairs',int((g>0).sum()),'apart before',np.percentile(abs(dh[g>0]),[50,90]).round(2),'after',np.percentile(abs((y(Y1)[A]-y(Y1)[B])[g>0]),[50,90]).round(2),'most moved',abs(c).max().round(2),info)
     Y[:]=Y1
 together()
 # ---- a foot or bike way beside a street lies on its pavement, at its height, and leaves it gently
-def beside():
+def calm():
+    """Pedestrian streets climb evenly: waves shorter than about 60 m come from the coarse ground, not from Porto."""
+    from scipy import sparse
+    from scipy.sparse.linalg import spsolve
+    u,node=np.unique(key,return_inverse=True); N=len(u); i=np.arange(1,len(X)-1); i=i[(seg[i-1]==seg[i])&(seg[i+1]==seg[i])&(cls[seg[i]]==9)&(lv[i-1]==0)&(lv[i]==0)&(lv[i+1]==0)]
+    a=np.maximum(np.hypot(X[i]-X[i-1],Z[i]-Z[i-1]),1); b=np.maximum(np.hypot(X[i+1]-X[i],Z[i+1]-Z[i]),1); m=(a+b)/2; j=np.arange(len(i)); D=sparse.coo_matrix((np.r_[1/a/m,-(1/a+1/b)/m,1/b/m],(np.r_[j,j,j],np.r_[node[i-1],node[i],node[i+1]])),shape=(len(i),N)).tocsr()
+    own_=np.zeros(N); np.add.at(own_,node[i],m); own_=np.maximum(own_,1); fix=np.zeros(N); fix[node[tied|(lv>0)|CAR[seg]]]=1; K=(D.T@sparse.diags(m*8000)@D+sparse.diags(own_+fix*1e6)).tocsc(); y=np.zeros(N); y[node]=Y; c=spsolve(K,-D.T@(m*8000*(D@y))); c=c.clip(-1.5,1.5); Y[:]=Y+c[node]; print('pedestrian streets made even, moved p50/95/max',np.percentile(abs(c[node[i]]),[50,95,100]).round(2))
+calm()
+def beside(host,guest,near):
     from scipy.spatial import cKDTree
     q=[];qh=[];qw=[]
-    for i in pieces[CAR[seg[pieces]]]:
+    for i in pieces[host[seg[pieces]]]:
         l=np.hypot(X[i+1]-X[i],Z[i+1]-Z[i]); f=np.linspace(0,1,max(2,int(l/1.5)+1)); q.append(np.c_[X[i]+(X[i+1]-X[i])*f,Z[i]+(Z[i+1]-Z[i])*f]); qh.append(Y[i]+(Y[i+1]-Y[i])*f); qw.append(np.full(len(f),wd[seg[i]]))
-    q=np.vstack(q);qh=np.concatenate(qh);qw=np.concatenate(qw); T=cKDTree(q); k=np.flatnonzero(~CAR[seg]&~STEP[seg]&(lv==0)&~tied); dd,ii=T.query(np.c_[X[k],Z[k]],k=12,distance_upper_bound=26)
+    q=np.vstack(q);qh=np.concatenate(qh);qw=np.concatenate(qw); T=cKDTree(q); k=np.flatnonzero(guest[seg]&(lv==0)&~tied); dd,ii=T.query(np.c_[X[k],Z[k]],k=12,distance_upper_bound=26)
     ok=np.isfinite(dd); ii=np.where(ok,ii,0); e=np.where(ok,np.maximum(dd-qw[ii],0),1e9); b=e.argmin(1); at=np.arange(len(k)); e=e[at,b]; hh=qh[ii[at,b]]
-    a=np.clip(1-(e-3.5)/6,0,1); a=a*a*(3-2*a)*(abs(hh-Y[k])<4); Y[k]=Y[k]*(1-a)+hh*a; print('foot and bike ways laid on pavements:',int((a>.5).sum()),'points')
-beside()
+    wk=walk[np.clip(((Z[k]-z0)/C).round().astype(int),0,H-1),np.clip(((X[k]-x0)/C).round().astype(int),0,W-1)]; a=np.clip(1-(e-np.where(wk,near,3.5))/6,0,1); a=a*a*(3-2*a)*(abs(hh-Y[k])<4); Y[k]=Y[k]*(1-a)+hh*a; print('foot and bike ways laid on pavements:',int((a>.5).sum()),'points')
+square=(cls==9)&(wd>=2); beside(square,~CAR&~STEP&~square,8); beside(CAR,~CAR&~STEP,7)      # the little ways over a square lie in it, then all of them beside a street
 # ---- streets pressed into the ground
-nums=np.zeros((2,H,W),np.float32); dens=np.zeros((2,H,W),np.float32); road=np.full((H,W),99,np.float32); amt=np.zeros((H,W),np.float32); edge=np.full((H,W),99,np.float32)
-for i in pieces:
-    s=seg[i]; car=CAR[s]; half=wd[s]; full=(2.4 if car else .3 if not STEP[s] else 0)+C*1.42; fade=13. if car else 5. if not STEP[s] else 1.5; R=half+full+fade
-    ax,az,bx,bz=X[i],Z[i],X[i+1],Z[i+1]; i0=max(0,int((min(ax,bx)-R-x0)/C)); i1=min(W,int((max(ax,bx)+R-x0)/C)+2); j0=max(0,int((min(az,bz)-R-z0)/C)); j1=min(H,int((max(az,bz)+R-z0)/C)+2)
-    if i0>=i1 or j0>=j1: continue
-    px=(x0+C*np.arange(i0,i1))[None]-ax; pz=(z0+C*np.arange(j0,j1))[:,None]-az; dx,dz=bx-ax,bz-az; l=np.hypot(dx,dz); f=(px*dx+pz*dz)/l; c=np.clip(f,0,l); over=np.abs(f-c)
-    dist=np.hypot(px-dx/l*c,pz-dz/l*c); e=np.maximum(dist-half,0); q=(slice(j0,j1),slice(i0,i1))
-    a=np.clip(1-(e-full)/fade,0,1); k=pri[s]/(e+2*over+.25)**3*(a>0); v=int(car); nums[v][q]+=k*(Y[i]+(Y[i+1]-Y[i])*c/l); dens[v][q]+=k; amt[q]=np.maximum(amt[q],a*a*(3-2*a)); edge[q]=np.minimum(edge[q],e+(0 if car else 1.5))
-    if car: road[q]=np.minimum(road[q],e)
+def press(j0_,j1_):
+    """The streets pressed into rows j0_ to j1_ of the ground."""
+    h_=j1_-j0_; nums=np.zeros((2,h_,W),np.float32); dens=np.zeros((2,h_,W),np.float32); road=np.full((h_,W),99,np.float32); amt=np.zeros((h_,W),np.float32); edge=np.full((h_,W),99,np.float32); top=z0+C*j0_; end=z0+C*j1_
+    zz=np.minimum(Z[pieces],Z[pieces+1]); zy=np.maximum(Z[pieces],Z[pieces+1])
+    for i in pieces[(zy>top-45)&(zz<end+45)]:
+        s=seg[i]; car=CAR[s]; half=wd[s]; full=(2.4 if car else .3 if not STEP[s] else 0)+C*1.42; fade=13. if car else 5. if not STEP[s] else 1.5; R=half+full+fade+(4 if WIDE[s] else 0)
+        ax,az,bx,bz=X[i],Z[i],X[i+1],Z[i+1]; i0=max(0,int((min(ax,bx)-R-x0)/C)); i1=min(W,int((max(ax,bx)+R-x0)/C)+2); j0=max(j0_,int((min(az,bz)-R-z0)/C)); j1=min(j1_,int((max(az,bz)+R-z0)/C)+2)
+        if i0>=i1 or j0>=j1: continue
+        qx=(x0+C*np.arange(i0,i1))[None]; qz=(z0+C*np.arange(j0,j1))[:,None]; px=qx-ax; pz=qz-az; dx,dz=bx-ax,bz-az; l=np.hypot(dx,dz); f=(px*dx+pz*dz)/l; c=np.clip(f,0,l); over=np.abs(f-c)
+        vx=px-dx/l*c; vz=pz-dz/l*c; dist=np.hypot(vx,vz); e=np.maximum(dist-half,0); q=(slice(j0-j0_,j1-j0_),slice(i0,i1)); a=np.clip(1-(e-full)/fade,0,1); far=e
+        if WIDE[s]:
+            a=np.maximum(a,np.where(walk[j0:j1,i0:i1],np.clip(1-(e-REACH)/7,0,1),0))
+        if car:         # a street loses its say behind a house or a garden: the step between two streets of unlike height belongs there, not on a pavement
+            for u in(.35,.6,.85): far=far+4*soft[np.clip((qz-vz*(1-u)+5000).astype(int),0,6999),np.clip((qx-vx*(1-u)+8000).astype(int),0,11999)]*(e>2.5)
+        k=pri[s]*a/(far+2*over+.25)**6; v=int(car); nums[v][q]+=k*(Y[i]+(Y[i+1]-Y[i])*c/l); dens[v][q]+=k; amt[q]=np.maximum(amt[q],a*a*(3-2*a)); edge[q]=np.minimum(edge[q],e+(0 if car else 1.5))
+        if car: road[q]=np.minimum(road[q],np.where(walk[j0:j1,i0:i1]&WIDE[s],e-5.6,e))
+    return nums,dens,road,amt,edge
+soft=~hard
+import multiprocessing as mp
+cut=np.linspace(0,H,17).astype(int)
+with mp.get_context('fork').Pool(4) as pool: got=pool.starmap(press,list(zip(cut[:-1],cut[1:])),chunksize=1)
+nums,dens=(np.concatenate([g_[k] for g_ in got],1) for k in(0,1)); road,amt,edge=(np.concatenate([g_[k] for g_ in got]) for k in(2,3,4))
 f=np.clip((road-2.4)/3,0,1); num=nums[1]+nums[0]*f; den=dens[1]+dens[0]*f     # no path tilts the asphalt or its pavement
-to=num/np.maximum(den,1e-12); wet=g<1
+to=num/np.maximum(den,1e-30); wet=g<1
 amt=np.where(wet&(edge>C*1.42+.6),0,amt)          # a street may hold up its own edge over the water, not more
 new=np.where(den>0,g*(1-amt)+to*amt,g)
 # ---- the ground never comes through a bridge where it did not before
@@ -88,7 +124,7 @@ dl=np.diff(a,axis=1,prepend=0).astype(np.int16).view(np.uint16)
 odd=np.ones_like(rest,bool); odd[::2,::2]=False; v=rest[odd]; z=np.flatnonzero(v); assert abs(v).max()<32767
 out('terrain',dict(x0=x0,z0=z0,cell=C,w=W,h=H,scale=.005,offset=-10),dict(lo=(dl&255).astype(np.uint8),hi=(dl>>8).astype(np.uint8),gap=np.diff(z,prepend=0).astype(np.uint32),fine=v[z].astype(np.int16)))
 # ---- streets and rails lie on the new ground
-k=(lv==0)&~tied; Y[k]=at(X[k],Z[k]); meta=lambda p:{a_:b for a_,b in p.items() if not isinstance(b,np.ndarray)}
+k=(lv==0)&~tied; Y[k]=at(X[k],Z[k]); Y=Y[own]; meta=lambda p:{a_:b for a_,b in p.items() if not isinstance(b,np.ndarray)}
 out('net',meta(n),{**{a_:b for a_,b in n.items() if isinstance(b,np.ndarray)},'h':np.round((Y+10)*100).clip(0,65535).astype(np.uint16)})
 rp=r['p'].reshape(-1,2); rs=np.repeat(np.arange(len(r['cls'])),np.diff(r['off'].astype(int))); rk=np.round(rp*5).astype(np.int64); rk=rk[:,0]*1000003+rk[:,1]
 k=(r['lv']==0)&np.isin(r['cls'][rs],[1,2])&~np.isin(rk,rk[r['lv']>0]); rh=r['h'].copy(); rh[k]=at(rp[k,0],rp[k,1])
@@ -101,3 +137,21 @@ for key_,s in J.items():
     f=f'/tmp/h_{key_}.bin'; sys.stdout,keep=open(os.devnull,'w'),sys.stdout; pack(f,meta(b),{**{a_:c for a_,c in b.items() if isinstance(c,np.ndarray)},'base':lo,'top':hi}); sys.stdout=keep; J[key_]=base64.b64encode(open(f,'rb').read()).decode(); os.remove(f)
 with open(O+'houses.json','w') as o: o.write('{\n'+',\n'.join(json.dumps(k_)+':'+json.dumps(v_) for k_,v_ in J.items())+'\n}\n')
 mv=np.abs(np.concatenate(mv)); print('houses moved by more than 0.5 m:',int((mv>.5).sum()),'of',len(mv),', most',mv.max().round(1),'m')
+# ---- a square has no kerbs: where a service way runs over a pedestrian street the page draws none, and nobody steps up there
+from scipy.spatial import cKDTree
+kb=unpack(open(P+'kerbs.bin','rb').read()); kp=kb['p'].reshape(-1,2)*kb['scale']+[kb['x0'],kb['z0']]
+def along(m):
+    q=[];w_=[]
+    for i in np.flatnonzero((seg[:-1]==seg[1:])&m[seg[:-1]]): l=np.hypot(X[i+1]-X[i],Z[i+1]-Z[i]); f=np.linspace(0,1,max(2,int(l/1.5)+1)); q.append(np.c_[X[i]+(X[i+1]-X[i])*f,Z[i]+(Z[i+1]-Z[i])*f]); w_.append(np.full(len(f),wd[seg[i]]))
+    return cKDTree(np.vstack(q)),np.concatenate(w_)
+def reach(T,p):
+    d_,i=T[0].query(p,k=8); return (d_-T[1][i]).min(1)
+street,service,foot=along(CAR&(cls!=8)),along(cls==8),along(cls==9)
+no=lambda p:(reach(service,p)<1.5)&(reach(street,p)>4)&(reach(foot,p)<9)
+off=kb['off'].astype(int); w=kb['w'].copy(); gone=no(kp); cells=[]; lost=0
+for a,b in zip(off[:-1],off[1:]):
+    for i in range(a,b-1):
+        if gone[i]and gone[i+1]:
+            l=np.hypot(*(kp[i+1]-kp[i])); lost+=l; f=np.linspace(0,1,int(l)+2)[:,None]; m=kp[i]+(kp[i+1]-kp[i])*f; g_=np.arange(-3,3.1,1); cells.append((m[:,None,None]+np.stack(np.meshgrid(g_,g_),-1)[None]).reshape(-1,2))
+w[gone]=0; c=np.vstack(cells); c=np.unique(((c[:,1]-z0)//2).astype(np.int64)*6000+((c[:,0]-x0)//2).astype(np.int64))
+out('kerbs',meta(kb),{**{a_:b for a_,b in kb.items() if isinstance(b,np.ndarray)},'w':w,'flat':np.diff(c,prepend=0).astype(np.uint32)}); print(f'kerbs left out on squares: {lost/1000:.1f} km, {len(c)} cells')
