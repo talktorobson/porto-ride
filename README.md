@@ -18,6 +18,23 @@ Import the repository in Vercel and press Deploy. `vercel.json` already says wha
 
 After that, every push to `main` updates the live site and every pull request gets its own preview address.
 
+## Checks
+
+GitHub starts the game on every pull request: once as a computer, once as a phone, then the map and directions, then 16 robot riders. A merge goes live, so wait for the green ticks. The pictures each check took are at the bottom of its run page for a week.
+
+To run them yourself you need Node 22 and Google Chrome (set `CHROME` to its path if it is not `/usr/bin/google-chrome`):
+
+```sh
+npm ci --prefix tools
+node tools/start-test.mjs computer
+node tools/start-test.mjs phone
+node tools/ui-test.mjs
+node tools/files-test.mjs
+node tools/robot.mjs 16 60
+```
+
+Chrome draws without a graphics card there, so the checks say nothing about speed, and the phone is Chrome with phone settings, not a real iPhone.
+
 ## What is where
 
 | Folder | What it holds |
