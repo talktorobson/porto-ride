@@ -1,6 +1,6 @@
 // Pictures for the house fronts, painted on canvases at start: menus and offers, wrought iron, doors, washing. Rooms behind the glass are photographs.
 import * as THREE from 'three';
-import {rng} from '../lib.js';
+import {rng,PHONE,once} from '../lib.js';
 export const LAY={paper:0,iron:1,iron2:2,door:3,misc:4}, S=1024;
 export async function makeArt(aniso){
   const base=new URL('../../assets/facades/',import.meta.url);
@@ -69,13 +69,14 @@ export async function makeArt(aniso){
     const wash=[()=>{c.fillStyle='#e6e4dc';c.beginPath();c.moveTo(70,0);c.lineTo(186,0);c.lineTo(250,60);c.lineTo(222,104);c.lineTo(188,78);c.lineTo(188,240);c.lineTo(68,240);c.lineTo(68,78);c.lineTo(34,104);c.lineTo(6,60);c.fill()},()=>{c.fillStyle='#33486a';c.beginPath();c.moveTo(66,0);c.lineTo(190,0);c.lineTo(206,250);c.lineTo(146,250);c.lineTo(128,70);c.lineTo(110,250);c.lineTo(50,250);c.fill()},()=>{rect(20,0,216,230,'#c8dbe2');for(let y=150;y<220;y+=26)rect(20,y,216,10,'#3a6a9a')},()=>{rect(4,0,248,250,'#f0ede2');c.globalAlpha=.5;for(let x=10;x<250;x+=42)rect(x,0,20,250,'#d8a0a0');c.globalAlpha=1}];
     wash.forEach((f,i)=>cell(i*256,768,256,256,()=>{f();c.globalCompositeOperation='source-atop';for(let x=0;x<256;x+=4){const s=Math.sin(x*.09)+.6*Math.sin(x*.21+i);rect(x,0,4,256,s>0?`rgba(255,255,255,${s*.12})`:`rgba(20,20,50,${-s*.2})`)}c.globalCompositeOperation='source-over'}))},
     k=>{const y=k/S|0;return y>=512&&y<768?[70,100,48]:y>=768?[150,150,150]:[26,26,26]});
-  const t=new THREE.DataArrayTexture(data,S,S,N);t.format=THREE.RGBAFormat;t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=aniso;t.needsUpdate=true;
+  let s=S,d=data;if(PHONE){s=S/2;d=new Uint8Array(s*s*4*N);for(let l=0,o=0;l<N;l++)for(let y=0;y<S;y+=2)for(let x=0;x<S;x+=2)for(let k=0,i=(l*S*S+y*S+x)*4;k<4;k++,i++)d[o++]=(data[i]+data[i+4]+data[i+S*4]+data[i+S*4+4])/4}   // half the size on a phone
+  const t=once(new THREE.DataArrayTexture(d,s,s,N));t.format=THREE.RGBAFormat;t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=aniso;t.needsUpdate=true;
   return t}
 /** Rooms seen through the glass: 15 full panoramas in one tall picture (0 to 6 homes, 7 to 13 shops, 14 the aisles of a supermarket), deepest part in the middle. */
 export async function makeRooms(aniso,small){
-  const n=15,b=await createImageBitmap(await(await fetch(new URL('../../assets/facades/rooms.webp',import.meta.url))).blob()),w=small?768:1024,h=w/2,cv=new OffscreenCanvas(w,h),x=cv.getContext('2d',{willReadFrequently:true}),data=new Uint8Array(w*h*4*n);
+  const n=15,b=await createImageBitmap(await(await fetch(new URL('../../assets/facades/rooms.webp',import.meta.url))).blob()),w=small?512:1024,h=w/2,cv=new OffscreenCanvas(w,h),x=cv.getContext('2d',{willReadFrequently:true}),data=new Uint8Array(w*h*4*n);
   for(let i=0;i<n;i++){x.drawImage(b,0,i*b.height/n,b.width,b.height/n,0,0,w,h);data.set(x.getImageData(0,0,w,h).data,i*w*h*4)}b.close();
-  const t=new THREE.DataArrayTexture(data,w,h,n);t.format=THREE.RGBAFormat;t.colorSpace=THREE.SRGBColorSpace;t.wrapS=THREE.RepeatWrapping;t.wrapT=THREE.ClampToEdgeWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t}
+  const t=once(new THREE.DataArrayTexture(data,w,h,n));t.format=THREE.RGBAFormat;t.colorSpace=THREE.SRGBColorSpace;t.wrapS=THREE.RepeatWrapping;t.wrapT=THREE.ClampToEdgeWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t}
 /** Street names on tiles: a sheet of 32 places filled as streets come near. */
 export class Plaques{
   constructor(renderer,aniso){this.r=renderer;this.at=new Map;this.k=0;const c=document.createElement('canvas');c.width=c.height=1024;c.getContext('2d').fillRect(0,0,1024,1024);const t=this.tex=new THREE.CanvasTexture(c);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=aniso;t.minFilter=THREE.LinearMipmapLinearFilter;this.cv=c}

@@ -7,23 +7,25 @@ import {Ride} from './ride.js';
 import {MODULES} from './modules.js';
 import {makePost} from './post.js';
 import {air,sunMap,mood} from './air.js';
-import {lean,recover,whereWas} from './lean.js';
+import {lean,recover,whereWas,howLight} from './lean.js';
+import {PHONE,big} from './lib.js';
 const P=new URLSearchParams(location.search),still=P.has('still'),num=(k,d)=>P.has(k)?+P.get(k):d;
-const plain=()=>{try{return JSON.parse(localStorage.getItem('porto.quality'))==='low'}catch{return false}};
+const light=still?{lite:0}:howLight(PHONE),lite=P.has('lite')?num('lite',1):light.lite;
+const plain=()=>{if(lite)return true;try{return JSON.parse(localStorage.getItem('porto.quality'))==='low'}catch{return false}};
 const canvas=document.getElementById('view');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:!!(P.has('plain')||plain()),powerPreference:'high-performance',preserveDrawingBuffer:still});
-renderer.setPixelRatio(still?num('ratio',1):Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.86;
+renderer.setPixelRatio(still?num('ratio',1):Math.min(devicePixelRatio,lite?1.25:1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.86;
 const scene=new THREE.Scene,camera=new THREE.PerspectiveCamera(68,1,.16,16000);
 const ev={};
 /** Everything modules may use. See MODULES.md. */
-const G=window.G={THREE,scene,camera,renderer,canvas,params:P,still,tick:[],late:[],streams:new Streams(scene),world:new World,mode:'load',time:0,touch:matchMedia('(pointer:coarse)').matches,
+const G=window.G={THREE,scene,camera,renderer,canvas,params:P,still,tick:[],late:[],streams:new Streams(scene),world:new World,mode:'load',time:0,touch:PHONE,lite,light,
   on:(k,f)=>(ev[k]??=[]).push(f),emit:(k,d)=>{for(const f of ev[k]||[])f(d)}};
-G.far=G.touch?3500:9000;G.start=[-150,545];
+G.far=lite?1200:G.touch?2200:9000;G.start=[-150,545];
 G.calm=matchMedia('(prefers-reduced-motion:reduce)').matches;   // no tumbling view for those who asked for less motion
 const ride=G.ride=new Ride(G);if(!still){G.back=whereWas();recover(G)}
 function size(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}addEventListener('resize',size);size();
 async function sky(){
-  const L=new THREE.TextureLoader(),[light,img]=await Promise.all([L.loadAsync('tex/light.webp'),L.loadAsync('tex/sky.webp')]);
+  const L=new THREE.TextureLoader(),[light,img]=await Promise.all([L.loadAsync('tex/light.webp'),L.loadAsync(big('tex/sky.webp'))]);
   // the light of the sky, kept as a picture: brightness up to 12, to the power 1/2.2 (pipeline/06_web.py)
   const w=light.image.width,h=light.image.height,cv=new OffscreenCanvas(w,h),q=cv.getContext('2d',{willReadFrequently:true});q.drawImage(light.image,0,0);
   const px=q.getImageData(0,0,w,h).data,lut=Uint16Array.from({length:256},(_,i)=>THREE.DataUtils.toHalfFloat(12*(i/255)**2.2)),d=new Uint16Array(px.length);for(let i=0;i<px.length;i+=4){const a=px[i],b=px[i+1],e=px[i+2],g=a*.3+b*.55+e*.15;d[i]=lut[Math.min(255,Math.round(g+(a-g)*.8+2))];d[i+1]=lut[Math.round(g+(b-g)*.8)];d[i+2]=lut[Math.max(0,Math.round(g+(e-g)*.7))];d[i+3]=15360}   // less blue than the sky itself: warm walls bounce into the shade
@@ -46,7 +48,7 @@ gl_FragColor=vec4(c,1.);
 }`}));dome.frustumCulled=false;dome.renderOrder=-1000;scene.add(dome);G.dome=dome;
   scene.add(G.hemi=new THREE.HemisphereLight(0xdfe6f0,0xa8886a,.26));   // light bounced between warm façades
   scene.fog=new THREE.FogExp2(0xc3d2dc,.00021);
-  const sun=G.sun=new THREE.DirectionalLight(0xffcb92,8.2);sun.castShadow=true;const s=sun.shadow;s.mapSize.set(G.touch?2048:4096,G.touch?2048:4096);const r=G.shadowR=G.touch?62:95;Object.assign(s.camera,{left:-r,right:r,top:r,bottom:-r,near:10,far:900});s.bias=-.0006;s.normalBias=G.touch?.11:.08;s.radius=2.2;scene.add(sun,sun.target);
+  const sun=G.sun=new THREE.DirectionalLight(0xffcb92,8.2);sun.castShadow=true;const s=sun.shadow;s.mapSize.setScalar(lite?1024:G.touch?1536:4096);const r=G.shadowR=G.touch?62:95;Object.assign(s.camera,{left:-r,right:r,top:r,bottom:-r,near:10,far:900});s.bias=-.0006;s.normalBias=G.touch?.11:.08;s.radius=2.2;scene.add(sun,sun.target);
 }
 const tmp=new THREE.Vector3;
 /** One picture: with all the film work, or plain on the lowest setting. */
@@ -54,7 +56,7 @@ G.post=P.has('plain')?null:makePost(G);G.film=!plain();
 const draw=()=>{if(G.post?.on&&G.film)G.post.render();else renderer.render(scene,camera)};
 /** Keep the shadow square around the rider, in steps of one shadow texel so edges do not crawl. */
 G.aimSun=(p,f)=>{const s=G.sun,c=s.shadow.camera,k=G.shadowR*2/s.shadow.mapSize.x;tmp.copy(p).addScaledVector(f,G.shadowR*.6);tmp.y=p.y;const e=new THREE.Matrix4().lookAt(G.sunDir,new THREE.Vector3,new THREE.Vector3(0,1,0)),inv=e.clone().invert();tmp.applyMatrix4(inv);tmp.x=Math.round(tmp.x/k)*k;tmp.y=Math.round(tmp.y/k)*k;tmp.applyMatrix4(e);s.target.position.copy(tmp);s.position.copy(tmp).addScaledVector(G.sunDir,450);s.target.updateMatrixWorld();sunMap.shC.value.set(tmp.x,tmp.z,G.shadowR)};
-const only=P.get('only')?.split(','),skip=P.get('skip')?.split(',')||[];
+const only=P.get('only')?.split(','),skip=[...P.get('skip')?.split(',')||[],...lite>1?['clutter','river','people','traffic','riverside','foz','ribeira','green']:lite?['clutter','river']:[]];   // what a light city does without
 (async()=>{
   const bar=v=>G.emit('progress',v);
   const early=MODULES.filter(m=>m.early&&!(only&&!only.includes(m.name))&&!skip.includes(m.name)),rest=MODULES.filter(m=>!m.early&&!(only&&!only.includes(m.name))&&!skip.includes(m.name));

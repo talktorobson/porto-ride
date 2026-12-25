@@ -1,7 +1,7 @@
 // The bridges over the Douro. Ponte Luiz I is modelled member by member; the others are simpler but in true proportion.
 // Straight bridges are built in their own frame: s along the bridge (from the Porto side), y up, l across (to the right looking to Gaia, i.e. west).
 import * as THREE from 'three';
-import {clamp,lerp,smooth} from '../lib.js';
+import {clamp,lerp,smooth,once} from '../lib.js';
 
 // ---------------------------------------------------------------- gathering geometry
 class Geo{
@@ -47,7 +47,7 @@ function frame(ax,az,bx,bz){const L=Math.hypot(bx-ax,bz-az),ux=(bx-ax)/L,uz=(bz-
 async function makeMaterials(G){
   const an=Math.min(8,G.renderer.capabilities.getMaxAnisotropy()),bmp=async u=>createImageBitmap(await(await fetch(u)).blob());
   const [ground,wall]=await Promise.all([bmp('tex/ground_c.webp'),bmp('tex/wall_c.webp')]);
-  const tex=(w,h,draw,srgb=true)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=an;if(srgb)t.colorSpace=THREE.SRGBColorSpace;return t};
+  const tex=(w,h,draw,srgb=true)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=once(new THREE.CanvasTexture(c));t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=an;if(srgb)t.colorSpace=THREE.SRGBColorSpace;return t};
   let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
   const layer=(im,k,size,rep)=>{const t=tex(size,size,q=>q.drawImage(im,0,k*1024,1024,1024,0,0,size,size));t.repeat.set(1/rep,1/rep);return t};
   // painted iron: plate edges, two rows of rivets, a little rust and rain. u in metres along, v 0..1 across

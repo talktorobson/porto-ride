@@ -2,7 +2,7 @@
 // Bodies and movements: Microsoft Rocketbox avatars, made small by pipeline/people.py. Everyone in view is one row of a picture of bones, so each kind of person is one instanced draw.
 import * as THREE from 'three';
 import {sees} from './kit.js';
-import {loadPack,rng,hash2,clamp} from '../lib.js';
+import {loadPack,rng,hash2,clamp,once} from '../lib.js';
 import {Rag} from '../fall.js';
 const CLOTH=[[238,236,230],[225,220,208],[40,44,54],[28,28,31],[104,34,36],[52,74,116],[92,122,150],[176,156,118],[70,88,64],[142,88,62],[204,178,182],[110,110,114],[150,66,54],[24,60,72],[206,174,98],[140,150,130]],LEGS=[[38,48,72],[48,60,88],[30,30,34],[60,60,64],[92,82,66],[150,134,108],[24,28,44],[70,88,120],[196,188,170]];
 const SAY=['Boa tarde!','Boa tarde! Bom passeio!','Olha a bicicleta!','Que rico dia!','Vai com calma!','Bela bicicleta, sim senhor!','Então, sempre a pedalar?'],UP=['Força, que é a subir!','Força nessas pernas!','Está quase, está quase!'],WATCH=['Cuidado, ó amigo!','Olha por onde vais!','Ei, devagarinho!'],DOWN=['Trava, que é a descer!','Devagar, que isto escorrega!'];
@@ -35,9 +35,9 @@ vec4 o=kB(66);float sz=kB(69).x,y=kP.y-o.y;kP.y+=dot(kP.xz-o.xz,vec2(o.w,sz))*cl
 `;
 /** Everybody's bodies and movements. */
 async function Crew(G,MAX){
-  const {scene,renderer}=G,U='assets/people/',D=await loadPack(U+'people.json'),NM=D.people.length,cast=G.touch?[1,2,4,5,6,7,9,10,12,13]:D.people.map((_,i)=>i),often=cast.flatMap(i=>[0,4,6].includes(i)?[i]:[i,i]),old=[6,9,13];
+  const {scene,renderer}=G,U='assets/people/',D=await loadPack(U+'people.json'),NM=D.people.length,cast=G.touch?[1,2,4,6,9,12]:D.people.map((_,i)=>i),often=cast.flatMap(i=>[0,4,6].includes(i)?[i]:[i,i]),old=[6,9,13];
   const data=new Float32Array(TW*MAX*4),bones=new THREE.DataTexture(data,TW,MAX,THREE.RGBAFormat,THREE.FloatType);bones.minFilter=bones.magFilter=THREE.NearestFilter;bones.generateMipmaps=false;
-  const LN=new THREE.ImageLoader,pic=async(name,srgb,k=1)=>{let im=await LN.loadAsync(U+name+'.webp');if(k<1){const c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);im=c}const t=new THREE.Texture(im);t.flipY=false;t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.anisotropy=srgb?4:1;t.needsUpdate=true;return t};
+  const LN=new THREE.ImageLoader,pic=async(name,srgb,k=1)=>{let im=await LN.loadAsync(U+name+'.webp');if(k<1){const c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);im=c}const t=once(new THREE.Texture(im));t.flipY=false;t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.anisotropy=srgb?4:1;t.needsUpdate=true;return t};
   // the far crowd: all kinds of people in one draw, corners read from a picture
   const shape=new Float32Array(FAR*3*NM*2*4);
   for(let a=0;a<NM;a++){const f=D[a+'cf'],p=D[a+'cp'],n=D[a+'cn'],u=D[a+'cu'],g=D[a+'cg'],b=D[a+'ci'],o=a*2*FAR*3*4;for(let i=0;i<f.length&&i<FAR*3;i++){const v=f[i],q=o+i*4,r=q+FAR*12;for(let k=0;k<3;k++)shape[q+k]=p[v*3+k]/12000;shape[q+3]=b[v*4]+32*g[v];shape[r]=Math.round((u[v*2]/65535+a%4)/4*8192)+(n[v*3]/127+2)/4;shape[r+1]=Math.round((u[v*2+1]/65535+(a>>2))/4*8192)+(n[v*3+1]/127+2)/4;shape[r+2]=n[v*3+2]/127}}
@@ -70,7 +70,7 @@ if(kT.a>0.&&kM>0.)kC.rgb=mix(kC.rgb,kT.rgb*dot(kC.rgb,vec3(.2126,.7152,.0722)),k
     g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,4,true));g.setAttribute('uv',new THREE.BufferAttribute(D[a+t+'u'],2,true));g.setAttribute('aI',new THREE.BufferAttribute(D[a+t+'i'],4));g.setAttribute('aW',new THREE.BufferAttribute(D[a+t+'w'],4,true));g.setAttribute('aG',new THREE.BufferAttribute(Float32Array.from(D[a+t+'g']),1));g.setIndex(new THREE.BufferAttribute(D[a+t+'f'],1));return g};
   const near=[],mid=[];let far=null;
   const load=async()=>{const t=await pic('far',true),g=new THREE.InstancedBufferGeometry;t.generateMipmaps=true;g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(FAR*9),3));g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(FAR*12),4,true));g.setAttribute('uv',new THREE.BufferAttribute(new Uint8Array(FAR*12),4));far=flock(g,kind({FARAWAY:1},t,null),MAX,dep[2],!G.touch);
-    for(const a of cast){const[c,n]=await Promise.all([pic(a,true,G.touch?.75:1),pic(a+'n',false)]);renderer.initTexture(c);renderer.initTexture(n);near[a]=flock(geo(a,'a'),kind({FINE:1},c,n),10,dep[0],true);mid[a]=flock(geo(a,'b'),kind({},c,n),24,dep[1],true);if(!G.still)await new Promise(r=>setTimeout(r,30))}};
+    for(const a of cast){const[c,n]=await Promise.all([pic(a,true,G.touch?.6:1),pic(a+'n',false)]);renderer.initTexture(c);renderer.initTexture(n);near[a]=flock(geo(a,'a'),kind({FINE:1},c,n),10,dep[0],true);mid[a]=flock(geo(a,'b'),kind({},c,n),24,dep[1],true);if(!G.still)await new Promise(r=>setTimeout(r,30))}};
   const done=load().catch(e=>console.error('people',e));if(G.still)await done;
   // ---- who they are
   const men=D.people.map((k,a)=>{const J=D[a+'J'],q=D[a+'Q'],off=new Float32Array(66),inv=new Float32Array(88),S=D[a+'S'],so=new Float32Array(12);for(let b=0;b<BN;b++){for(let i=0;i<3;i++)off[b*3+i]=J[b*3+i]-(b?J[PAR[b]*3+i]:0);inv[b*4]=-q[b*4];inv[b*4+1]=-q[b*4+1];inv[b*4+2]=-q[b*4+2];inv[b*4+3]=q[b*4+3]}for(let i=0;i<4;i++)for(let c=0;c<3;c++)so[i*3+c]=S[i*3+c]-J[SB[i]*3+c];return{...k,ball:[1,3].map(i=>[S[i*3],S[i*3+1],S[i*3+2]]),old:old.includes(a),J,off,inv,so,hip:J[1]}});
@@ -166,7 +166,7 @@ if(kT.a>0.&&kM>0.)kC.rgb=mix(kC.rgb,kT.rgb*dot(kC.rgb,vec3(.2126,.7152,.0722)),k
 }
 const SB=[12,13,20,21];   // bones under heel and ball of both feet
 export async function init(G){
-  const {world:W,scene,ride}=G,N=W.net,P=ride.pos,rnd=rng(G.still?5:Date.now()&65535),MAX=G.touch?150:240,C=await Crew(G,MAX);
+  const {world:W,scene,ride}=G,N=W.net,P=ride.pos,rnd=rng(G.still?5:Date.now()&65535),MAX=G.touch?110:240,C=await Crew(G,MAX);
   // ---- where one can walk
   const key=i=>N.x[i]*65536+N.z[i],node=new Map(),E=[],cells=new Map(),CW=[0,0,1.6,1.6,1.8,1.5,2,1,0,5,0,3,1,0,1.2,0];
   {const ids=[];for(let s=0;s<N.count;s++){if(!CW[N.cls[s]])continue;let t=0;for(let i=N.off[s];i<N.off[s+1];i++)t|=N.lv[i]&2;if(t)continue;if(G.riverside?.beside.has(s))continue;ids.push(s);for(const i of[N.off[s],N.off[s+1]-1])if(!node.has(key(i)))node.set(key(i),[])}

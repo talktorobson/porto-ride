@@ -1,5 +1,6 @@
 // The landmarks of the old centre, built stone by stone on their true footprints.
 import * as THREE from 'three';
+import {big} from '../lib.js';
 import {Kit,M,stoneMaterial} from './centre/kit.js';
 import {PLAN} from './centre/plan.js';
 import {clerigos} from './centre/clerigos.js';
@@ -11,7 +12,7 @@ const at=(x,z,y)=>({a:[x,z],b:[x+1,z],y});
 const LIST=[['pedro',pedro,at(-42.2,-95.2)],['leoes',leoes,at(-395.3,-168.7)],['cubo',cubo,at(-176.3,537.3)],['garrett',garrett,at(11.3,-452.6)],['bento',bento,{open:true}],['camara',camara],['reitoria',reitoria],['bolsa',bolsa],['francisco',francisco],['ferreira',ferreira],['bolhao',bolhao],['lello',lello],['cabido',cabido],['se',se],['pillory',pillory,{a:[-87.9,339.9],b:[-86.9,339.9]}],['clerigos',clerigos],['carmo',carmo],['carmelitas',carmelitas],['almas',almas],['ildefonso',ildefonso],['congregados',congregados],['trindade',trindade]];
 export async function init(G){
   const {world:W,scene}=G,mat=stoneMaterial(G.tex),near=[],pick=G.params.get('lm')?.split(',');
-  const art={},ld=new THREE.TextureLoader,artMat=k=>art[k]??=(()=>{const t=ld.load(`assets/centre/${k}.webp`);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return new THREE.MeshStandardMaterial({map:t,roughness:.28})})();
+  const art={},ld=new THREE.TextureLoader,artMat=k=>art[k]??=(()=>{const t=ld.load(big(`assets/centre/${k}.webp`));t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return new THREE.MeshStandardMaterial({map:t,roughness:.28})})();
   for(const[key,build,o={}]of LIST){ if(pick&&!pick.includes(key))continue;
     const t0=performance.now();try{
       const P=PLAN[key]||o.plan,a=o.a||P.a,b=o.b||P.b;let K;const L=Math.hypot(b[0]-a[0],b[1]-a[1]),X=[(b[0]-a[0])/L,(b[1]-a[1])/L];

@@ -12,10 +12,11 @@ const visit=async phone=>{const p=await b.newPage({viewport:{width:420,height:30
   p.on('request',r=>{const u=r.url().replace(at,''),k=r.resourceType(),w=r.serviceWorker?.();if(u&&!/^(https?|blob|data):/.test(u)&&!w&&['script','fetch','image','font'].includes(k)&&!/^workers\/|favicon|icon\.svg/.test(u)&&!seen.has(u))seen.set(u,k)});
   await p.goto(at);await p.waitForFunction("document.querySelector('.go')?.hidden===false",null,{timeout:120000});const out=new Map(seen);await p.close();return out};
 const[pc,phone]=await Promise.all([visit(false),visit(true)]);await b.close();sv.close();
-const both=[...pc].filter(([u])=>phone.has(u)),data=both.filter(([,k])=>k==='fetch').map(([u])=>u);
+const both=[...pc].filter(([u])=>phone.has(u)),got=l=>l.filter(([,k])=>k==='fetch').map(([u])=>u),data=got(both),own=[pc,phone].map((m,i)=>[...m].filter(([u])=>![phone,pc][i].has(u))),[pcData,phoneData]=own.map(got);   // phones have smaller pictures of their own
 // data goes through fetch and is read to the end at once: as preload links, so many big files at a time break off half way in Chrome. js/*.js then get it from memory, once.
 const early=`<script>(()=>{const real=window.fetch,early=new Map;
-for(const u of ${JSON.stringify(data)}){const p=real(u).then(r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.blob()});p.catch(()=>{});early.set(new URL(u,location).href,p)}
+for(const u of [...${JSON.stringify(data)},...matchMedia('(pointer:coarse)').matches?${JSON.stringify(phoneData)}:${JSON.stringify(pcData)}]){const p=real(u).then(r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.blob()});p.catch(()=>{});early.set(new URL(u,location).href,p)}
 window.fetch=(u,o)=>{const k=o?'':new URL(u,location).href,p=early.get(k);if(!p)return real(u,o);early.delete(k);return p.then(b=>new Response(b),()=>real(u))}})()</script>`;
-const rows=[early,...both.filter(([,k])=>k!=='fetch').map(([u,k])=>k==='script'?`<link rel="modulepreload" href="./${u}">`:`<link rel="preload" href="./${u}" as="${k}"${k==='font'?' type="font/woff2"':''} crossorigin>`)];
+const link=(u,k,m='')=>k==='script'?`<link rel="modulepreload" href="./${u}"${m}>`:`<link rel="preload" href="./${u}" as="${k}"${k==='font'?' type="font/woff2"':''}${m} crossorigin>`;
+const rows=[early,...both.filter(([,k])=>k!=='fetch').map(([u,k])=>link(u,k)),...own.flatMap((l,i)=>l.filter(([,k])=>k==='image').map(([u,k])=>link(u,k,` media="(pointer:${i?'coarse':'fine'})"`)))];
 fs.writeFileSync(page,put(rows.join('\n')+'\n'));console.log(both.length,'files,',data.length,'of them data');

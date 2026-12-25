@@ -1,6 +1,6 @@
 // Ground, houses, pavements, road paint, viaducts, rails and water, streamed around the rider.
 import * as THREE from 'three';
-import {loadPack,bytes,clamp,rng,hash2} from './lib.js';
+import {loadPack,bytes,clamp,rng,hash2,PHONE,big,once} from './lib.js';
 import {weather,wear,layers,buildingMaterial,buildingDepth,groundMaterial} from './materials.js';
 import {Mesher} from './stream.js';
 import {sunMap} from './air.js';
@@ -12,11 +12,11 @@ export async function makeCity(G){
   G.noWall=(x,z)=>hide.some(p=>Math.abs(p[0]-x)<30&&Math.abs(p[1]-z)<30);
   const inside=(R,[x,z])=>{let c=false;for(let i=0,j=R.length-1;i<R.length;j=i++){const a=R[i],b=R[j];if(a[1]>z!==b[1]>z&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
   const bmp=async u=>createImageBitmap(await(await fetch(u)).blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'});
-  const maskTex=b=>{const t=new THREE.Texture(b);t.flipY=false;t.generateMipmaps=false;t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;return t};
-  const [gC,gN,wC,wN,over]=await Promise.all([layers('tex/ground_c.webp',6,true,an),layers('tex/ground_n.webp',6,false,an),layers('tex/wall_c.webp',10,true,an),layers('tex/wall_n.webp',10,false,an),bmp('world/over.webp')]);
+  const maskTex=b=>{const t=once(new THREE.Texture(b));t.flipY=false;t.generateMipmaps=false;t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;return t};
+  const [gC,gN,wC,wN,over]=await Promise.all([layers(big('tex/ground_c.webp'),6,true,an),layers(big('tex/ground_n.webp'),6,false,an),layers(big('tex/wall_c.webp'),10,true,an),layers(big('tex/wall_n.webp'),10,false,an),bmp(big('world/over.webp'))]);
   const shared={gC:{value:gC},gN:{value:gN},noShade:maskTex(new ImageData(new Uint8ClampedArray([255,255,255,255]),1,1)),over:maskTex(over),overRect:new THREE.Vector4(W.x0,W.z0,W.w,W.h)};
-  {const t=wear.value=new THREE.Texture(await bmp('tex/wear.webp'));t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.anisotropy=Math.min(4,an);t.needsUpdate=true}
-  {const b=await bmp('world/sun.webp'),t=sunMap.shT.value=new THREE.Texture(b);t.flipY=false;t.generateMipmaps=false;t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;sunMap.shR.value.set(W.x0,W.z0,b.width*4,b.height*4)}
+  {const t=wear.value=once(new THREE.Texture(await bmp(big('tex/wear.webp'))));t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.anisotropy=Math.min(4,an);t.needsUpdate=true}
+  {const b=await bmp(big('world/sun.webp')),t=sunMap.shT.value=once(new THREE.Texture(b)),k=PHONE?8:4;t.flipY=false;t.generateMipmaps=false;t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;sunMap.shR.value.set(W.x0,W.z0,b.width*k,b.height*k)}
   G.tex={gC,gN,wC,wN};G.mat={building:buildingMaterial(wC,wN),depth:buildingDepth()};
   // tiles travel in bundles: all houses in one file, one ground picture per square kilometre
   const housesFile=fetch('world/houses.json').then(r=>{if(!r.ok)throw new Error('houses '+r.status);return r.json()}),houseBytes=async k=>bytes((await housesFile)[k]).buffer;
@@ -28,8 +28,8 @@ export async function makeCity(G){
   G.mat.strip=groundMaterial(shared,{strip:true});
   // soft shade between the houses: a picture for each 2 km square, sky seen above, wall distance below (pipeline/07_shade.py)
   const shades=new Map(),shadeFor=(a,b)=>{const k=a+'_'+b;let p=shades.get(k);if(!p)shades.set(k,p=bmp(`world/s_${k}.webp`).then(im=>{const c=new OffscreenCanvas(1002,2004),q=c.getContext('2d',{willReadFrequently:true});q.drawImage(im,0,0);im.close();const d=q.getImageData(0,0,1002,2004).data,n=1002*1002,o=new Uint8Array(n*2);for(let i=0;i<n;i++){o[i*2]=d[i*4];o[i*2+1]=d[(i+n)*4]}
-      const t=new THREE.DataTexture(o,1002,1002,THREE.RGFormat);t.minFilter=t.magFilter=THREE.LinearFilter;t.unpackAlignment=1;t.needsUpdate=true;return t}));return p};
-  streams.add({name:'masks',size:1000,radius:900,drop:1700,async build(a,b,x,z){const tx=Math.round((x-W.x0)/1000),tz=Math.round((z-W.z0)/1000),k=tx+'_'+tz;if(tx<0||tz<0||x>=W.x0+W.w||z>=W.z0+W.h)return null;
+      const t=new THREE.DataTexture(o,1002,1002,THREE.RGFormat);t.minFilter=t.magFilter=THREE.LinearFilter;t.unpackAlignment=1;t.needsUpdate=true;return once(t)}));return p};
+  streams.add({name:'masks',size:1000,radius:PHONE?420:900,drop:PHONE?800:1700,async build(a,b,x,z){const tx=Math.round((x-W.x0)/1000),tz=Math.round((z-W.z0)/1000),k=tx+'_'+tz;if(tx<0||tz<0||x>=W.x0+W.w||z>=W.z0+W.h)return null;
       const blob=await maskBlob(tx,tz);if(!blob)return null;const im=await createImageBitmap(blob,{colorSpaceConversion:'none',premultiplyAlpha:'none'}),c=new OffscreenCanvas(1002,2004),q=c.getContext('2d',{willReadFrequently:true});q.drawImage(im,0,0);W.masks.set(k,q.getImageData(0,0,1002,2004).data);
       const sa=tx>>1,sb=tz>>1,sh=await shadeFor(sa,sb).catch(()=>null);const t=maskTex(im),u=matFor(x+1,z+1).userData.uni;if(sh)for(const v of[u,stripFor(x+1,z+1).userData.uni]){v.shade.value=sh;v.sRect.value=new THREE.Vector4(W.x0+sa*2000-2,W.z0+sb*2000-2,2004,2004)}u.mask.value=t;u.mRect.value=new THREE.Vector4(x-1,z-1,1002,1002);const o=new THREE.Object3D;o.userData={k,t,u};return o},
     dispose(o){W.masks.delete(o.userData.k);o.userData.u.mask.value=shared.over;o.userData.u.mRect.value=shared.overRect;o.userData.t.dispose()}});
@@ -45,7 +45,7 @@ export async function makeCity(G){
   const gs=streams.list.filter(o=>o.name.startsWith('ground'));
   G.tick.push(()=>{for(let i=1;i<gs.length;i++)for(const [k,m] of gs[i].live)if(m){let f=false;for(let j=0;j<i;j++)if(gs[j].live.get(k))f=true;m.visible=!f}});
   // ---- houses
-  const workers=Array.from({length:Math.min(3,Math.max(1,(navigator.hardwareConcurrency||4)-2))},()=>new Worker(new URL('../workers/buildings.js',import.meta.url),{type:'module'})),wait=new Map();let wid=0;
+  const workers=Array.from({length:PHONE?1:Math.min(3,Math.max(1,(navigator.hardwareConcurrency||4)-2))},()=>new Worker(new URL('../workers/buildings.js',import.meta.url),{type:'module'})),wait=new Map();let wid=0;
   for(const w of workers)w.onmessage=e=>{const f=wait.get(e.data.id);wait.delete(e.data.id);f(e.data)};
   const have=new Set(W.index.tiles.map(t=>t.join('_')));
   streams.add({name:'houses',lean:true,size:1000,radius:G.far||9000,drop:20000,async build(a,b,x,z){const tx=Math.round((x-W.x0)/1000),tz=Math.round((z-W.z0)/1000);if(!have.has(tx+'_'+tz))return null;

@@ -2,12 +2,12 @@
 // parked bicycles, works, crates and bags by the doors, paper flags over old streets and the wires of the tram.
 // Plants are pictures of scanned plants (pipeline/clutter_plants.py), things are scanned models cut down hard (pipeline/clutter_props.py).
 import * as THREE from 'three';
-import {rng,hash2,clamp,lerp,loadPack} from '../lib.js';
+import {rng,hash2,clamp,lerp,loadPack,once} from '../lib.js';
 import {Mesher} from '../stream.js';
 import {ready,wallRay,inside as within,wallGap} from './site.js';
 const inside=(G,x,z)=>{const b=within(G,x,z);return b&&b.kind!==4?b:null}; // under an open roof there is ground too
 const A='assets/clutter/',TAU=Math.PI*2;
-const picture=async(u,o={})=>{const b=await createImageBitmap(await(await fetch(A+u)).blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'}),t=new THREE.Texture(b);t.flipY=false;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.anisotropy=o.an||4;if(o.srgb)t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;return t};
+const picture=async(u,o={})=>{const b=await createImageBitmap(await(await fetch(A+u)).blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'}),t=once(new THREE.Texture(b));t.flipY=false;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.anisotropy=o.an||4;if(o.srgb)t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;return t};
 const A2C={alphaToCoverage:true,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.ZeroFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor}; // soft edges by coverage, the page stays opaque
 // smooth noise on the ground, for patches
 const vn=(x,z)=>{const i=Math.floor(x),j=Math.floor(z),f=x-i,g=z-j,u=f*f*(3-2*f),v=g*g*(3-2*g),h=(a,b)=>(hash2(a,b)&1023)/1023;return lerp(lerp(h(i,j),h(i+1,j),u),lerp(h(i,j+1),h(i+1,j+1),u),v)};
@@ -189,7 +189,7 @@ function marks(G,S,an){const W=G.world,N=W.net,Z0=1024,U={},c=document.createEle
       for(let i=0;i<9;i++)at(()=>{x.fillStyle='#d9d2c0';x.fillRect(-2,-1,4,2);x.fillStyle='#b9793a';x.fillRect(-5,-1,3.2,2)});for(let i=0;i<2;i++)at(()=>{x.fillStyle=['#e6e2d6','#cfd8dc','#d8cfa8'][r()*3|0];x.beginPath();x.moveTo(-12,-15);x.lineTo(9,-13);x.lineTo(12,12);x.lineTo(-8,15);x.fill();x.strokeStyle='rgba(90,85,75,.5)';x.lineWidth=1;for(let k=0;k<5;k++){x.beginPath();x.moveTo(-6,-8+k*4);x.lineTo(5,-7+k*4);x.stroke()}});
       if(v)at(()=>{x.fillStyle='#b8322a';x.fillRect(-9,-5,18,10);x.fillStyle='#d8d8d8';x.fillRect(-11,-5,2,10);x.fillRect(9,-5,2,10)});else at(()=>{x.fillStyle='#efeee8';x.beginPath();x.arc(0,0,11,0,7);x.fill();x.strokeStyle='#bbb8ae';x.lineWidth=1.4;x.beginPath();x.arc(0,0,8.4,0,7);x.stroke()});
       for(let i=0;i<14;i++)at(()=>{x.fillStyle=['#7a5226','#9a6a28','#5c3b1c'][i%3];x.beginPath();x.ellipse(0,0,8,3.4,0,0,7);x.fill()});for(let i=0;i<60;i++)at(()=>{const g=70+r()*110;x.fillStyle=`rgb(${g},${g*.95},${g*.86})`;x.fillRect(-1,-1,1.5+r()*2,1.5+r()*2)})});
-  const map=new THREE.CanvasTexture(c);map.flipY=false;map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=an;map.premultiplyAlpha=false;
+  const map=once(new THREE.CanvasTexture(c));map.flipY=false;map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=an;map.premultiplyAlpha=false;
   const mat=new THREE.MeshStandardMaterial({map,transparent:true,depthWrite:false,vertexColors:true,roughness:.85,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});
   const Q=50;G.streams.add({name:'marks',size:Q,radius:G.touch?50:95,build(a,b,x0,z0){if(x0<W.x0||z0<W.z0||x0>=W.x0+W.w||z0>=W.z0+W.h)return null;return ready(G,x0+Q/2,z0+Q/2).then(ok=>{if(!ok)return null;const p=[],n=[],t=[],col=[],ix=[],nr=[0,1,0],h0=hash2(a+7,b*3),q=rng(h0);
       /** picture, middle, direction of its top, width, length */

@@ -10,7 +10,7 @@
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
 <!-- preload: written by tools/preload.mjs -->
 <script>(()=>{const real=window.fetch,early=new Map;
-for(const u of ["world/terrain.json","world/net.json","world/rails.json","world/props.json","world/walls.json","world/shore.json","world/buildings.json","tex/ground_c.webp","tex/ground_n.webp","tex/wall_c.webp","tex/wall_n.webp","world/over.webp","tex/wear.webp","world/sun.webp","world/houses.json","world/kerbs.json","world/places.json","assets/facades/rooms.webp","assets/green/leaves_c.webp","assets/green/leaves_a.webp","assets/green/leaves_n.webp","assets/green/trees.json","assets/bike/ao.json","assets/bike/hand.json","world/m_7_5.webp","world/m_8_5.webp","world/m_7_6.webp","world/m_8_6.webp","world/m_7_4.webp","world/s_3_3.webp","world/s_4_3.webp","world/s_3_2.webp","world/s_4_2.webp","world/m_8_4.webp","world/m_6_5.webp"]){const p=real(u).then(r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.blob()});p.catch(()=>{});early.set(new URL(u,location).href,p)}
+for(const u of [...["world/terrain.json","world/net.json","world/rails.json","world/props.json","world/walls.json","world/shore.json","world/buildings.json","tex/ground_c.webp","tex/wall_c.webp","world/over.webp","world/houses.json","world/kerbs.json","world/places.json","assets/facades/rooms.webp","assets/green/leaves_c.webp","assets/green/leaves_a.webp","assets/green/leaves_n.webp","assets/green/trees.json","assets/bike/ao.json","assets/bike/hand.json","world/m_7_5.webp","world/m_8_5.webp","world/s_3_2.webp","world/s_4_2.webp"],...matchMedia('(pointer:coarse)').matches?["phone/ground_c.webp","phone/ground_n.webp","phone/wall_c.webp","phone/wall_n.webp","phone/over.webp","phone/wear.webp","phone/sun.webp"]:["tex/ground_n.webp","tex/wall_n.webp","tex/wear.webp","world/sun.webp","world/m_7_6.webp","world/m_8_6.webp","world/m_7_4.webp","world/s_4_3.webp","world/s_3_3.webp","world/m_8_4.webp","world/m_6_5.webp"]]){const p=real(u).then(r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.blob()});p.catch(()=>{});early.set(new URL(u,location).href,p)}
 window.fetch=(u,o)=>{const k=o?'':new URL(u,location).href,p=early.get(k);if(!p)return real(u,o);early.delete(k);return p.then(b=>new Response(b),()=>real(u))}})()</script>
 <link rel="modulepreload" href="./js/main.js">
 <link rel="modulepreload" href="./lib/three.module.js">
@@ -38,9 +38,8 @@ window.fetch=(u,o)=>{const k=o?'':new URL(u,location).href,p=early.get(k);if(!p)
 <link rel="modulepreload" href="./js/mods/ui/data.js">
 <link rel="modulepreload" href="./js/mods/ui/route.js">
 <link rel="modulepreload" href="./js/mods/sound.js">
-<link rel="preload" href="./tex/light.webp" as="image" crossorigin>
-<link rel="preload" href="./tex/sky.webp" as="image" crossorigin>
 <link rel="preload" href="./assets/ui/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./tex/light.webp" as="image" crossorigin>
 <link rel="modulepreload" href="./lib/earcut.js">
 <link rel="modulepreload" href="./js/mods/bridges.js">
 <link rel="modulepreload" href="./js/mods/centre.js">
@@ -52,11 +51,6 @@ window.fetch=(u,o)=>{const k=o?'':new URL(u,location).href,p=early.get(k);if(!p)
 <link rel="modulepreload" href="./js/mods/centre/civic.js">
 <link rel="modulepreload" href="./js/mods/centre/monuments.js">
 <link rel="modulepreload" href="./js/mods/centre/parts.js">
-<link rel="preload" href="./assets/centre/bento.webp" as="image" crossorigin>
-<link rel="preload" href="./assets/centre/carmo.webp" as="image" crossorigin>
-<link rel="preload" href="./assets/centre/almas.webp" as="image" crossorigin>
-<link rel="preload" href="./assets/centre/ildefonso.webp" as="image" crossorigin>
-<link rel="preload" href="./assets/centre/congregados.webp" as="image" crossorigin>
 <link rel="modulepreload" href="./js/mods/outer.js">
 <link rel="modulepreload" href="./js/mods/outer/kit.js">
 <link rel="modulepreload" href="./js/mods/outer/gaia.js">
@@ -92,6 +86,18 @@ window.fetch=(u,o)=>{const k=o?'':new URL(u,location).href,p=early.get(k);if(!p)
 <link rel="modulepreload" href="./js/mods/traffic.js">
 <link rel="modulepreload" href="./js/mods/people.js">
 <link rel="modulepreload" href="./js/mods/river.js">
+<link rel="preload" href="./tex/sky.webp" as="image" media="(pointer:fine)" crossorigin>
+<link rel="preload" href="./assets/centre/bento.webp" as="image" media="(pointer:fine)" crossorigin>
+<link rel="preload" href="./assets/centre/carmo.webp" as="image" media="(pointer:fine)" crossorigin>
+<link rel="preload" href="./assets/centre/almas.webp" as="image" media="(pointer:fine)" crossorigin>
+<link rel="preload" href="./assets/centre/ildefonso.webp" as="image" media="(pointer:fine)" crossorigin>
+<link rel="preload" href="./assets/centre/congregados.webp" as="image" media="(pointer:fine)" crossorigin>
+<link rel="preload" href="./phone/sky.webp" as="image" media="(pointer:coarse)" crossorigin>
+<link rel="preload" href="./phone/bento.webp" as="image" media="(pointer:coarse)" crossorigin>
+<link rel="preload" href="./phone/carmo.webp" as="image" media="(pointer:coarse)" crossorigin>
+<link rel="preload" href="./phone/almas.webp" as="image" media="(pointer:coarse)" crossorigin>
+<link rel="preload" href="./phone/ildefonso.webp" as="image" media="(pointer:coarse)" crossorigin>
+<link rel="preload" href="./phone/congregados.webp" as="image" media="(pointer:coarse)" crossorigin>
 <!-- /preload -->
 </head>
 <body><canvas id="view" tabindex="0"></canvas><script type="module" src="./js/main.js"></script></body>
