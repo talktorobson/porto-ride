@@ -1,6 +1,7 @@
 Licences of the open work inside Ride a bike through Porto.
 The full list of authors, sources and changes is in credits.html and assets/credits.json.
 Map data: (c) OpenStreetMap contributors, Open Database License 1.0, https://opendatacommons.org/licenses/odbl/1-0/
+Building heights: EUBUCCO v0.2, Open Database License 1.0, https://eubucco.com/
 Shop, bar and hotel names: Overture Maps Foundation places, https://docs.overturemaps.org/attribution/
   Data from Meta, Microsoft and other contributors, CDLA Permissive 2.0, https://cdla.dev/permissive-2-0/
   Foursquare data: Copyright 2024 Foursquare Labs, Inc. All rights reserved. Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0

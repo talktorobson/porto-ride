@@ -110,5 +110,18 @@ function balustrade(G,M){const W=G.world;for(const[n,L0]of SEA.entries()){const 
           k.at().set(STONE,GRANITE,.92);bar(-2.6,.05,.2);k.set(CREAM,PLASTER,.85);bar(.04,.2,.17);if(!L)bar(.2,.85,.03);bar(.85,1,.16);if(i%2===0)k.at(a[0],a[1],a[2],yaw).box(0,.5,0,.19,.55,.19).box(0,1.09,0,.23,.05,.23,'').at();
           if(L)for(let j=0;j<8;j++){const t=(j+.75)/8.4,y=a[1]+(b[1]-a[1])*t;k.lathe(a[0]+(b[0]-a[0])*t,a[2]+(b[2]-a[2])*t,[[.07,y+.2],[.045,y+.32],[.085,y+.5],[.04,y+.72],[.07,y+.85]],5)}if(i%8===7)yield}}});
       for(let i=0;i+1<P.length;i+=2){const a=P[i],b=P[Math.min(P.length-1,i+2)];W.addWall(a[0],a[2],b[0],b[2],Math.min(a[1],b[1])-2.5,Math.max(a[1],b[1])+1.05)}}}}
+/** What the photos show on three houses of Rua do Passeio Alegre and the map does not: battlements, spires, green bay windows. The walls come from facades.js. */
+const CASTLE=[[-5106.2,-409.7],[-5107.2,-393.1],[-5108.9,-391.9],[-5111.3,-392],[-5112.5,-393.4],[-5112.3,-395.3],[-5117.3,-395.3],[-5117.3,-393.4],[-5118.4,-392.2],[-5121.5,-392.3],[-5122.3,-394.1],[-5121.2,-410.3]];
+function houses(G,M){const H=(x,z)=>G.world.heightAt(x,z),GREY=0xb9b2a4,GREEN=0x1f4a3a;
+  /** Battlements along a line at height y. */
+  const merlons=(k,R,y,step,w,h)=>{for(let i=0;i+1<R.length;i++){const[a,b]=R[i],[c,d]=R[i+1],l=Math.hypot(c-a,d-b),yaw=Math.atan2(-(d-b),c-a),n=Math.max(1,Math.round(l/step));k.at((a+c)/2,y,(b+d)/2,yaw).box(0,-.1,0,l/2+.12,.42,.24,'');for(let j=0;j<n;j++)k.box(((j+.5)/n-.5)*l,.3+h/2,0,w/2,h/2,.2)}k.at()};
+  M.add({name:'Casa dos Oliveira Maya',x:-5114,z:-400,r:13,near:120,vis:700,build(k){k.set(GREY,GRANITE,.88);merlons(k,CASTLE,H(-5114,-392)+12.9,.95,.5,1)}});
+  M.add({name:'Casa de Margarida Rosa Pereira Machado',x:-5001,z:-363,r:9,near:120,vis:600,build(k){k.set(GREY,GRANITE,.88);merlons(k,[[-5006.6,-366.1],[-4995.2,-360]],H(-5001,-361)+10.6,1.15,.55,.85)}});
+  M.add({name:'Antiga Casa de Miguel de Sousa Guedes',x:-4895,z:-309,r:22,near:130,vis:900,build(k,L){const y=H(-4895,-306);k.at(-4912.1,y,-315.4,-.466);
+    for(const c of[3.1,34]){const b=9.7,t=16.2,r=2.75,R=[[-r,b,r],[r,b,r],[r,b,-r],[-r,b,-r]].map(([a,h,d])=>[c+a,h,d-2.85]);k.set(0xd99a78,ROOF,.88);for(let i=0;i<4;i++)k.face([R[i],R[(i+1)%4],[c,t,-2.85]]);k.set(GREEN,PLAIN,.5).tube([c,t-.2,-2.85],[c,t+.9,-2.85],.05,.02,4);
+      k.set(GREEN,PLAIN,.5).ball(c,11.1,-.95,.62,.62,.3,L?10:6);k.set(0x20282a,PLAIN,.15).ball(c,11.1,-.78,.4,.4,.2,L?10:6);
+      for(const s of[-1.25,1.25]){const u=c+s;k.set(GREEN,PLAIN,.5).box(u,5.15,.45,1.1,.55,.5,'').box(u,8.35,.45,1.18,.25,.58,'').box(u,4.45,.32,.8,.16,.34,'');k.set(0x9fb2b2,PLAIN,.12).box(u,6.9,.42,1,1.25,.44);k.set(GREEN,PLAIN,.5);for(const v of[-1,-.36,.36,1])k.box(u+v,6.9,.86,.05,1.25,.05);k.box(u,7.5,.87,1,.05,.05,'')}}
+    for(const c of[6.9,14,23.4,30.2])k.set(WHITE,PLASTER,.9).box(c,11.2,-1.4,.42,1.6,.42).box(c,12.85,-1.4,.55,.12,.55,'')}});
+}
 export async function init(G){const M=G.landmarks;if(!M)return;const P0=paths(G.world);planting(G,P0);
-  for(const f of[garden,chapelLight,church,fortGate,balustrade])try{f(G,M,P0)}catch(e){console.error('foz',f.name,e)}}
+  for(const f of[garden,houses,chapelLight,church,fortGate,balustrade])try{f(G,M,P0)}catch(e){console.error('foz',f.name,e)}}
