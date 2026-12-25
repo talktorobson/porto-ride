@@ -26,7 +26,7 @@ export async function init(G){
     mesh.count=MOST;mesh.visible=true;if(moving)mesh.instanceMatrix.needsUpdate=true}
   {m.makeScale(0,0,0);for(let i=0;i<MOST;i++)mesh.setMatrixAt(i,m)}
   // ---- the rider's own bike
-  const H=ride.harm,B=el('button','pill fix');B.style.display='none';B.setAttribute('aria-label','Fix the bike');B.textContent=G.touch?'Fix bike':'Fix bike (R)';G.ui?.root?.querySelector('.corner')?.prepend(B);
+  const H=ride.harm,B=el('button','pill fix');B.style.display='none';B.setAttribute('aria-label','Fix the bike');B.textContent=G.touch?'Fix bike':'Fix bike (R)';
   const worst=()=>Math.max(H.basket,H.scratch,H.wheel);let shown=false,fixing=0,turn=0;
   const fix=()=>{if(fixing>0||ride.fall||G.mode!=='ride'||worst()<=0)return;fixing=1.3;ride.daze=Math.max(ride.daze,1.3);G.sound?.play('fix')};B.onclick=fix;G.on('key',k=>{if(k==='KeyR')fix()});
   G.on('crash',e=>{if(e.speed<2.8)return dent(e);const k=clamp((e.speed-2)/9,.08,1)*(e.kind==='person'?.45:1);H.scratch=Math.min(1,H.scratch+k*.6);H.basket=Math.min(1,H.basket+k*.6);if(e.kind!=='person'||e.hard)H.wheel=Math.min(1,H.wheel+k*.45);if(e.kind==='wall'&&e.speed>4)burst(e.x,ride.pos.y+.6,e.z,e.nx||0,e.nz||0,e.speed*.7,G.touch?4:8,0);dent(e)});
@@ -36,6 +36,6 @@ export async function init(G){
     for(let i=ringing.length-1;i>=0;i--){const c=ringing[i];c.alarm-=dt;c.on=c.alarm*2.2%1>.5?3:0;if((c.beep-=dt)<0){c.beep=.91;G.emit('alarm',{x:c.x,z:c.z,id:c.pic})}if(c.alarm<=0){c.on=c.was;ringing.splice(i,1)}}
     if(fixing>0&&(fixing-=dt)<=0)H.basket=H.scratch=H.wheel=0;
     if(H.wheel>.15&&ride.speed>1&&!ride.fall){const n=Math.floor(ride.wheel/6.283);if(n!==turn){turn=n;G.sound?.play('rub',{gain:H.wheel*Math.min(1,ride.speed/5)})}}
-    const on=worst()>.12&&!ride.fall&&fixing<=0;if(on!==shown){shown=on;B.style.display=on?'':'none'}});
+    const on=worst()>.12&&!ride.fall&&fixing<=0;if(on&&!B.isConnected)G.ui?.root?.querySelector('.corner')?.prepend(B);if(on!==shown){shown=on;B.style.display=on?'':'none'}});
   G.damage={bits,shaken,ringing,burst};
 }
