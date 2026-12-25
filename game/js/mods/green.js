@@ -41,7 +41,7 @@ const STREET=[['plane2',.24],['lime',.27],['oak',.14],['small',.2],['magnolia',.
 const pick=(w,r)=>{let s=0;for(const k in w){s+=w[k];if(r<s)return K[k]}return K[Object.keys(w)[0]]};
 const FOZ={palm:.2,araucaria:.05,small:.28,olive:.1,plane2:.14,oak:.23};
 function species(type,x,z,h,wild){const r=(h&1023)/1024;
-  if(type==='palm')return K.palm;
+  if(type==='palm')return K.palm;if(type==='olive')return K.olive;
   if(type==='self')return r<.5?K.small:r<.8?K.oak:K.gum;
   if(type==='conifer')return wild?(r<.88?K.pine:K.cypress):r<.5?K.pine:r<.84?K.cypress:K.araucaria;
   if(type==='brush')return K.bush;
@@ -146,11 +146,15 @@ export async function init(G){
   const types=['tree','palm','conifer','shrub'],C=100,cw=Math.ceil(W.w/C),ch=Math.ceil(W.h/C),wild=new Uint8Array(cw*ch),cell=(x,z)=>clamp(Math.floor((z-W.z0)/C),0,ch-1)*cw+clamp(Math.floor((x-W.x0)/C),0,cw-1),px=(a,i)=>a[i]*P.scale+P.x0,pz=(a,i)=>a[i]*P.scale+P.z0;
   for(let i=0;i<P.conifer.length;i+=2){const c=cell(px(P.conifer,i),pz(P.conifer,i+1));if(wild[c]<255)wild[c]++}
   const rows=[];for(const t of types){const a=P[t];if(a)for(let i=0;i<a.length;i+=2)rows.push([cell(px(a,i),pz(a,i+1)),t,px(a,i),pz(a,i+1)])}
+  // gardens on roofs (G.roofs, see avenida.js): olive trees that stand on the roof, and two palms of Praça dos Leões seen on photos
+  const roofs=G.roofs||[],inside=(R,x,z)=>{let c=false;for(let i=0,j=R.length-1;i<R.length;j=i++){const[a,b]=R[i],[d,e]=R[j];if(b>z!==e>z&&x<(d-a)*(z-b)/(e-b)+a)c=!c}return c},ground=(x,z)=>{for(const r of roofs)if(inside(r.ring,x,z))return r.y;return W.heightAt(x,z)};
+  for(const{ring:R}of roofs){for(const q of rows)if(q[1]==='tree'&&inside(R,q[2],q[3]))q[1]='olive';const r=rng(11),got=[],xs=R.map(p=>p[0]),zs=R.map(p=>p[1]),a=Math.min(...xs),b=Math.min(...zs),w=Math.max(...xs)-a,h=Math.max(...zs)-b;for(let i=0;i<900&&got.length<46;i++){const x=a+r()*w,z=b+r()*h;if(!inside(R,x,z)||![[2.4,0],[-2.4,0],[0,2.4],[0,-2.4]].every(d=>inside(R,x+d[0],z+d[1]))||Math.hypot(x+320.2,z+64.4)<9||got.some(q=>Math.hypot(q[0]-x,q[1]-z)<6.6))continue;got.push([x,z]);rows.push([cell(x,z),'olive',x,z])}}
+  for(const[x,z]of[[-377.5,-171.5],[-411.5,-176]])rows.push([cell(x,z),'palm',x,z]);
   // steep ground nobody mapped is overgrown: brambles, bushes and self-sown trees on the Douro's slopes
   {const e=11,r=rng(77);for(let z=W.z0+e;z<W.z0+W.h-e;z+=e)for(let x=W.x0+e;x<W.x0+W.w-e;x+=e){const X=x+(r()-.5)*e,Z=z+(r()-.5)*e,q=r();const y=W.heightAt(X,Z);if(y<4)continue;const a=W.heightAt(X+6,Z)-y,b=W.heightAt(X,Z+6)-y,g=Math.hypot(a,b)/6;if(g<.27||g>1.1||W.nearestStreet(X,Z,11))continue;rows.push([cell(X,Z),q<.28?'self':'brush',X,Z])}}
   rows.sort((a,b)=>a[0]-b[0]);const n=rows.length,D=new Float32Array(n*8);
-  const at=new Uint32Array(cw*ch+1);rows.forEach(([c,t,x,z],i)=>{at[c+1]++;const h=hash2(Math.round(x*5),Math.round(z*5)),w=wild[c]>=6,k=species(t,x,z,h,w),r1=(h>>>10&255)/255,r2=(h>>>18&255)/255,o=i*8;let s=lerp(.74,1.12,r1);if(k===K.palm)s=lerp(.8,1.15,r1);if(t==='shrub'||t==='brush')s=lerp(.9,1.9,r1);if(t==='self')s=lerp(.45,.8,r1);if(w&&t!=='shrub')s*=.92;
-    D[o]=x;D[o+1]=W.heightAt(x,z)-.05;D[o+2]=z;D[o+3]=r2*6.283;D[o+4]=s*lerp(.92,1.08,r2);D[o+5]=s*lerp(1.06,.94,r2);D[o+6]=clamp(.15+.6*((h>>>6&63)/63)+.2*r1,0,.99)+Math.floor((KINDS[k].gold||0)*lerp(.2,1.7,((h>>>14&63)/63)**1.6));D[o+7]=k});for(let i=0;i<at.length-1;i++)at[i+1]+=at[i];
+  const at=new Uint32Array(cw*ch+1);rows.forEach(([c,t,x,z],i)=>{at[c+1]++;const h=hash2(Math.round(x*5),Math.round(z*5)),w=wild[c]>=6,k=species(t,x,z,h,w),r1=(h>>>10&255)/255,r2=(h>>>18&255)/255,o=i*8;let s=lerp(.74,1.12,r1);if(k===K.palm)s=lerp(.8,1.15,r1);if(t==='shrub'||t==='brush')s=lerp(.9,1.9,r1);if(t==='self')s=lerp(.45,.8,r1);if(t==='olive')s*=.62;if(w&&t!=='shrub')s*=.92;
+    D[o]=x;D[o+1]=ground(x,z)-.05;D[o+2]=z;D[o+3]=r2*6.283;D[o+4]=s*lerp(.92,1.08,r2);D[o+5]=s*lerp(1.06,.94,r2);D[o+6]=clamp(.15+.6*((h>>>6&63)/63)+.2*r1,0,.99)+Math.floor((KINDS[k].gold||0)*lerp(.2,1.7,((h>>>14&63)/63)**1.6));D[o+7]=k});for(let i=0;i<at.length-1;i++)at[i+1]+=at[i];
   // ---- rings of detail
   const R=new THREE.Vector4(30,90,touch?1800:3300,700),eye=new THREE.Vector3,time={value:0},uni={uB:{value:tex.col},uL:{value:tex.nor},uPx:{value:touch?384:S},uWind:{value:1},uSun:{value:G.sunDir},uR:{value:R},uEye:{value:eye},uT:time},m0=plantMaterial(uni,0),m1=plantMaterial(uni,1),dm=plantDepth(uni);
   const at0={v:0,i:0,c:0},geo=[[],[],[]];for(const k of KINDS)k.l.forEach((n,l)=>geo[l].push(unpack(T,at0,n,k.H,(k.fat||1.14)*(1+l*.05))));for(const k in T)if(k.length===2)T[k]=null;

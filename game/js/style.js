@@ -51,7 +51,7 @@ export function houseStyle(b){
   let roof=[255,255,255].map(v=>v*(.82+r()*.18)); roof[1]*=.94+r()*.06;
   if(b.rcol!==0xFFFFFFFF&&b.rcol!==undefined) roof=[b.rcol>>16&255,b.rcol>>8&255,b.rcol&255];
   if(modern&&!T.modern||!modern&&T.modern)type=modern?'flats':'estado';
-  if(hand&&b.floors>2&&Math.abs(b.x+15+(b.z+240)*.12)<75&&b.z<-60&&b.z>-385)type='granite';     // the stone palaces of the avenue
+  if(hand&&b.floors>2&&(Math.abs(b.x+15+(b.z+240)*.12)<75&&b.z<-60&&b.z>-385||b.x>-352&&b.x<-222&&b.z>-180&&b.z<-55||Math.hypot(b.x+417,b.z-111)<30))type='granite';     // the stone palaces of the avenue
   if(hand&&type==='estado'&&b.floors>3&&(b.x>-230&&b.x<-50&&b.z>-100&&b.z<5||b.x>280&&b.x<460&&b.z<-200&&b.z>-480||b.x>-580&&b.x<-430&&b.z<-355&&b.z>-680))type='bourgeois'; // Clérigos, Santa Catarina, Cedofeita: long windows and iron balconies
   const Y=TYPES[type],win=type==='flats'?[0,1,3,0][Math.floor(r()*4)]:Y.win;
   return {seed,type,layer,col,roof,modern,hand,win,accent:Math.floor(r()*ACCENT.length),bay:Y.bay[0]+r()*Y.bay[1],old};

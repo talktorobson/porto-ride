@@ -9,7 +9,7 @@ export const M={
   white:mk(PLASTER,0xf0ece2),cream:mk(PLASTER,0xe6dcc2),ochre:mk(PLASTER,0xd9b063),grey:mk(PLASTER,0xc9c5bb),pink:mk(PLASTER,0xd9b3a0),
   roof:mk(ROOF,0xffffff),glass:mk(GLASS,0x10161c,.07),glassB:mk(GLASS,0x2a3a44,.07),dark:mk(PLAIN,0x0d0c0b,1),
   sash:mk(PLAIN,0xe9e6dc,.55),green:mk(PLAIN,0x1d3a2c,.5),red:mk(PLAIN,0x7a2018,.5),wood:mk(PLAIN,0x4b3020,.6),iron:mk(PLAIN,0x15171a,.55,.3),
-  ironRed:mk(PLAIN,0x8f2a1f,.55,.1),bronze:mk(PLAIN,0x5d6a55,.48,.6),gold:mk(PLAIN,0xc89a3c,.35,.9),copper:mk(LEAD,0x6fa08c,.7),lead:mk(LEAD,0x7f868a,.6,.2),slate:mk(LEAD,0x565b62,.7),
+  ironRed:mk(PLAIN,0x8f2a1f,.55,.1),verde:mk(PLAIN,0x23705f,.42,.35),bronze:mk(PLAIN,0x5d6a55,.48,.6),gold:mk(PLAIN,0xc89a3c,.35,.9),copper:mk(LEAD,0x6fa08c,.7),lead:mk(LEAD,0x7f868a,.6,.2),slate:mk(LEAD,0x565b62,.7),
   blue:mk(TILE,0x24449c,.25),bluew:mk(TILE,0xffffff,.25,0,1),bell:mk(PLAIN,0x54492c,.4,.8),clock:mk(PLAIN,0xf4f0e2,.5)};
 export {mk};
 /** the one material of all the stonework */

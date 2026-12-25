@@ -1,0 +1,16 @@
+{"about": "Rua das Carmelitas, Praça dos Leões and Cordoaria. From open photos, listed in credits/houses.json. Storeys and heights are read by eye, not surveyed.",
+"buildings":{
+"bfd544af-6b45-4598-8c45-c2a87b69fd81":{"floors": 3, "height": 14.0, "facade_color": "#cbcdc0", "roof": "hipped", "about": "storeys, height and colour from a photo"},
+"dc725bf2-9d33-451c-ba1d-e8511b5bea2d":{"floors": 4, "height": 17.0, "facade_color": "#cbc5c0", "roof": "hipped", "about": "storeys, height and colour from a photo"},
+"4e06a74f-d233-464a-828c-7f5ff5a398c7":{"floors": 3, "height": 14.0, "facade_color": "#bb5d6e", "roof": "hipped", "about": "storeys, height and colour from a photo"},
+"a13524f5-602b-48f5-9bbd-02f9a279b92f":{"floors": 3, "height": 12.5, "facade_color": "#938578", "roof": "hipped", "about": "storeys, height and colour from a photo"},
+"33941ad3-6b88-4fa5-9250-a3503a521915":{"floors": 4, "height": 18.0, "facade_color": "#e3d5b8", "roof": "hipped", "about": "storeys, height and colour from a photo"},
+"5fc328ff-18c3-4bad-b0f3-a945a22f74b7":{"floors": 4, "height": 15.5, "facade_color": "#dbd5c0", "roof": "hipped", "about": "storeys, height and colour from a photo"},
+"e14baa1e-6083-4321-bf0a-c954e18570b4":{"floors": 3, "height": 15.0, "facade_color": "#dbd5b0", "roof": "hipped", "about": "storeys, height and colour from a photo"},
+"e87d2bf6-cd99-4bfa-a367-aa54d531f022":{"floors": 3, "height": 15.0, "facade_color": "#dbd5b0", "roof": "hipped", "about": "storeys, height and colour from a photo"},
+"7d7ee5a4-4062-4897-bfd6-5f2b91704f11":{"floors": 4, "height": 15.5, "facade_color": "#cbc5b0", "roof": "hipped", "about": "storeys, height and colour from a photo"},
+"92aa13b5-d4b6-48fa-bc94-05c1a312dd44":{"floors": 4, "height": 15.5, "facade_color": "#cbc5b0", "roof": "hipped", "about": "storeys, height and colour from a photo"},
+"1c7ec256-bb5b-4db0-ad9d-6f9a761a48b8":{"floors": 4, "height": 14.8, "facade_color": "#ebd5b0", "roof": "flat", "about": "storeys, height and colour from a photo"},
+"7134c2a7-5190-4e2d-9352-5eb42885cbe1":{"floors": 4, "height": 19.0, "facade_color": "#cbbd98", "roof": "hipped", "about": "storeys, height and colour from a photo"},
+"ec1a35a2-292e-4cab-837f-d8c8518d1bc5":{"floors": 1, "height": 4.6, "facade_color": "#8bb5d0", "roof": "hipped", "about": "storeys, height and colour from a photo"}
+}}
