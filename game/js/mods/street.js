@@ -1,7 +1,7 @@
 // Street furniture: lamps, benches, bus stops, bins, kiosks, café terraces, manholes and black and white pavements.
 // All solid things are one BatchedMesh with one painted sheet, so the whole street costs a handful of draw calls.
 import * as THREE from 'three';
-import {rng,hash2,clamp,lerp} from '../lib.js';
+import {rng,hash2,clamp,lerp,once} from '../lib.js';
 import {houseStyle,wallGrid,splitWall} from '../style.js';
 import {Mesher} from '../stream.js';
 import {ready,wallRay,inside,housesAt} from './site.js';
@@ -39,7 +39,7 @@ function sheet(aniso){const c=document.createElement('canvas');c.width=c.height=
   cell('stripes',0,800,256,64,(w,h)=>{x.fillStyle=WH;x.fillRect(0,0,w,h);x.fillStyle='#c22a22';for(let i=-1;i<5;i++){x.beginPath();x.moveTo(i*64,h);x.lineTo(i*64+32,h);x.lineTo(i*64+64,0);x.lineTo(i*64+32,0);x.fill()}});
   cell('awning',256,800,256,64,(w,h)=>{for(let i=0;i<8;i++){x.fillStyle=i%2?'#efe9da':'#ffffff';x.fillRect(i*32,0,32,h);if(i%2){x.fillStyle='rgba(0,0,0,0)'}else{x.fillStyle='#a9343a';x.fillRect(i*32,0,32,h)}}x.fillStyle='rgba(60,50,40,.12)';for(let i=0;i<60;i++)x.fillRect(r()*w,r()*h,2+r()*20,1+r()*3)});
   cell('fruit',512,800,256,128,(w,h)=>{x.fillStyle='#3a2a1c';x.fillRect(0,0,w,h);[['#d9731a','#e88b2c'],['#a81f1c','#c6382a'],['#6f9430','#89ab3d'],['#e2b92c','#edcc4e'],['#5a2547','#74365e'],['#b9512a','#cf6a36'],['#4f7a2c','#678f3a'],['#d8a13a','#e4b659']].forEach((c,i)=>{const X=(i%4)*64,Y=(i>>2)*64;x.save();x.beginPath();x.rect(X+3,Y+3,58,58);x.clip();for(let k=0;k<70;k++){const a=X+r()*64,b=Y+r()*64;x.fillStyle='rgba(20,10,5,.45)';x.beginPath();x.arc(a+1,b+2,7,0,7);x.fill();x.fillStyle=c[k%2];x.beginPath();x.arc(a,b,6.5,0,7);x.fill();x.fillStyle='rgba(255,255,255,.28)';x.beginPath();x.arc(a-2,b-2,2,0,7);x.fill()}x.restore();x.strokeStyle='#8a6a42';x.lineWidth=4;x.strokeRect(X+2,Y+2,60,60)})});
-  const t=new THREE.CanvasTexture(c);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=aniso;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;return t}
+  const t=once(new THREE.CanvasTexture(c));t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=aniso;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;return t}
 // ---------------------------------------------------------------- a small workshop
 const hex=h=>{const c=new THREE.Color(h);return[c.r,c.g,c.b]};
 const IRON=hex(0x1f3029),BLACK=hex(0x16181a),STEEL=hex(0x8f9498),GREY=hex(0x4a4e52),STONE=[.78,.76,.71],WHITE=[.9,.89,.86];
@@ -125,7 +125,7 @@ function mosaic(kind,aniso){const S=768,n=72,c=document.createElement('canvas');
     if(kind===1){const a=u-.5,b=v-.5,d=Math.hypot(a,b),t=Math.atan2(b,a),st=.17+.2*Math.pow(Math.abs(Math.cos(t*2)),5)+.07*Math.pow(Math.abs(Math.sin(t*2)),6);return d<st&&d>.055||d>.425&&d<.46||Math.min(u,v)<.03}
     const a=(u*2)%1-.5,b=(v*2)%1-.5,s=((Math.floor(u*2)+Math.floor(v*2))%2);const d=Math.abs(a)+Math.abs(b);return s?d<.42&&d>.3||d<.16:d>.47&&d<.62||d<.2&&d>.09};
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){const h=j%2/2,b=ink(((i+.5+h)/n)%1,(j+.5)/n),l=b?40+r()*26:198+r()*40,o=()=>r()*q*.2-.3;x.fillStyle=`rgb(${l},${l*.985},${l*(b?1:.94)})`;const Y=j*q,e=Array.from({length:8},o);for(const X of i===n-1&&h?[(i+h)*q,-q/2]:[(i+h)*q]){x.beginPath();x.moveTo(X+.3+e[0],Y+.3+e[1]);x.lineTo(X+q-.3-e[2],Y+.3+e[3]);x.lineTo(X+q-.3-e[4],Y+q-.3-e[5]);x.lineTo(X+.3+e[6],Y+q-.3-e[7]);x.fill()}}
-  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=aniso;return t}
+  const t=once(new THREE.CanvasTexture(c));t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=aniso;return t}
 // places whose floors are laid in patterns: x, z, radius, pattern, turn
 const FLOORS=[[-30,-90,75,0,.12],[-10,-235,95,1,.12],[8,-400,70,1,.12],[100,-290,60,2,0],[305,40,65,0,.5],[-1528.6,-1369.4,100,3,0],[-5030,-260,190,0,.35],[-190,-980,95,2,.05],[-375,-190,45,1,0],[-425,-260,55,0,1.2],[-450,-45,120,1,0],[530,-1740,110,2,0],[-5190,-1070,70,1,0],[590,-60,90,2,0],[-5860,-1170,300,0,1],[-6400,-2200,260,0,1],[-110,-285,45,1,0],[1300,-45,45,2,0],[-1280,-190,60,1,0]];
 /** The rose garden of Boavista: lawns between eight walks and a ring. Metres inside the grass. */

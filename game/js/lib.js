@@ -18,3 +18,10 @@ export const clamp=(x,a,b)=>x<a?a:x>b?b:x, lerp=(a,b,t)=>a+(b-a)*t, smooth=(a,b,
 /** Repeatable random numbers. */
 export function rng(seed){let a=(seed>>>0)+0x6D2B79F5; return ()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 export const hash2=(x,z)=>{let h=Math.imul(x|0,374761393)+Math.imul(z|0,668265263)|0;h=Math.imul(h^h>>>13,1274126177);return (h^h>>>16)>>>0};
+
+/** A phone or tablet. Safari ends a page that uses too much memory, so these get smaller pictures (pipeline/12_phone.py) and less of the city at a time. */
+export const PHONE=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches;
+/** Address of a big picture: phones have their own copy. */
+export const big=u=>PHONE?u.replace(/^(tex|world|assets\/centre)\//,'phone/'):u;
+/** Forget the page's copy of a picture once the graphics card has it. Only for pictures that never change and are not shared with a clone. */
+export const once=t=>{t.onUpdate=()=>{t.onUpdate=null;const i=t.image;if(!i)return;if(i.close)i.close();else if(i.getContext)i.width=i.height=1;else if(i.data&&!(i instanceof ImageData))i.data=null};return t};

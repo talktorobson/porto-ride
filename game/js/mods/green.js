@@ -1,7 +1,7 @@
 // Trees, palms, shrubs, grass and fallen leaves. Every plant of the map is one row of numbers; rings of detail are filled from it as the rider moves:
 // grown trees close by, lighter ones behind, pictures of the same trees taken at the start beyond that. The trees come from pipeline/green_trees.py.
 import * as THREE from 'three';
-import {rng,hash2,clamp,lerp,loadPack} from '../lib.js';
+import {rng,hash2,clamp,lerp,loadPack,once} from '../lib.js';
 import {Mesher} from '../stream.js';
 import {ready,wallGap,inside} from './site.js';
 const S=512,A='assets/green/',TAU=Math.PI*2;
@@ -11,7 +11,7 @@ const L={frond:21,grass:23,flowers:24,litter:25};
 async function book(aniso,s){
   const bmp=async u=>createImageBitmap(await(await fetch(A+u)).blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'}),[c,a,nn]=await Promise.all(['leaves_c.webp','leaves_a.webp','leaves_n.webp'].map(bmp)),n=c.height/c.width;
   const strip=(b,s,data,put)=>{const k=new OffscreenCanvas(s,s),q=k.getContext('2d',{willReadFrequently:true}),w=b.width;for(let i=0;i<n;i++){q.drawImage(b,0,i*w,w,w,0,0,s,s);put(data,q.getImageData(0,0,s,s).data,i*s*s*4)}b.close()};
-  const tex=(data,s)=>{const t=new THREE.DataArrayTexture(data,s,s,n);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=aniso;t.needsUpdate=true;return t};
+  const tex=(data,s)=>{const t=once(new THREE.DataArrayTexture(data,s,s,n));t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=aniso;t.needsUpdate=true;return t};
   const d=new Uint8Array(s*s*4*n);strip(c,s,d,(o,p,at)=>o.set(p,at));strip(a,s,d,(o,p,at)=>{for(let i=0;i<p.length;i+=4)o[at+i+3]=p[i]});const e=s>>1,f=new Uint8Array(e*e*4*n);strip(nn,e,f,(o,p,at)=>o.set(p,at));
   const col=tex(d,s);col.colorSpace=THREE.SRGBColorSpace;return{col,nor:tex(f,e),n}}
 // ---------------------------------------------------------------- shapes

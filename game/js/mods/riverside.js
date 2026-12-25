@@ -2,7 +2,7 @@
 // river cruises, buskers, benches, the fountain of São João and the glass pavilions of Cais de Gaia. Everything is one BatchedMesh with one painted sheet.
 // A square is planned once, before street.js and clutter.js fill it, and what is planned keeps its place: G.riverside.hit tells the others.
 import * as THREE from 'three';
-import {rng,hash2,clamp} from '../lib.js';
+import {rng,hash2,clamp,once} from '../lib.js';
 import {Kit,streetMaterial} from './street.js';
 import {ready,wallRay,inside,wallGap} from './site.js';
 const Q=50,PI=Math.PI,ZONES=[[-430,512,60,630],[-705,780,60,985]],CW=2048,CH=1536 /* 211 names need 27 rows */;
@@ -36,7 +36,7 @@ function sheet(names,an){const c=document.createElement('canvas'),U={white:[2,2,
   // names, each in one of a few hands; plate for boards, valance for parasols
   const FAM=[['600',serif],['italic 600',serif],['700',sans],['500',sans],['700','"Times New Roman",serif']],INK=[['#1f2626','#f1e7cd'],['#f3eee1','#2a2320'],['#5b1719','#f4e6c8'],['#1f3a2c','#efe4c8'],['#173a5a','#f4f0e6'],['#3a2a1c','#f0d9a6']];
   const W1=Math.floor(CW/8);names.forEach((n,i)=>{const h=hash2(i*7+n.length,n.charCodeAt(0)),[f,fam]=FAM[h%5],[bg,ink]=INK[(h>>>4)%6];cell('nm'+i,(i%8)*W1,330+(i>>3)*42,W1-4,38,(w,H)=>{x.fillStyle=bg;x.fillRect(0,0,w,H);let px=25;x.font=`${f} ${px}px ${fam}`;const m=x.measureText(n).width;if(m>w-16)px=Math.max(13,px*(w-16)/m);txt(n,w/2,H/2+px*.34,px,ink,{f,fam,max:w-10})})});
-  const t=new THREE.CanvasTexture(c);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=an;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;return{map:t,at:{U,W:CW,H:CH}}}
+  const t=once(new THREE.CanvasTexture(c));t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=an;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;return{map:t,at:{U,W:CW,H:CH}}}
 // ---------------------------------------------------------------- things
 const DARK=[.03,.032,.035],ALU=[.55,.56,.57],WOOD=[.62,.44,.28],CREAM=[.88,.85,.77],GRAN=[.8,.76,.69],GREEN=[.03,.09,.055];
 const CHAIR=[{fr:ALU,seat:[.16,.10,.065],pic:'cane'},{fr:DARK,seat:[.55,.36,.2],pic:'wood'},{fr:DARK,seat:[.045,.05,.055],pic:'cane'}];

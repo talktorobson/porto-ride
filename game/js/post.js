@@ -13,7 +13,7 @@ const Z='uniform sampler2D tD;uniform vec2 nf;float lin(float d){return nf.x*nf.
 export function makePost(G){
   const {renderer:R,scene,camera}=G,gl=R.getContext();if(!gl.getExtension('EXT_color_buffer_float')&&!gl.getExtension('EXT_color_buffer_half_float'))return null;
   const half={type:THREE.HalfFloatType,depthBuffer:false,generateMipmaps:false,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter};
-  const main=new THREE.WebGLRenderTarget(4,4,{...half,depthBuffer:true,samples:G.touch?Math.min(4,R.capabilities.maxSamples):4,depthTexture:new THREE.DepthTexture(4,4,THREE.UnsignedIntType)});main.texture.minFilter=THREE.LinearFilter;
+  const main=new THREE.WebGLRenderTarget(4,4,{...half,depthBuffer:true,samples:G.touch?Math.min(2,R.capabilities.maxSamples):4,depthTexture:new THREE.DepthTexture(4,4,THREE.UnsignedIntType)});main.texture.minFilter=THREE.LinearFilter;
   // two halves in turn: the one that is being filled and the one that mirrors read
   const small=new THREE.WebGLRenderTarget(4,4,half),nearest={...half,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter},raw=new THREE.WebGLRenderTarget(4,4,nearest),ao=new THREE.WebGLRenderTarget(4,4,half),down=Array.from({length:5},()=>new THREE.WebGLRenderTarget(4,4,half)),up=Array.from({length:4},()=>new THREE.WebGLRenderTarget(4,4,half)),rays=new THREE.WebGLRenderTarget(4,4,half);
   const U=v=>({value:v}),quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2)),S2=new THREE.Scene,C2=new THREE.Camera;quad.frustumCulled=false;S2.add(quad);S2.matrixWorldAutoUpdate=false;

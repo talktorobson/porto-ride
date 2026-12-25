@@ -23,6 +23,13 @@ Modules marked `'late'` in `modules.js` start once the start button shows, so no
 ## Memory
 Phones have little. Once the graphics card has a shape, the page drops its own copy (`js/lean.js`) for streams added with `lean:true` and for modules marked `'fixed'` in `modules.js`. Use these only if nobody reads or changes the numbers afterwards and no two shapes share them, otherwise three.js fails with "null". If the device takes the graphics away, the page loads again and puts the rider back.
 
+## Phones
+Safari on an iPhone ends the page without a word when it uses too much memory, even on the newest model (seen 2026-12-25 at about 1.5 GB). A picture takes width × height × 4 bytes in memory, a third more with mipmaps, however small its file is. So on a phone (`G.touch`, or `PHONE` in `lib.js`):
+- big pictures have a smaller copy in `game/phone/`, made by `pipeline/12_phone.py` (run it after changing one of them) and fetched with `big(address)`; nothing over 1024 wide without need
+- wrap a picture that never changes in `once(texture)`, so that the page forgets its own copy after sending it to the graphics card
+- a new module may add at most about 15 MB of pictures and shapes together
+After a crash the page comes back with `G.lite` 1, then 2 (`howLight` in `lean.js`): plain picture, fewer modules (list in `main.js`). `?lite=1` and `?lite=2` show it.
+
 ## Budget (whole page: 60 fps on a laptop)
 Merge or instance. Your module: at most about 40 draw calls and 400k triangles in view, near details within about 90–160 m only, nothing over 3 ms per frame, build steps under 8 ms each. Downloads of your module under 1.5 MB (JPG, PNG or WebP only, never AVIF; GLB fine). No per-frame allocation. Shadow casting only where it shows.
 

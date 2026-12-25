@@ -16,7 +16,7 @@ export const icon={
 export const arrow=d=>({left:icon.left,right:icon.right,'slight left':icon.sleft,'slight right':icon.sright,back:icon.back}[d]||icon.up);
 /** Picture quality. Medium is what the city starts with. */
 export const QUALITY={low:{name:'Low',ratio:1,shadow:0,far:2600},medium:{name:'Medium',ratio:1.5,shadow:4096,far:9000},high:{name:'High',ratio:2,shadow:4096,far:9000}};
-const PHONE={low:{name:'Low',ratio:1.25,shadow:1024,far:2600},medium:{name:'Medium',ratio:1.6,shadow:2048,far:3500},high:{name:'High',ratio:2.2,shadow:2048,far:3500}};
+const PHONE={low:{name:'Low',ratio:1.25,shadow:1024,far:1600},medium:{name:'Medium',ratio:1.5,shadow:1536,far:2200},high:{name:'High',ratio:2,shadow:2048,far:3000}};
 export const quality=(G,k)=>(G.touch?PHONE:QUALITY)[k]||QUALITY.medium;
 export function setQuality(G,k,live=true){const q=quality(G,k);G.quality=k;G.far=G.touch?Math.min(3500,q.far):q.far;G.film=k!=='low';if(!G.film)G.post?.drop();if(!live)return;
   G.renderer.setPixelRatio(Math.min(devicePixelRatio||1,q.ratio));G.renderer.setSize(innerWidth,innerHeight,false);
