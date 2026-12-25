@@ -33,12 +33,15 @@ export async function makeCity(G){
       const blob=await maskBlob(tx,tz);if(!blob)return null;const im=await createImageBitmap(blob,{colorSpaceConversion:'none',premultiplyAlpha:'none'}),c=new OffscreenCanvas(1002,2004),q=c.getContext('2d',{willReadFrequently:true});q.drawImage(im,0,0);W.masks.set(k,q.getImageData(0,0,1002,2004).data);
       const sa=tx>>1,sb=tz>>1,sh=await shadeFor(sa,sb).catch(()=>null);const t=maskTex(im),u=matFor(x+1,z+1).userData.uni;if(sh)for(const v of[u,stripFor(x+1,z+1).userData.uni]){v.shade.value=sh;v.sRect.value=new THREE.Vector4(W.x0+sa*2000-2,W.z0+sb*2000-2,2004,2004)}u.mask.value=t;u.mRect.value=new THREE.Vector4(x-1,z-1,1002,1002);const o=new THREE.Object3D;o.userData={k,t,u};return o},
     dispose(o){W.masks.delete(o.userData.k);o.userData.u.mask.value=shared.over;o.userData.u.mRect.value=shared.overRect;o.userData.t.dispose()}});
-  const grid=(x,z,S,st)=>{const n=S/st,m=n+1,P=new Float32Array((m*m+4*m)*3),N=new Int8Array((m*m+4*m)*4),I=[],o=[0,1,0];let k=0;
-    const put=(i,j,dy)=>{const X=x+i*st,Z=z+j*st;P[k*3]=X-x;P[k*3+1]=W.heightAt(X,Z)-dy;P[k*3+2]=Z-z;const e=Math.max(st,5),a=W.heightAt(X-e,Z)-W.heightAt(X+e,Z),b=W.heightAt(X,Z-e)-W.heightAt(X,Z+e),l=Math.hypot(a,2*e,b);N[k*4]=a/l*127;N[k*4+1]=2*e/l*127;N[k*4+2]=b/l*127;return k++};
+  const grid=(x,z,S,st)=>{const n=S/st,m=n+1,I=[];let P=new Float32Array((m*m+4*m)*3),N=new Int8Array((m*m+4*m)*4),o=[0,1,0];let k=0;
+    const put=(i,j,dy)=>{const X=x+i*st,Z=z+j*st;P[k*3]=X-x;P[k*3+1]=W.heightAt(X,Z)-dy;P[k*3+2]=Z-z;const e=st===5?2.5:st,a=W.heightAt(X-e,Z)-W.heightAt(X+e,Z),b=W.heightAt(X,Z-e)-W.heightAt(X,Z+e),l=Math.hypot(a,2*e,b);N[k*4]=a/l*127;N[k*4+1]=2*e/l*127;N[k*4+2]=b/l*127;return k++};
     for(let j=0;j<m;j++)for(let i=0;i<m;i++)put(i,j,0);
-    for(let j=0;j<n;j++)for(let i=0;i<n;i++){const a=j*m+i;I.push(a,a+m,a+1,a+1,a+m,a+m+1)}
+    // near the rider a square that is not flat gets the finer corners between its own, shared with the squares beside it
+    const X0=Math.round((x-W.x0)/W.t.cell),Z0=Math.round((z-W.z0)/W.t.cell),mid=st===5&&new Map(),half=(i,j)=>{if(!(i&1||j&1))return j/2*m+i/2;const q=j*(2*n+1)+i;let v=mid.get(q);if(v===undefined)mid.set(q,v=put(i/2,j/2,0));return v};
+    if(st===5){let e=0;for(let j=0;j<n;j++)for(let i=0;i<n;i++)if(W.rough(X0+i*2,Z0+j*2))e++;const more=q=>{const o=new q.constructor(q.length+e*5*q.length/(m*m+4*m));o.set(q);return o};P=more(P);N=more(N)}
+    for(let j=0;j<n;j++)for(let i=0;i<n;i++){const a=j*m+i;if(mid&&W.rough(X0+i*2,Z0+j*2)){for(let q=0;q<2;q++)for(let p=0;p<2;p++){const u=i*2+p,v=j*2+q,b=half(u+1,v),c=half(u,v+1);I.push(half(u,v),c,b,b,c,half(u+1,v+1))}}else I.push(a,a+m,a+1,a+1,a+m,a+m+1)}
     for(const [f,flip] of [[i=>[i,0],1],[i=>[i,n],0],[i=>[0,i],0],[i=>[n,i],1]]){let p0=-1,q0=-1;for(let i=0;i<m;i++){const [a,b]=f(i),p=b*m+a,q=put(a,b,st*1.2);if(i){flip?I.push(p0,p,q0,p,q,q0):I.push(p0,q0,p,p,q0,q)}p0=p;q0=q}}
-    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,4,true));g.setIndex(I);g.computeBoundingSphere();return g};
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P.slice(0,k*3),3));g.setAttribute('normal',new THREE.BufferAttribute(N.slice(0,k*4),4,true));g.setIndex(I);g.computeBoundingSphere();return g};
   const S=500;for(const [st,r,near] of [[5,650,0],[10,1700,650],[25,14000,1700]]){
     streams.add({name:'ground'+st,lean:true,size:S,radius:r,drop:r+S*.9,build(a,b,x,z){if(x<W.x0||z<W.z0||x>=W.x0+W.w||z>=W.z0+W.h)return null;const m=new THREE.Mesh(grid(x,z,S,st),matFor(x+1,z+1));m.position.set(x,-(st===5?0:st===10?.35:1.2),z);m.receiveShadow=true;m.userData.st=st;m.matrixAutoUpdate=false;m.updateMatrix();return m}})}
   // a coarser square under a finer one is hidden

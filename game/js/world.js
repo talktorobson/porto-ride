@@ -6,12 +6,20 @@ export class World{
     let k=0;const step=p=>p.then(v=>{progress(++k/7);return v});
     const [t,net,rails,props,walls,shore,index]=await Promise.all([loadPack(B+'terrain.json'),loadPack(B+'net.json'),loadPack(B+'rails.json'),loadPack(B+'props.json'),loadPack(B+'walls.json'),loadPack(B+'shore.json'),fetch(B+'buildings.json').then(r=>r.json())].map(step));
     Object.assign(this,{t,net,rails,props,walls,shore,index,x0:t.x0,z0:t.z0,w:(t.w-1)*t.cell,h:(t.h-1)*t.cell});
-    const H=this.H=new Float32Array(t.w*t.h);for(let j=0,k=0;j<t.h;j++){let a=0;for(let i=0;i<t.w;i++,k++){a+=(t.lo[k]|t.hi[k]<<8)<<16>>16;H[k]=a*t.scale+t.offset}}
+    // heights in half centimetres every 2.5 m (pipeline/13_level.py): corners every 5 m, and between them what differs from the straight line
+    const w=t.w,h=t.h,H=this.H=new Uint16Array(w*h);for(let j=0,k=0;j<h;j+=2){let a=0;for(let i=0;i<w;i+=2,k++){a+=(t.lo[k]|t.hi[k]<<8)<<16>>16;H[j*w+i]=a}}
+    for(let j=0;j<h;j+=2)for(let i=1,k=j*w+1;i<w;i+=2,k+=2)H[k]=H[k-1]+H[k+1]>>1;
+    for(let j=1;j<h;j+=2)for(let i=0,k=j*w;i<w;i++,k++)H[k]=i&1?H[k-w+1]+H[k+w-1]>>1:H[k-w]+H[k+w]>>1;
+    // the corners in between, counted row by row: w>>1 in an even row, w in an odd one
+    for(let q=0,o=0;q<t.gap.length;q++){o+=t.gap[q];const two=w+(w>>1),p=Math.floor(o/two),r=o-p*two;H[r<w>>1?p*2*w+r*2+1:(p*2+1)*w+r-(w>>1)]+=t.fine[q]}
+    t.lo=t.hi=t.gap=t.fine=null;
     this._net();this.masks=new Map();this.solid=new Map();this.deckCells=new Map();this._decks();
   }
   /** Height of the bare ground (same triangles as the drawn mesh). */
   heightAt(x,z){const t=this.t,fx=clamp((x-this.x0)/t.cell,0,t.w-1.001),fz=clamp((z-this.z0)/t.cell,0,t.h-1.001),i=fx|0,j=fz|0,u=fx-i,v=fz-j,k=j*t.w+i,H=this.H;
-    return u+v<=1?H[k]+(H[k+1]-H[k])*u+(H[k+t.w]-H[k])*v:H[k+t.w+1]+(H[k+t.w]-H[k+t.w+1])*(1-u)+(H[k+1]-H[k+t.w+1])*(1-v)}
+    return t.offset+t.scale*(u+v<=1?H[k]+(H[k+1]-H[k])*u+(H[k+t.w]-H[k])*v:H[k+t.w+1]+(H[k+t.w]-H[k+t.w+1])*(1-u)+(H[k+1]-H[k+t.w+1])*(1-v))}
+  /** Is the 5 m square whose first corner is i,j (even) more than two flat triangles? */
+  rough(i,j){const H=this.H,w=this.t.w,k=j*w+i,a=H[k],b=H[k+2],c=H[k+2*w],d=H[k+2*w+2];return H[k+1]!==a+b>>1||H[k+w]!==a+c>>1||H[k+w+1]!==b+c>>1||H[k+w+2]!==b+d>>1||H[k+2*w+1]!==c+d>>1}
   normalAt(x,z,o=[0,1,0]){const e=1.5,a=this.heightAt(x-e,z)-this.heightAt(x+e,z),b=this.heightAt(x,z-e)-this.heightAt(x,z+e),l=Math.hypot(a,2*e,b);o[0]=a/l;o[1]=2*e/l;o[2]=b/l;return o}
   _net(){ // plain coordinates and a grid of street pieces
     const n=this.net,m=n.x.length;n.px=new Float32Array(m);n.pz=new Float32Array(m);n.py=new Float32Array(m);for(let i=0;i<m;i++){n.px[i]=n.x[i]*n.scale+n.x0;n.pz[i]=n.z[i]*n.scale+n.z0;n.py[i]=n.h[i]*.01-10}

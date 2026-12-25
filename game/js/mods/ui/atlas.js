@@ -3,8 +3,9 @@ export class Atlas{
   constructor(G){this.G=G;this.wait=new Map();this.id=0;this.tiles=new Map();this.stamp=0;this.streets=[];this.ready=false;this.pictures=false;this.w=new Worker(new URL('./worker.js',import.meta.url),{type:'module'});
     this.w.onmessage=e=>{const f=this.wait.get(e.data.id);this.wait.delete(e.data.id);if(e.data.error)console.error('map worker',e.data.error);f?.(e.data)};this.w.onerror=e=>console.error('map worker',e.message)}
   ask(m,move=[]){return new Promise(r=>{const id=++this.id;this.wait.set(id,r);this.w.postMessage({...m,id},move)})}
-  async start(){const W=this.G.world,n=W.net,H=W.H.slice(),net={};for(const k of['px','pz','py','off','cls','fl','lv','w','name'])net[k]=n[k].slice();net.names=n.names;net.count=n.count;
-    const p=this.ask({type:'init',net,H,W:{x0:W.x0,z0:W.z0,w:W.w,h:W.h,tw:W.t.w,th:W.t.h,cell:W.t.cell},tiles:W.index.tiles},[H.buffer,...Object.values(net).filter(a=>a.buffer).map(a=>a.buffer)]);
+  async start(){const W=this.G.world,n=W.net,t=W.t,tw=(t.w+1)/2,th=(t.h+1)/2,H=new Float32Array(tw*th),net={};for(let j=0;j<th;j++)for(let i=0;i<tw;i++)H[j*tw+i]=W.H[j*2*t.w+i*2]*t.scale+t.offset;   // the map draws from every second corner
+    for(const k of['px','pz','py','off','cls','fl','lv','w','name'])net[k]=n[k].slice();net.names=n.names;net.count=n.count;
+    const p=this.ask({type:'init',net,H,W:{x0:W.x0,z0:W.z0,w:W.w,h:W.h,tw,th,cell:t.cell*2},tiles:W.index.tiles},[H.buffer,...Object.values(net).filter(a=>a.buffer).map(a=>a.buffer)]);
     const q=this.ask({type:'pictures'});q.then(()=>this.pictures=true);this.streets=(await p).streets||[];this.ready=true;return this}
   route(a,b,mode){return this.ask({type:'route',a,b,mode}).then(m=>m.route)}
   snap(list){return this.ask({type:'snap',list}).then(m=>m.snaps||[])}
