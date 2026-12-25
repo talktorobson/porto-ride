@@ -129,33 +129,41 @@
    ]
   },
   {
-   "kind": "rider_light",
+   "kind": "light",
    "by": "rider",
    "mood": "gets up from a stumble, dusts off, deadpan",
    "text": [
-    "[clears throat, deadpan] Foi de propósito.",
     "[sighs] Nada partido. [dry] Só o orgulho.",
     "[deadpan] Vim só ver se o chão era duro. [short pause] É."
    ]
   },
   {
-   "kind": "rider_hard",
+   "kind": "mid",
    "by": "rider",
    "mood": "gets up slowly from a real fall, sore, dry",
    "text": [
-    "[groans, getting up] Ai... [deadpan] Morri, mas passo bem.",
+    "[exhausted, flat, as if nothing much happened] Morri... mas passo bem.",
     "[grunts in pain] O chão do Porto é rijo... [dry] confirma-se.",
     "[winded, dry] Cinco estrelas. [coughs] Não recomendo."
    ]
   },
   {
-   "kind": "rider_awful",
+   "kind": "bad",
    "by": "rider",
    "mood": "barely standing after a terrible crash, weak voice, long pauses",
    "text": [
     "[weak, dazed] Estou a ver a luz... [long pause, disappointed] ah. É um semáforo.",
     "[groaning] Já vi a minha vida toda... [bored] Que seca.",
     "[breathing hard, in pain] Se a minha mãe perguntar... [whispers] foi a bicicleta."
+   ]
+  },
+  {
+   "kind": "knock",
+   "by": "rider",
+   "mood": "mutters after a stumble without a fall",
+   "text": [
+    "[clears throat, deadpan] Foi de propósito.",
+    "[exhales, muttering] Quase. [short pause] Quase."
    ]
   }
  ],
@@ -186,7 +194,7 @@
    "nuno"
   ],
   [
-   "rider_hard",
+   "mid",
    0,
    "rider"
   ]
