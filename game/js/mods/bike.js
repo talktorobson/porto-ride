@@ -12,12 +12,12 @@ export async function init(G){
   const root=new THREE.Group,steer=new THREE.Group;root.name='bike';root.visible=false;G.scene.add(root);
   // ---- materials. Shadows are looked up a little nearer the sun, so houses and trees shade the bike but the coarse shadow of the bike itself does not.
   // How the parts shade each other is baked (pipeline/bike_ao.mjs): aS holds the middle of the open sky seen from each corner and how much of it there is
-  const uSun={value:G.sunDir},uBar={value:V(0,1,0)},uJolt={value:new THREE.Vector4},NOISE=`
+  const uSun={value:G.sunDir},uBar={value:V(0,1,0)},uJolt={value:new THREE.Vector4},uHarm={value:new THREE.Vector3},NOISE=`
 float speck(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
 float cloudy(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(speck(i),speck(i+vec3(1,0,0)),f.x),mix(speck(i+vec3(0,1,0)),speck(i+vec3(1,1,0)),f.x),f.y),mix(mix(speck(i+vec3(0,0,1)),speck(i+vec3(1,0,1)),f.x),mix(speck(i+vec3(0,1,1)),speck(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
   const FINISH={parts:`{vec3 P=vO;float k=floor(vRm.z*10.+.5),px=fwidth(P.x)+fwidth(P.y)+fwidth(P.z),fine=1.-smoothstep(.0012,.005,px),n1=cloudy(P*34.),n2=cloudy(P*170.),up=dot(normal,upV);roughnessFactor=vRm.x;metalnessFactor=vRm.y;
 if(k==2.){float b=cloudy(P*vec3(60.,900.,900.))-.5;normal=normalize(normal+b*.05*fine*upV);roughnessFactor+=n1*n1*n1*.16+b*.08*fine;diffuseColor.rgb*=.93+.06*n1+.05*b;float sc=smoothstep(.90,.95,cloudy(P.yzx*vec3(900.,60.,420.)))*fine;roughnessFactor+=sc*.2;diffuseColor.rgb*=1.-sc*.16;}
-else if(k==1.){coat=1.;float chip=smoothstep(.80,.83,cloudy(P*260.)*.55+cloudy(P*21.+7.)*.45)*fine;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.20,.19,.18),chip);coat-=chip;float sc=smoothstep(.86,.92,cloudy(P.zxy*vec3(700.,45.,500.)))*fine;diffuseColor.rgb+=sc*.05;coat-=n1*.25;}
+else if(k==1.){coat=1.;float chip=smoothstep(.80,.83,cloudy(P*260.)*.55+cloudy(P*21.+7.)*.45)*fine;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.20,.19,.18),chip);coat-=chip;float hs=smoothstep(.80-.24*uHarm.y,.84-.24*uHarm.y,cloudy(P*vec3(70.,330.,70.))*.6+cloudy(P*23.+4.)*.4)*step(.01,uHarm.y);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.41,.40),hs*.8);coat-=hs*.8;roughnessFactor+=hs*.3;float sc=smoothstep(.86,.92,cloudy(P.zxy*vec3(700.,45.,500.)))*fine;diffuseColor.rgb+=sc*.05;coat-=n1*.25;}
 else if(k==5.){roughnessFactor+=n1*n1*.22+smoothstep(.55,.9,n2)*.12;diffuseColor.rgb*=mix(vec3(.62,.50,.42),vec3(1.),smoothstep(.15,.5,n1));}
 else if(k==3.){diffuseColor.rgb*=.65+.8*n2;roughnessFactor-=.2*smoothstep(.5,.8,n1);}
 else if(k==4.){float f=cloudy(P*vec3(260.,900.,260.));diffuseColor.rgb*=(.62+.55*f)*(.75+.45*n1);roughnessFactor=.5+.3*f;}
@@ -25,12 +25,12 @@ else if(k==6.){diffuseColor.rgb*=.7+.5*n2*n1+.2*n1;coat=.25;roughnessFactor+=.2*
 else if(k==8.){roughnessFactor+=.16*n1;normal=normalize(normal+(n2-.5)*.05*fine*upV);}
 float dust=smoothstep(.25,1.,up)*(.2+.8*n1)*(k==4.||k==5.?.12:k==2.?.10:k==8.||k==7.?.09:k==3.?.14:.24);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.33,.28,.22),dust);roughnessFactor=mix(roughnessFactor,.95,dust);metalnessFactor*=1.-dust;coat*=1.-dust*1.4;}`,
     cloth:'fuzz=1.;',glove:'{float l=dot(diffuseColor.rgb,vec3(.4,.5,.1));roughnessFactor=mix(.74,.42,smoothstep(.02,.16,l))+.22*(cloudy(vO*300.)-.5);fuzz=.25;}',plain:''};
-  const shade=(m,kind='plain')=>{const full=kind!=='plain';m.onBeforeCompile=s=>{s.uniforms.uSun=uSun;s.uniforms.uBar=uBar;s.uniforms.uJolt=uJolt;
-      s.vertexShader='uniform vec3 uSun;'+(full?'uniform vec4 uJolt;attribute vec4 rm;attribute vec4 aS;varying vec4 vRm;varying vec4 vS;varying vec3 vO;':'')+'\n'+s.vertexShader.replace('#include <shadowmap_vertex>','\n#ifdef USE_SHADOWMAP\nworldPosition.xyz+=uSun*2.3;\n#endif\n#include <shadowmap_vertex>');
+  const shade=(m,kind='plain')=>{const full=kind!=='plain';m.onBeforeCompile=s=>{s.uniforms.uSun=uSun;s.uniforms.uBar=uBar;s.uniforms.uJolt=uJolt;s.uniforms.uHarm=uHarm;
+      s.vertexShader='uniform vec3 uSun;'+(full?'uniform vec4 uJolt;uniform vec3 uHarm;attribute vec4 rm;attribute vec4 aS;varying vec4 vRm;varying vec4 vS;varying vec3 vO;':'')+'\n'+s.vertexShader.replace('#include <shadowmap_vertex>','\n#ifdef USE_SHADOWMAP\nworldPosition.xyz+=uSun*2.3;\n#endif\n#include <shadowmap_vertex>');
       if(!full)return;
       s.vertexShader=s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
-vRm=rm;vS=aS;vO=position;${kind==='parts'?`if(rm.z>.35&&rm.z<.45){transformed.y+=uJolt.y+uJolt.x*position.x;transformed.z+=uJolt.z*(position.y-.83);}else if(rm.z>.65&&rm.z<.75){float w=smoothstep(-.50,-.58,position.z)*smoothstep(.80,1.0,position.y);transformed+=vec3(uJolt.w*sign(position.x),uJolt.w*.6,uJolt.y*1.5)*w;}`:''}`);
-      s.fragmentShader='varying vec4 vRm;varying vec4 vS;varying vec3 vO;uniform vec3 uBar;float coat,fuzz;'+NOISE+'\n'+s.fragmentShader.replace('#include <lights_physical_pars_fragment>','#include <lights_physical_pars_fragment>\n'+STREET)
+vRm=rm;vS=aS;vO=position;${kind==='parts'?`if(rm.z>.35&&rm.z<.45){float kf=smoothstep(-.80,-.96,position.z),kh=clamp((position.y-.83)/.165,0.,1.);transformed+=uHarm.x*vec3(.045*kh+.02*sin(position.y*60.)*kf,-.05*kf*kh,(.085*kf-.03)*kh);transformed.y+=uJolt.y+uJolt.x*position.x;transformed.z+=uJolt.z*(position.y-.83);}else if(rm.z>.65&&rm.z<.75){float w=smoothstep(-.50,-.58,position.z)*smoothstep(.80,1.0,position.y);transformed+=vec3(uJolt.w*sign(position.x),uJolt.w*.6,uJolt.y*1.5)*w;}`:''}`);
+      s.fragmentShader='varying vec4 vRm;varying vec4 vS;varying vec3 vO;uniform vec3 uBar,uHarm;float coat,fuzz;'+NOISE+'\n'+s.fragmentShader.replace('#include <lights_physical_pars_fragment>','#include <lights_physical_pars_fragment>\n'+STREET)
         .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 coat=0.;fuzz=0.;vec3 upV=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);${FINISH[kind]}`)
         .replace('#include <aomap_fragment>',`{float open=vS.w,nv=saturate(dot(normal,normalize(vViewPosition)));vec3 V=normalize(vViewPosition),mid=vS.xyz*2.-1.;
@@ -42,7 +42,7 @@ if(coat>0.){float F=(.045+.955*pow(1.-nv,5.))*coat*op;vec3 e=mix(getIBLRadiance(
 #if NUM_DIR_LIGHTS>0
 vec3 L=directionalLights[0].direction,H=normalize(L+V);float nh=saturate(dot(normal,H)),d=nh*nh*(.0036-1.)+1.;float vis=saturate(reflectedLight.directDiffuse.g*3.1416/max(.002,material.diffuseContribution.g*directionalLights[0].color.g*max(.05,dot(normal,L))));reflectedLight.directSpecular+=directionalLights[0].color*min(30.,.0036/(3.1416*d*d))*.25*F*vis*step(0.,dot(normal,L));
 #endif
-}`:''}}`)};m.customProgramCacheKey=()=>'bike2'+kind;return m};
+}`:''}}`)};m.customProgramCacheKey=()=>'bike3'+kind;return m};
   const TL=new THREE.TextureLoader,pic=(f,srgb,rep)=>TL.loadAsync('assets/bike/'+f).then(t=>{t.flipY=false;t.anisotropy=8;if(srgb)t.colorSpace=THREE.SRGBColorSpace;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;return t});
   const [clothMap,clothN]=await Promise.all([pic('cloth.webp',1,1),pic('cloth_n.webp',0,1)]);
   const parts=shade(new THREE.MeshStandardMaterial({vertexColors:true,envMapIntensity:1.1}),'parts'),jacket=shade(new THREE.MeshStandardMaterial({color:new THREE.Color(0x3d4a40).multiplyScalar(2.2),map:clothMap,normalMap:clothN,normalScale:new THREE.Vector2(1.15,1.15),roughness:.9,side:THREE.DoubleSide}),'cloth'),denim=shade(cloth(0x46546e,1),'cloth');
@@ -212,9 +212,9 @@ vec3 L=directionalLights[0].direction,H=normalize(L+V);float nh=saturate(dot(nor
     const h=Math.min(dt,.033),fast=Math.min(1,r.speed/12.5),jolt=clamp((r.bump-lastY)/Math.max(h,.004),-1.2,1.2);lastY=r.bump;jv+=(-jy*2600-jv*26-jolt*22)*h;jy=clamp(jy+jv*h,-.006,.006);jw+=(-jr*1900-jw*20+jolt*(Math.sin(G.time*7.3)*90)+r.steer*6)*h;jr=clamp(jr+jw*h,-.035,.035);
     const hum=Math.sin(G.time*97)*fast*.0007;uJolt.value.set(jr,jy+hum,jr*.5,jy*1.2+hum*2.5+Math.sin(G.time*31)*fast*.0012);food.position.y=jy*1.5+Math.max(0,hum)*1.5;food.rotation.z=jr;
     sv+=(-sh*190-sv*17-jolt*2.6)*h;sh=clamp(sh+sv*h,-.03,.03);
-    steer.quaternion.setFromAxisAngle(axis,turn+r.wrench+down*.5+vib*.9+Math.sin(G.time*23)*fast*.0025);uBar.value.copy(G.sunDir).applyQuaternion(inv.copy(root.quaternion).invert());
+    steer.quaternion.setFromAxisAngle(axis,turn+r.wrench+r.harm.basket*.05+Math.sin(r.wheel)*r.harm.wheel*Math.min(1,r.speed/6)*.022+down*.5+vib*.9+Math.sin(G.time*23)*fast*.0025);uBar.value.copy(G.sunDir).applyQuaternion(inv.copy(root.quaternion).invert());
     if((gripT-=dt)<0){grip=1;gripT=2.5+Math.random()*5}grip=Math.max(0,grip-dt*1.6);steer.updateMatrix();inner.updateMatrix();
-    rw.visible=Math.abs(r.lookX)>.8||!!r.fall;fw.rotation.x=-r.wheel%TAU;rw.rotation.x=fw.rotation.x;
+    rw.visible=Math.abs(r.lookX)>.8||!!r.fall;fw.rotation.x=-r.wheel%TAU;rw.rotation.x=fw.rotation.x;fw.rotation.y=r.harm.wheel*.10;uHarm.value.set(r.harm.basket,r.harm.scratch,r.harm.wheel);   // a bent rim wobbles as it turns
     const ca=-r.crank%TAU;crank.rotation.x=ca;ring=Math.max(0,ring-dt*4);thumb.rotation.y=Math.sin(Math.min(1,ring*1.3)*Math.PI)*.7;
     for(let i=0;i<2;i++){const a=arms[i],s=a.s;a.h.morphTargetInfluences[0]=Math.max(smooth(0,.55,brake),.13*Math.sin(Math.PI*grip)*(i?1:.4)+Math.abs(jolt)*.03);a.g.rotation.x=a.roll+brake*.05+sh*1.2;a.piv.rotation.y=s*lerp(.13,-.02,brake);
       // wrist in bike coordinates, then shoulder and elbow

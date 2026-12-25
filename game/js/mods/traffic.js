@@ -15,7 +15,7 @@ export async function init(G){
   const lay=(n,g,wb,rad,half)=>{D[n]={hw:half[0],hl:half[1],wb,r:rad}};
   const M=await models(new URL('../../assets/vehicles/models.json',import.meta.url).href,pause),far={};
   for(const n in M){const g=M[n],few=n==='bus'?4:10;lay(n,g,g.wb,g.r,g.half);if(FAR[n]===n)far[n]=new Flock(scene,g.far,mat,n==='bus'?10:120,{shadow:false,receive:false});
-    F[n]=[new Flock(scene,g.near,mat,few),new Flock(scene,g.mid,mat,n==='bus'?6:36,{shadow:!G.touch}),null,g.glass?new Flock(scene,g.glass,clear2,few,{shadow:false}):null];if(F[n][3])F[n][3].mesh.renderOrder=1;await pause()}
+    F[n]=[new Flock(scene,g.near,mat,few,{dents:true}),new Flock(scene,g.mid,mat,n==='bus'?6:36,{shadow:!G.touch,dents:true}),null,g.glass?new Flock(scene,g.glass,clear2,few,{shadow:false,dents:true}):null];if(F[n][3])F[n][3].mesh.renderOrder=1;await pause()}
   for(const n in M){F[n][2]=far[FAR[n]];D[n].fs=D[n].hl/D[FAR[n]].hl}
   for(const[n,f,a,b]of[['tram',tram,3,6],['cab',(l,p)=>metro(true,l,p),4,12],['mid',(l,p)=>metro(false,l,p),6,24]]){const g=f(0),h=f(1);lay(n,g,g.userData.wb,g.userData.r,g.userData.half);D[n].rail=1;const m=new Flock(scene,h,mat,b,{shadow:!G.touch});const w=new Flock(scene,f(0,1),clear2,a,{shadow:false});w.mesh.renderOrder=1;F[n]=[new Flock(scene,g,mat,a),m,m,w];await pause()}
   const cs=contact(),SH=new Flock(scene,cs.geometry,cs.material,G.touch?60:130,{shadow:false,receive:false});SH.mesh.renderOrder=-1;const NO=[0,0,0];
@@ -136,10 +136,10 @@ export async function init(G){
   function back(c){const e=c.e,d=-c.d1;const s=c.path[c.path.length-1].s-c.s;if(!start(c,e,d,0)){c.dead=true;return}c.s=Math.max(c.d.hl,Math.min(s,c.path[c.path.length-1].s*.5));c.v=0;c.halt=4;place(c)}
   trams.fresh=metros.fresh=true;
   const segs=[[ 'cab',0],['mid',6.25],['mid',12.1],['mid',17.95],['cab',24.2]];
-  function draw(n,x,y,z,yaw,p,r,c,a0,a1,a2,a3,hl){const e=G.camera.position,d=Math.hypot(x-e.x,z-e.z);if(d>520||!sees(G,x,y+1,z,hl+(d<60?5:1)))return;const f=F[n],k=D[n];
+  function draw(n,x,y,z,yaw,p,r,c,a0,a1,a2,a3,hl,o){if(o?.rk){r+=o.rk.r;p+=o.rk.p}const dm=o?.dm;const e=G.camera.position,d=Math.hypot(x-e.x,z-e.z);if(d>520||!sees(G,x,y+1,z,hl+(d<60?5:1)))return;const f=F[n],k=D[n];
     if(d<SOFT)SH.add(x,y,z,yaw,p,r,NO,k.hw,k.hl*(n==='scooter'?.8:1),(n==='scooter'?.5:.86)*Math.min(1,(SOFT-d)/14),0);
-    if(d<(k.rail?RAIL:NEAR)+hl&&f[0].add(x,y,z,yaw,p,r,c,a0,a1,a2,a3)){if(f[3])f[3].add(x,y,z,yaw,p,r,c,a0,a1,a2,a3);return}
-    if((d<MID+hl||!k.fs)&&f[1].add(x,y,z,yaw,p,r,c,a0,a1,a2,a3))return;f[2].add(x,y,z,yaw,p,r,c,a0,a1,a2,a3,k.fs||1)}
+    if(d<(k.rail?RAIL:NEAR)+hl&&f[0].add(x,y,z,yaw,p,r,c,a0,a1,a2,a3)){f[0].dent(dm);if(f[3]&&f[3].add(x,y,z,yaw,p,r,c,a0,a1,a2,a3))f[3].dent(dm);return}
+    if((d<MID+hl||!k.fs)&&f[1].add(x,y,z,yaw,p,r,c,a0,a1,a2,a3)){f[1].dent(dm);return}f[2].add(x,y,z,yaw,p,r,c,a0,a1,a2,a3,k.fs||1)}
   // ---- the rider against the bodies
   const P=ride.pos;let hit=0;
   function bump(c,dt){touch(c,dt,.72*Math.sign(ride.v||1)*(ride.v>.4?1:0))||touch(c,dt,0)}
@@ -147,7 +147,7 @@ export async function init(G){
   function touch(c,dt,ahead){if(Math.abs(c.y-P.y)>2.6||ride.fall&&ahead)return;const dx=P.x-Math.sin(ride.yaw)*ahead-c.x,dz=P.z-Math.cos(ride.yaw)*ahead-c.z,L=c.d.hl+.36,H=c.d.hw+.36,fx=-Math.sin(c.yaw),fz=-Math.cos(c.yaw),a=dx*fx+dz*fz,b=dx*-fz+dz*fx;if(Math.abs(a)>=L||Math.abs(b)>=H)return;
     const pa=L-Math.abs(a),pb=H-Math.abs(b);let nx,nz,d;if(pb<pa){const s=Math.sign(b)||1;nx=-fz*s;nz=fx*s;d=pb}else{const s=Math.sign(a)||1;nx=fx*s;nz=fz*s;d=pa}
     const k=Math.min(d,Math.max(d*Math.min(1,dt*14),.02));let X=P.x+nx*k,Z=P.z+nz*k;const w=W.collide(X,Z,P.y+.3,.42);P.x=w.x;P.z=w.z;
-    const vx=-Math.sin(ride.yaw)*ride.v-(c.vx||0),vz=-Math.cos(ride.yaw)*ride.v-(c.vz||0),into=-(vx*nx+vz*nz);if(into>.2){if(into>.9&&hit<=0){hit=.8;ride.hit(into,nx,nz,{kind:'car',x:c.x,z:c.z,car:c})}ride.v*=1-Math.min(1,dt*(into>5?36:18))*Math.min(1,into/Math.max(1,Math.abs(ride.v)));
+    const vx=-Math.sin(ride.yaw)*ride.v-(c.vx||0),vz=-Math.cos(ride.yaw)*ride.v-(c.vz||0),into=-(vx*nx+vz*nz);if(into>.2){if(into>.9&&hit<=0){hit=.8;ride.hit(into,nx,nz,{kind:'car',x:c.x,z:c.z,car:c,la:a,lb:b,flank:pb<pa,hx:P.x-Math.sin(ride.yaw)*ahead-nx*.3,hz:P.z-Math.cos(ride.yaw)*ahead-nz*.3})}ride.v*=1-Math.min(1,dt*(into>5?36:18))*Math.min(1,into/Math.max(1,Math.abs(ride.v)));
       const t=Math.sign(-Math.sin(ride.yaw)*-nz+-Math.cos(ride.yaw)*nx)||1;ride.yaw+=turnBy(ride.yaw,Math.atan2(nz*t,-nx*t))*Math.min(1,dt*2.5)}if(!c.parked)c.v*=Math.exp(-dt*6);return true}
   /** Two that have run into each other after a long wait: the one further from the rider leaves, out of sight or at a distance. */
   let mess=0;
@@ -167,10 +167,10 @@ export async function init(G){
     hit-=dt;for(const c of cars){if(c.railed){const e=c.path[c.path.length-1].s;while(!c.end&&e-c.s<75&&extend(c)&&c.path[c.path.length-1].s-c.s<75);if(c.halt>0){c.halt-=dt;c.v=0;continue}const m=c.n==='metro'?16:c.d.hl;if(c.end){const l=c.path[c.path.length-1].s-c.s-m;c.path[c.path.length-1].v=0;if(l<6)c.vmax=Math.min(c.vmax,Math.max(.4,l*.8));if(l<.7){if(c.n==='metro')c.dead=true;else back(c);continue}}}driveOne(c,dt)}
     if((mess-=dt)<0){mess=.5;untangle()}
     for(const f of ALL)f.begin();obs.length=0;oc=0;
-    for(const l of parked.values())for(const c of l){const d=Math.hypot(c.x-P.x,c.z-P.z);if(d<190)draw(c.n,c.x,c.y,c.z,c.yaw,c.p,c.ro,c.c,c.spin,c.st,c.pic,c.on??(c.pic%19?0:2),c.d.hl);if(d<60)circles(c);if(d<4.5)bump(c,dt)}
+    for(const l of parked.values())for(const c of l){const d=Math.hypot(c.x-P.x,c.z-P.z);if(d<190)draw(c.n,c.x,c.y,c.z,c.yaw,c.p,c.ro,c.c,c.spin,c.st,c.pic,c.on??(c.pic%19?0:2),c.d.hl,c);if(d<60)circles(c);if(d<4.5)bump(c,dt)}
     for(const c of cars){if(c.n==='metro'){for(const[k,o]of segs){const h=k==='cab'?6.1:5.8,q=along(c,Math.max(0,c.s-o+1.6)),fx=q.x,fz=q.z,fy=q.y,b=along(c,Math.max(0,c.s-o-1.6));if(q.t||b.t||c.s-o<2)continue;const y=fy!==null&&b.y!==null?(fy+b.y)/2+.04:W.heightAt((fx+b.x)/2,(fz+b.z)/2)+.04,yf=fy??W.heightAt(fx,fz),yb=b.y??W.heightAt(b.x,b.z),yaw=Math.atan2(-(fx-b.x),-(fz-b.z)),last=o>20,x=(fx+b.x)/2,z=(fz+b.z)/2,pt=Math.atan2(yf-yb,3.2);draw(k,x,y,z,last?yaw+Math.PI:yaw,last?-pt:pt,0,c.c,last?-c.spin:c.spin,0,o>11&&o<13?1000:0,c.brake+2,3.4);
           const far=Math.hypot(x-P.x,z-P.z);if(far<60)for(const t of[-1.7,1.7])ob(x-Math.sin(yaw)*t,z-Math.cos(yaw)*t,y,1.5,c.vx,c.vz,c);if(far<6)bump({x,y,z,yaw,vx:c.vx,vz:c.vz,d:{hw:1.32,hl:3},v:0},dt)}continue}
-      if(c.hid)continue;const wob=c.n==='tram'?Math.sin(G.time*3+c.s*.8)*.006:c.n==='scooter'?clamp(-c.st*c.v*.09,-.4,.4):0;draw(c.n,c.x,c.y+(c.railed?.03:0),c.z,c.yaw,c.p,c.ro+wob,c.c,c.spin,c.st,c.pic,c.brake+2,c.d.hl);const d=Math.hypot(c.x-P.x,c.z-P.z);if(d<60)circles(c);if(d<7.5)bump(c,dt)}
+      if(c.hid)continue;const wob=c.n==='tram'?Math.sin(G.time*3+c.s*.8)*.006:c.n==='scooter'?clamp(-c.st*c.v*.09,-.4,.4):0;draw(c.n,c.x,c.y+(c.railed?.03:0),c.z,c.yaw,c.p,c.ro+wob,c.c,c.spin,c.st,c.pic,c.brake+2,c.d.hl,c);const d=Math.hypot(c.x-P.x,c.z-P.z);if(d<60)circles(c);if(d<7.5)bump(c,dt)}
     for(const f of ALL)f.end()});
   G.traffic={cars,trams,metros,parked,kinds:D,at:(x,z,r)=>obs.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+r)};
 }

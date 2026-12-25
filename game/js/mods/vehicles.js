@@ -100,12 +100,17 @@ export function vehicleMaterial(map,glass=false){
   const m=new THREE.MeshStandardMaterial({side:THREE.DoubleSide,transparent:glass,depthWrite:!glass}),uni=m.userData.uni={atlas:{value:map},cell:{value:new THREE.Vector3(...CELL)}};if(glass)m.premultipliedAlpha=true;
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,uni);
     s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>
-attribute vec4 aC;attribute vec4 aM;attribute vec4 aW;attribute vec3 iC;attribute vec4 iA;uniform vec3 cell;varying vec3 kC;varying vec4 kM;varying vec2 kU;varying vec4 kP;flat varying float kK;`)
+attribute vec4 aC;attribute vec4 aM;attribute vec4 aW;attribute vec3 iC;attribute vec4 iA,iD0,iD1;uniform vec3 cell;varying vec3 kC;varying vec4 kM;varying vec2 kU;varying vec4 kP;flat varying float kK;flat varying vec4 kF;varying float kD;
+// a dent: the skin moves in, and leans towards the middle of it. Shapes without dents read a depth of 1, which means none
+void dent(vec4 D,inout vec3 p,inout vec3 q){float w=abs(D.w);if(w<.001||w>.9)return;float r=.20+w*1.5;vec3 e=p-D.xyz,dir=D.w>0.?vec3(-sign(D.x),0.,0.):vec3(0.,0.,-sign(D.z));float in1=clamp(dot(e,dir),0.,.5);e-=dir*dot(e,dir)*.75;e.y*=.85;float h=exp(-dot(e,e)/(r*r)),c=1.+.22*sin(p.y*31.+p.z*17.+p.x*13.);p+=dir*(w*h*c+smoothstep(.02,.10,in1)*h*w*.45);q=normalize(q+dot(dir,q)*2.*e/(r*r)*w*h*1.4);kD=max(kD,smoothstep(.05,.75,h)*min(1.,.3+w*5.));}`)
     .replace('#include <beginnormal_vertex>',`vec3 p=position,q=normal;float kind=aC.w;kK=kind;kM=aM/255.;kU=uv;kP=vec4(position,fract(iA.z*.137)*(kind<8.||kind>14.5?1.:0.));kC=aC.rgb*aC.rgb/65025.;float taxi=step(999.,iA.z),pic=iA.z-taxi*1000.,lum=dot(iC,vec3(.3,.6,.1));
 if(kind==1.||kind==16.||kind==5.&&taxi<.5){kC*=iC*iC;kM.y=.34*(1.-smoothstep(.55,.8,lum))*smoothstep(.02,.1,lum);}else if(kind==5.)kC=vec3(.015,.21,.15);else if(kind==2.)kM.z=.05+min(iA.w,mod(iA.w,2.))*.8+step(1.9,iA.w)*.07;else if(kind==9.||kind==12.)kM.z+=step(1.9,iA.w)*.45;else if(kind==4.)kU+=vec2(mod(pic,cell.x)*cell.y,-floor(pic/cell.x)*cell.z);else if((kind==6.||kind==14.)&&taxi<.5||kind==19.&&iA.w<1.9)p=vec3(0.,.4,0.);
 if(aW.w>.5){float a=iA.x,c=cos(a),s=sin(a);vec2 r=p.yz-aW.xy;p.yz=aW.xy+vec2(r.x*c-r.y*s,r.x*s+r.y*c);q.yz=vec2(q.y*c-q.z*s,q.y*s+q.z*c);if(aW.w>1.5){a=iA.y;c=cos(a);s=sin(a);r=p.xz-vec2(aW.z,aW.y);p.xz=vec2(aW.z,aW.y)+vec2(r.x*c+r.y*s,-r.x*s+r.y*c);q.xz=vec2(q.x*c+q.z*s,-q.x*s+q.z*c);}}
+kD=0.;kF=abs(iD1.w)<.9&&abs(iD1.w)>abs(iD0.w)?iD1:iD0;if(aW.w<.5){vec3 at=p;dent(iD0,p,q);dent(iD1,p,q);}
 vec3 objectNormal=q;`).replace('#include <begin_vertex>','vec3 transformed=p;');
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+flat varying vec4 kF;varying float kD;
+float shards(vec2 p){vec2 b=floor(p),f=fract(p);float a=9.,c=9.;for(int j=-1;j<2;j++)for(int i=-1;i<2;i++){vec2 g=vec2(float(i),float(j)),o=fract(sin(vec2(dot(b+g,vec2(127.1,311.7)),dot(b+g,vec2(269.5,183.3))))*43758.5);float d=length(g+o-f);if(d<a){c=a;a=d;}else c=min(c,d);}return 1.-smoothstep(.0,.05,c-a);}
 varying vec3 kC;varying vec4 kM;varying vec2 kU;varying vec4 kP;flat varying float kK;uniform sampler2D atlas;vec3 glow;float soil,coat,grain;
 float speck(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
 float cloudy(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(speck(i),speck(i+vec3(1,0,0)),f.x),mix(speck(i+vec3(0,1,0)),speck(i+vec3(1,1,0)),f.x),f.y),mix(mix(speck(i+vec3(0,0,1)),speck(i+vec3(1,0,1)),f.x),mix(speck(i+vec3(0,1,1)),speck(i+vec3(1,1,1)),f.x),f.y),f.z);}`)
@@ -113,9 +118,11 @@ float cloudy(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(m
 soil=0.;${glass?'':`if(kK==16.&&kP.y>1.26)kc=vec3(.72,.7,.62);if(kK==15.)kc=kP.y<.98?vec3(.02,.1,.3):kP.y<1.03?vec3(.75,.5,.08):vec3(.74,.74,.71);
 if(kK<2.||kK==5.||kK==15.||kK==16.||kK==18.){soil=smoothstep(.72,.1,kP.y)*(.35+.65*cloudy(kP.xyz*vec3(5.,9.,5.)+kP.w*40.))*(.3+.9*kP.w);kc=mix(kc,vec3(.13,.105,.08),soil*.62);}
 kc*=.45+.55*smoothstep(.05,.55,ao);`}
-diffuseColor.rgb=kc;glow=kc*kM.z*3.;${glass?'glow=vec3(0.);':''}`)
-    .replace('#include <roughnessmap_fragment>','float roughnessFactor=max(.05,kM.x)+soil*.5;coat*=1.-min(1.,soil*1.5);').replace('#include <metalnessmap_fragment>','float metalnessFactor=kM.y*(1.-soil*.8);').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=glow;')
-    .replace('#include <aomap_fragment>',`float sh=mix(.12,1.,ao);reflectedLight.indirectDiffuse*=sh;reflectedLight.indirectSpecular*=smoothstep(.1,.75,ao);
+float torn=0.,crack=0.;${glass?'':`{float w=abs(kF.w);   // dark panels behind the skin have too few corners to bend: leave them out inside a deep dent
+if(w>.05&&w<.9&&kP.y<1.0&&!(kK==1.||kK==5.||kK==16.||kK==18.)&&max(kc.r,max(kc.g,kc.b))<.09){vec3 e=(kP.xyz-kF.xyz)*(kF.w>0.?vec3(.25,.85,1.):vec3(1.,.85,.25));float R=.26+w*1.7;if(dot(e,e)<R*R)discard;}}`}if(kD>.02){${glass?'crack=max(shards(vec2(kP.x+kP.z,kP.y)*9.),shards(vec2(kP.x+kP.z,kP.y)*24.)*.7*smoothstep(.35,.7,kD))*smoothstep(.1,.35,kD);crack=max(crack,smoothstep(.6,1.,kD)*.3);kc=mix(kc,vec3(.75,.8,.8),crack);':'if(kK<2.||kK==5.||kK==16.||kK==18.){float l=cloudy(kP.xyz*vec3(6.,85.,6.)+3.)*.7+cloudy(kP.xyz*24.)*.3;torn=smoothstep(.74-.24*kD,.79-.24*kD,l)*smoothstep(.12,.55,kD);kc=mix(kc,mix(vec3(.11),vec3(.42,.42,.43),cloudy(kP.xyz*vec3(9.,60.,9.))),torn*.85);coat*=1.-torn;}else if(kK==9.||kK==12.||kK==2.)kc*=1.-.85*smoothstep(.3,.5,kD);'}}
+diffuseColor.rgb=kc;glow=kc*kM.z*3.*(1.-smoothstep(.3,.5,kD));${glass?'glow=vec3(0.);':''}`)
+    .replace('#include <roughnessmap_fragment>','float roughnessFactor=max(.05,kM.x)+soil*.5+torn*.3;coat*=1.-min(1.,soil*1.5);').replace('#include <metalnessmap_fragment>','float metalnessFactor=kM.y*(1.-soil*.8);').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=glow;')
+    .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nif(kD>.04)normal=normalize(normal+(vec3(cloudy(kP.xyz*11.),cloudy(kP.xyz*11.+5.),cloudy(kP.xyz*11.+9.))-.5)*kD*.8);').replace('#include <aomap_fragment>',`float sh=mix(.12,1.,ao);reflectedLight.indirectDiffuse*=sh;reflectedLight.indirectSpecular*=smoothstep(.1,.75,ao);
 {vec3 V=normalize(vViewPosition);float nv=saturate(dot(normal,V));vec4 st=street(reflect(-V,normal));float gl=1.-smoothstep(.15,.6,roughnessFactor);
 if(gl>0.)reflectedLight.indirectSpecular=mix(reflectedLight.indirectSpecular,st.rgb*(material.specularColorBlended+(1.-material.specularColorBlended)*pow(1.-nv,5.)*.8)*smoothstep(.1,.75,ao),st.a*gl);
 if(coat>0.){float F=(.045+.955*pow(1.-nv,5.))*coat*smoothstep(.1,.6,ao);vec3 e=mix(getIBLRadiance(V,normal,.05),st.rgb,st.a);reflectedLight.indirectSpecular+=e*F;reflectedLight.indirectDiffuse*=1.-F;reflectedLight.directDiffuse*=1.-F;
@@ -124,7 +131,7 @@ vec3 L=directionalLights[0].direction,H=normalize(L+V);float nh=saturate(dot(nor
 reflectedLight.directSpecular+=directionalLights[0].color*min(40.,a2/(3.1416*d*d))*.25*F*vis*step(0.,dot(normal,L));
 #endif
 }}`);
-    if(glass)s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`float rim=pow(1.-saturate(abs(dot(normal,normalize(vViewPosition)))),5.);gl_FragColor=vec4(outgoingLight,min(1.,(kM.z>.0?kM.z:.5)+rim*.5));`).replace('#include <premultiplied_alpha_fragment>','')};
+    if(glass)s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`float rim=pow(1.-saturate(abs(dot(normal,normalize(vViewPosition)))),5.);gl_FragColor=vec4(outgoingLight,min(1.,(kM.z>.0?kM.z:.5)+rim*.5+crack*.6));`).replace('#include <premultiplied_alpha_fragment>','')};
   m.customProgramCacheKey=()=>'vehicle'+glass;return m}
 /** Soft dark patch under a vehicle: works without real shadows. Placed like the vehicle, with iA = half width, half length, strength. */
 export function contact(){const g=new THREE.PlaneGeometry(2,2).rotateX(-Math.PI/2);const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4,vertexShader:`attribute vec4 iA;varying vec2 vP;flat varying vec4 vA;void main(){vA=iA;vP=position.xz*(iA.xy+.4);vec4 w=modelMatrix*instanceMatrix*vec4(vP.x,.025,vP.y,1.);gl_Position=projectionMatrix*viewMatrix*w;}`,

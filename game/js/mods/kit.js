@@ -59,7 +59,8 @@ diffuseColor.rgb=kc;glow=kc*kM.z*3.;`)
   m.customProgramCacheKey=()=>'kit'+vertex.length+'_'+head.length;return m}
 /** Instances written afresh each frame: begin(), add(...), end(). */
 export class Flock{
-  constructor(scene,geo,mat,max,{shadow=true,receive=true,depth=null}={}){const m=this.mesh=new THREE.InstancedMesh(geo.clone(),mat,max);m.geometry.userData.keep=true;this.iC=new THREE.InstancedBufferAttribute(new Uint8Array(max*3),3,true);this.iA=new THREE.InstancedBufferAttribute(new Float32Array(max*4),4);m.geometry.setAttribute('iC',this.iC);m.geometry.setAttribute('iA',this.iA);
+  constructor(scene,geo,mat,max,{shadow=true,receive=true,depth=null,dents=false}={}){const m=this.mesh=new THREE.InstancedMesh(geo.clone(),mat,max);m.geometry.userData.keep=true;this.iC=new THREE.InstancedBufferAttribute(new Uint8Array(max*3),3,true);this.iA=new THREE.InstancedBufferAttribute(new Float32Array(max*4),4);m.geometry.setAttribute('iC',this.iC);m.geometry.setAttribute('iA',this.iA);
+    if(dents){this.D=[0,1].map(i=>{const a=new THREE.InstancedBufferAttribute(new Float32Array(max*4),4);a.setUsage(THREE.DynamicDrawUsage);m.geometry.setAttribute('iD'+i,a);return a});this.dirty=new Uint8Array(max)}
     for(const a of[m.instanceMatrix,this.iC,this.iA])a.setUsage(THREE.DynamicDrawUsage);m.castShadow=shadow;m.receiveShadow=receive;m.frustumCulled=false;m.count=0;m.visible=false;if(depth)m.customDepthMaterial=depth;scene.add(m);this.max=max;this.n=0;this.tris=geo.index.count/3}
   begin(){this.n=0}
   /** Place by heading, pitch (nose up) and roll. c: [r,g,b] 0..255 */
@@ -67,6 +68,8 @@ export class Flock{
     // Ry·Rx·Rz
     e[o]=(cy*cr+sy*sp*sr)*s;e[o+1]=cp*sr*s;e[o+2]=(-sy*cr+cy*sp*sr)*s;e[o+3]=0;e[o+4]=(-cy*sr+sy*sp*cr)*s;e[o+5]=cp*cr*s;e[o+6]=(sy*sr+cy*sp*cr)*s;e[o+7]=0;e[o+8]=sy*cp*s;e[o+9]=-sp*s;e[o+10]=cy*cp*s;e[o+11]=0;e[o+12]=x;e[o+13]=y;e[o+14]=z;e[o+15]=1;
     const k=this.iC.array;k[i*3]=c[0];k[i*3+1]=c[1];k[i*3+2]=c[2];const A=this.iA.array;A[i*4]=a0;A[i*4+1]=a1;A[i*4+2]=a2;A[i*4+3]=a3;return true}
+  /** Dents of the one just added: two places on the body with their depth, or nothing. */
+  dent(d){const i=this.n-1,A=this.D;if(!A||!d&&!this.dirty[i])return;for(let k=0;k<8;k++)A[k>>2].array[i*4+(k&3)]=d?d[k]:0;this.dirty[i]=d?1:0;A[0].needsUpdate=A[1].needsUpdate=true}
   end(){const m=this.mesh;m.count=this.n;m.visible=this.n>0;if(this.n)for(const a of[m.instanceMatrix,this.iC,this.iA]){a.clearUpdateRanges();a.addUpdateRange(0,this.n*a.itemSize);a.needsUpdate=true}}
 }
 /** Canvas picture as a texture. */
