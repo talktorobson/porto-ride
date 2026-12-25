@@ -55,23 +55,27 @@ export async function init(G){
     if(G.still){hud.show(true);const h=G.params.get('hud');if(h==='map'||h==='docks'){busy('map');map.show({docks:h==='docks'})}else if(h==='menu'){U.dress();menu.classList.add('on')}else if(h==='find')U.toast(finds.list[0][0],finds.list[0][1],'1 of 60',99);return}
     if(G.params.has('nointro')||G.back){intro.done();start();if(G.lite&&!G.back)U.toast('A lighter city','The full one was too much for this phone.','',7);if(G.back)U.toast('Here is your bike','Your device needed a short break. You are back where you were.','',6)}else{G.mode='intro';intro.fly(start,()=>U.openMap({start:true}));U.begin=d=>{G.ride.dock(d.x,d.z,d.y);intro.skip()}}
   });
-  /** One thumb rides, as in a car with one pedal: hold anywhere on the street to pedal, slide sideways to steer, let go to brake. Tap and hold again at once for fast. Up and down do nothing, so the thumb never runs out of screen. */
-  function touch(){const I=G.ride.input,pad=el('div','thumb','<i class="up">Tap twice and hold: fast</i><i class="down">Let go: brake</i><b class="pedal">Hold to pedal</b>');pad.setAttribute('aria-hidden','true');root.prepend(pad);
-    const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),EDGE=5,FULL=52,AGAIN=300;   // pixels: no steering yet, bars fully turned. Milliseconds between letting go and a second tap that means fast
-    let id=null,x0=0,up=-1e9,seen=false;
+  /** One thumb rides, as in a car with one pedal: hold anywhere on the street to pedal, slide sideways to steer, let go to brake. Tap and hold again at once for fast, three quick taps ring the bell. Up and down do nothing, so the thumb never runs out of screen. */
+  function touch(){const I=G.ride.input,pad=el('div','thumb','<i class="bell">Tap three times: bell</i><i class="up">Tap twice and hold: fast</i><i class="down">Let go: brake</i><b class="pedal">Hold to pedal</b>');pad.setAttribute('aria-hidden','true');root.prepend(pad);
+    const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),EDGE=5,FULL=52,AGAIN=300,TAP=200;   // pixels: no steering yet, bars fully turned. Milliseconds between letting go and a second tap that means fast, and the longest touch that still counts as a tap
+    let id=null,x0=0,up=-1e9,down=0,taps=0,fast=false,held=0,roll=0,seen=false;
     // while standing still the ring waits where the thumb last was, so left and right hands both find it
-    const spot=()=>'thumb'+(innerWidth>innerHeight?'.wide':''),rest=()=>{const wide=innerWidth>innerHeight,[a,b]=store.get(spot(),wide?[.84,.5]:[.5,.68]);pad.style.left=clamp(a*innerWidth,92,innerWidth-92)+'px';pad.style.top=clamp(b*innerHeight,innerHeight*.5,innerHeight-(wide?150:240))+'px'};
-    const free=()=>{if(id===null)return;id=null;I.turn=I.go=I.boost=0;I.ease=1;rest()};
+    const spot=()=>'thumb'+(innerWidth>innerHeight?'.wide':''),rest=()=>{const wide=innerWidth>innerHeight,[a,b]=store.get(spot(),wide?[.84,.5]:[.5,.68]);pad.style.left=clamp(a*innerWidth,92,innerWidth-92)+'px';pad.style.top=clamp(b*innerHeight,innerHeight*.5,innerHeight-(wide?150:240))+'px';pad.classList.toggle('left',parseFloat(pad.style.left)<innerWidth/2)};
+    const free=()=>{if(id===null)return;id=null;I.turn=I.go=I.boost=0;I.ease=roll>0?0:1;rest()};
     U.letGo=free;const c=G.canvas;
-    c.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||G.mode!=='ride'||id!==null)return;root.classList.add('touch');id=e.pointerId;c.setPointerCapture(id);x0=e.clientX;store.set(spot(),[x0/innerWidth,e.clientY/innerHeight]);I.go=1;I.ease=0;I.boost=e.timeStamp-up<AGAIN?1:0});
+    c.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||G.mode!=='ride'||id!==null)return;root.classList.add('touch');id=e.pointerId;c.setPointerCapture(id);x0=e.clientX;store.set(spot(),[x0/innerWidth,e.clientY/innerHeight]);
+      // a quick tap must not shove the bike: full power waits until the thumb stays, and so does setting off from a stop
+      fast=e.timeStamp-up<AGAIN;taps=fast&&up-down<TAP?taps+1:1;down=e.timeStamp;held=roll=0;I.go=Math.abs(G.ride.v)>.5?1:0;I.ease=I.boost=0;
+      if(taps===3){taps=0;fast=false;if(!G.ride.fall)G.emit('bell')}});
     c.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;let dx=e.clientX-x0;
       // past a full turn the middle comes along, so that sliding back answers at once
       if(Math.abs(dx)>FULL){x0+=dx-Math.sign(dx)*FULL;dx=Math.sign(dx)*FULL}
       I.turn=-Math.sign(dx)*clamp((Math.abs(dx)-EDGE)/(FULL-EDGE),0,1)**1.2});
-    for(const k of['pointerup','pointercancel','lostpointercapture'])c.addEventListener(k,e=>{if(e.pointerId!==id)return;if(k==='pointerup')up=e.timeStamp;free()});addEventListener('blur',free);G.on('key',()=>I.ease=0);
+    for(const k of['pointerup','pointercancel','lostpointercapture'])c.addEventListener(k,e=>{if(e.pointerId!==id)return;if(k==='pointerup'){roll=e.timeStamp-down<TAP?AGAIN/1000:0;up=taps?e.timeStamp:-1e9}free()});addEventListener('blur',free);G.on('key',()=>I.ease=roll=0);
     // Safari must not swipe back a page, zoom or show its magnifier under a riding thumb
     c.addEventListener('touchstart',e=>{if(G.mode==='ride'&&e.cancelable)e.preventDefault()},{passive:false});c.addEventListener('contextmenu',e=>{if(G.touch)e.preventDefault()});
     addEventListener('resize',rest);rest();
     // the labels are for a rider who stands still
-    G.tick.push(()=>{const w=id===null&&!G.ride.fall&&Math.abs(G.ride.v)<.3;if(w!==seen){seen=w;pad.classList.toggle('wait',w)}})}
+    G.tick.push(dt=>{if(id!==null){held+=dt;if(held>(taps===1?.1:TAP/1000))I.go=1;if(fast&&held>TAP/1000)I.boost=1}else if(roll>0&&(roll-=dt)<=0)I.ease=1;   // between two taps the bike rolls on
+      const w=(id===null||!I.go)&&!G.ride.fall&&Math.abs(G.ride.v)<.3;if(w!==seen){seen=w;pad.classList.toggle('wait',w)}})}
 }
