@@ -58,6 +58,7 @@ if want("buildings"):
     for r in load("building_part"):
         if r["is_underground"]: continue
         parts.setdefault(r["building_id"],[]).append((r,geom(r["geometry"])))
+    B=[b for b in B if not KNOWN["buildings"].get(b[0]["id"],{}).get("gone")]   # outlines that cover a better one
     cen=np.array([g.centroid.coords[0] if not g.is_empty else (0,0) for _,g in B])
     # Facts about single buildings that the map lacks, by hand: pipeline/known*.json, {"buildings":{map id:{"floors","height","wall","facade_color","roof","roof_color"}},"slabs":[[x,z],..rings],"lawns":[rings]}
     # Heights measured by machine from the air come out low here: this table turns them into storeys, from the 1,856 houses that have both.

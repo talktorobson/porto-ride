@@ -150,6 +150,8 @@ export async function init(G){
   const roofs=G.roofs||[],inside=(R,x,z)=>{let c=false;for(let i=0,j=R.length-1;i<R.length;j=i++){const[a,b]=R[i],[d,e]=R[j];if(b>z!==e>z&&x<(d-a)*(z-b)/(e-b)+a)c=!c}return c},ground=(x,z)=>{for(const r of roofs)if(inside(r.ring,x,z))return r.y;return W.heightAt(x,z)};
   for(const{ring:R}of roofs){for(const q of rows)if(q[1]==='tree'&&inside(R,q[2],q[3]))q[1]='olive';const r=rng(11),got=[],xs=R.map(p=>p[0]),zs=R.map(p=>p[1]),a=Math.min(...xs),b=Math.min(...zs),w=Math.max(...xs)-a,h=Math.max(...zs)-b;for(let i=0;i<900&&got.length<46;i++){const x=a+r()*w,z=b+r()*h;if(!inside(R,x,z)||![[2.4,0],[-2.4,0],[0,2.4],[0,-2.4]].every(d=>inside(R,x+d[0],z+d[1]))||Math.hypot(x+320.2,z+64.4)<9||got.some(q=>Math.hypot(q[0]-x,q[1]-z)<6.6))continue;got.push([x,z]);rows.push([cell(x,z),'olive',x,z])}}
   for(const[x,z]of[[-377.5,-171.5],[-411.5,-176]])rows.push([cell(x,z),'palm',x,z]);
+  // no mapped tree stands in a fountain or a turret built by hand (G.noTrees: x, z, radius)
+  for(const[x,z,d]of G.noTrees||[])for(let i=rows.length;i--;)if(Math.hypot(rows[i][2]-x,rows[i][3]-z)<d)rows.splice(i,1);
   // steep ground nobody mapped is overgrown: brambles, bushes and self-sown trees on the Douro's slopes
   {const e=11,r=rng(77);for(let z=W.z0+e;z<W.z0+W.h-e;z+=e)for(let x=W.x0+e;x<W.x0+W.w-e;x+=e){const X=x+(r()-.5)*e,Z=z+(r()-.5)*e,q=r();const y=W.heightAt(X,Z);if(y<4)continue;const a=W.heightAt(X+6,Z)-y,b=W.heightAt(X,Z+6)-y,g=Math.hypot(a,b)/6;if(g<.27||g>1.1||W.nearestStreet(X,Z,11))continue;rows.push([cell(X,Z),q<.28?'self':'brush',X,Z])}}
   rows.sort((a,b)=>a[0]-b[0]);const n=rows.length,D=new Float32Array(n*8);

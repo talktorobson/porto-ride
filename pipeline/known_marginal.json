@@ -1,0 +1,12 @@
+{"about": "The sea front between the lighthouse and Castelo do Queijo. From open photos, listed in credits/houses.json. Storeys and heights are read by eye, not surveyed.", "lawns": [[[-6511.0, -2457.0], [-6514.4, -2457.4], [-6517.5, -2458.7], [-6520.2, -2460.8], [-6522.3, -2463.5], [-6523.6, -2466.6], [-6524.0, -2470.0], [-6523.6, -2473.4], [-6522.3, -2476.5], [-6520.2, -2479.2], [-6517.5, -2481.3], [-6514.4, -2482.6], [-6511.0, -2483.0]]],
+"buildings":{
+"81324f5c-13b7-4c4b-b1f2-d4881e9c03d4":{"floors": 3, "height": 11.5, "facade_color": "#ebe5c8", "roof": "hipped", "about": "storeys, height and colour from a photo"},
+"0070f163-1f7f-4340-8b69-e17a8d70acd9":{"floors": 3, "height": 11.5, "facade_color": "#d3dde8", "roof": "hipped", "about": "storeys, height and colour from a photo"},
+"a32fc24a-ccf3-4c72-b5f8-7535800854e7":{"floors": 2, "height": 11.0, "facade_color": "#f3edf0", "roof": "flat", "about": "storeys, height and colour from a photo", "wall": "white"},
+"7899ab60-8be9-4dba-a5f8-335836bfd889":{"floors": 5, "height": 16.0, "facade_color": "#ebb5a0", "roof": "flat", "about": "storeys, height and colour from a photo", "wall": "white"},
+"8aa6afed-ece9-4a8f-8af9-429b634445ca":{"floors": 4, "height": 13.0, "facade_color": "#ebd5a8", "roof": "hipped", "about": "storeys, height and colour from a photo", "wall": "white"},
+"dc11b9bd-7799-4fc9-8014-0db12e6951a6":{"floors": 4, "height": 13.0, "facade_color": "#f3edd8", "roof": "hipped", "about": "storeys, height and colour from a photo", "wall": "white"},
+"aff6dd6b-5a20-4ab5-ba47-1b9bb12f0a24":{"floors": 4, "height": 12.5, "facade_color": "#ebddc0", "roof": "hipped", "about": "storeys, height and colour from a photo", "wall": "white"},
+"59fc993e-6c50-4304-9e19-f445819b1eee":{"floors": 4, "height": 14.5, "facade_color": "#5b9db0", "roof": "flat", "about": "storeys, height and colour from a photo", "wall": "white"},
+"4ecdb06a-bc28-4d9b-b4e4-61953e5aad77":{"gone": true}
+}}

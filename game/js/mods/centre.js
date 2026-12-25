@@ -7,9 +7,9 @@ import {clerigos} from './centre/clerigos.js';
 import {carmo,carmelitas,almas,ildefonso,congregados,trindade} from './centre/tiled.js';
 import {se,pillory} from './centre/se.js';
 import {bento,camara,reitoria,bolsa,francisco,ferreira,bolhao,lello,cabido} from './centre/civic.js';
-import {pedro,leoes,cubo,garrett} from './centre/monuments.js';
+import {pedro,leoes,cubo,garrett,joao6,leme} from './centre/monuments.js';
 const at=(x,z,y)=>({a:[x,z],b:[x+1,z],y});
-const LIST=[['pedro',pedro,at(-42.2,-95.2)],['leoes',leoes,at(-395.3,-168.7)],['cubo',cubo,at(-176.3,537.3)],['garrett',garrett,at(11.3,-452.6)],['bento',bento,{open:true}],['camara',camara],['reitoria',reitoria],['bolsa',bolsa],['francisco',francisco],['ferreira',ferreira],['bolhao',bolhao],['lello',lello],['cabido',cabido],['se',se],['pillory',pillory,{a:[-87.9,339.9],b:[-86.9,339.9]}],['clerigos',clerigos],['carmo',carmo],['carmelitas',carmelitas],['almas',almas],['ildefonso',ildefonso],['congregados',congregados],['trindade',trindade]];
+const LIST=[['pedro',pedro,at(-42.2,-95.2)],['leoes',leoes,at(-395.3,-168.7)],['cubo',cubo,at(-176.3,537.3)],['garrett',garrett,at(11.3,-452.6)],['joao6',joao6,at(-6511,-2470)],['leme',leme,{a:[-6213.2,-1684],b:[-6212.8,-1685]}],['bento',bento,{open:true}],['camara',camara],['reitoria',reitoria],['bolsa',bolsa],['francisco',francisco],['ferreira',ferreira],['bolhao',bolhao],['lello',lello],['cabido',cabido],['se',se],['pillory',pillory,{a:[-87.9,339.9],b:[-86.9,339.9]}],['clerigos',clerigos],['carmo',carmo],['carmelitas',carmelitas],['almas',almas],['ildefonso',ildefonso],['congregados',congregados],['trindade',trindade]];
 export async function init(G){
   const {world:W,scene}=G,mat=stoneMaterial(G.tex),near=[],pick=G.params.get('lm')?.split(',');
   const art={},ld=new THREE.TextureLoader,artMat=k=>art[k]??=(()=>{const t=ld.load(big(`assets/centre/${k}.webp`));t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return new THREE.MeshStandardMaterial({map:t,roughness:.28})})();
