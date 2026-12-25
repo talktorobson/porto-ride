@@ -4,7 +4,7 @@ import fs from 'fs';import {serve,launch} from './browser.mjs';
 const out=process.argv[2],T=!!process.env.TOUCH;if(out)fs.mkdirSync(out,{recursive:true});
 const sv=await serve(),b=await launch(),p=await b.newPage({viewport:T?{width:390,height:700}:{width:900,height:500},...(T?{hasTouch:true,isMobile:true}:{})});let bad=0;const check=(w,ok,i='')=>{console.log(ok?'ok  ':'FAIL',w,i);if(!ok)bad++};
 p.on('pageerror',e=>{bad++;console.log('pageerror',e.message,e.stack?.slice(0,400))});p.on('console',m=>{if(m.type()==='error'&&!/404|Failed to load/.test(m.text())){bad++;console.log(m.text().slice(0,600))}});
-await p.goto(sv.url+'?still=1&hud=1&at=-162,577&skip=sound,river,outer,centre,clutter');await p.waitForFunction('window.__ready&&G.drama',null,{timeout:170000});
+await p.goto(sv.url+'?still=1&hud=1&bike='+(process.env.BIKE||'classic')+'&at=-162,577&skip=sound,river,outer,centre,clutter');await p.waitForFunction('window.__ready&&G.drama',null,{timeout:170000});
 await p.evaluate(()=>{const R=G.ride,C=G.camera;G.drama.hold=true;G.mode='ride';G.bad=[];
   G.run=(s,until)=>{for(let t=0;t<s;t+=1/30){const dt=1/30*(G.pace||1);G.time+=dt;R.update(dt);for(const f of G.tick)f(dt,G);R.camera(C,dt);C.updateMatrixWorld();for(const f of G.late)f(dt,G);
     if(R.fall?.staged&&!(G.drama.phase==='mount')){const c=C.position;if(G.world.collide(c.x,c.z,c.y,.12).hit||c.y<G.world.surfaceAt(c.x,c.z,c.y).y+.1||G.obstacles.some(o=>o.o?.n!=='scooter'&&Math.hypot(c.x-o.x,c.z-o.z)<o.r-.1&&c.y<o.y+1.3&&c.y>o.y))G.bad.push([G.drama.phase,+t.toFixed(1)])}if(until?.())return t}return s};

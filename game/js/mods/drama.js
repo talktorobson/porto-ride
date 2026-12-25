@@ -1,10 +1,10 @@
 // After a hard fall the picture leaves the rider's eyes: a camera goes round the scene until the player taps twice, then the rider gets up, says something dry and rides on.
-// G.me is the rider seen from outside, one of the people of js/mods/people.js in an olive jacket. G.drama.on while the scene lasts, G.pace slows the world for the moment of the fall.
+// G.me is the rider seen from outside, the person who belongs to the chosen bike (hire in js/mods/people.js). G.drama.on while the scene lasts, G.pace slows the world for the moment of the fall.
 import * as THREE from 'three';
 import {clamp,lerp,smooth} from '../lib.js';
 import * as L from '../lines.js';
 import {el} from './ui/shell.js';
-const CAR=/bus|van|cargo|t2|tram|metro|cab/,OLIVE=[.047,.069,.052],bend=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
+const CAR=/bus|van|cargo|t2|tram|metro|cab/,bend=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 /** How a body gets up: what it does, how long that takes, how long it stays so. The worse the fall, the longer. */
 export const UP={light:[['sit',.8,.15],['crouch',.7,.1],['up',.8,.1,'say']],mid:[['sit',1.2,1],['crouch',1.1,.7,'say'],['up',1.3,.3]],
   bad:[['sit',1.4,.5],['back',.7,1.5],['sit',1.7,1.6,'say'],['crouch',1.4,.6],['sit',.8,.9],['crouch',1.3,.8],['up',1.9,.5]]};
@@ -17,9 +17,9 @@ export async function init(G){
   const film=on=>{if(!box&&G.ui?.root){box=el('div','film','<i></i><i></i><p class="tap" role="status"></p><p class="words"></p>');G.ui.root.append(box);hint=box.querySelector('.tap');words=box.querySelector('.words')}if(!box)return;G.ui.root.classList.toggle('filming',on);if(!on){hint.classList.remove('on');words.classList.remove('on')}};
   const ask=on=>{if(!hint)return;if(on)hint.textContent=G.touch?'Tap twice to get up':'Click twice or press Space to get up';hint.classList.toggle('on',on)};
   const say=k=>{if(!L.RIDER?.[k])return;const text=L.line(k,Math.random,L.RIDER),me=G.me;G.emit('say',{text,kind:'rider',by:me,x:me.x,y:me.y+1.6,z:me.z});api.said=text;
-    const voiced=G.sound&&!G.sound.muted&&G.sound.context?.state==='running'&&Object.values(G.voices?.list||{}).some(v=>v.rider&&v.lines[text]);if(!voiced){film(api.on);if(words){words.textContent=text;words.classList.add('on');wordsT=2.4+text.length*.05}}};
+    const voiced=G.sound&&!G.sound.muted&&G.sound.context?.state==='running'&&Object.values(G.voices?.list||{}).some(v=>v.rider&&(v.rider===true||v.rider===G.bike?.kind)&&v.lines[text]);if(!voiced){film(api.on);if(words){words.textContent=text;words.classList.add('on');wordsT=2.4+text.length*.05}}};
   // ---- the rider's body
-  const body=()=>{if(G.me)return G.me;const C=G.crew,av=C.cast.includes(12)?12:C.cast[0],k=C.men[av],m=k.mean[0];return G.me={rider:true,av,w:k.woman,old:k.old,sc:.955,top:[...OLIVE.map(c=>c/m),.93],bot:[0,0,0,0],clip:null,ct:0,wk:0,look:0,pose:0,x:0,y:0,z:0,yaw:0,v:0}};
+  const body=()=>{if(G.me)return G.me;const C=G.crew,av=C.men[C.rider]?C.rider:C.cast.includes(12)?12:C.cast[0],k=C.men[av];return G.me={rider:true,av,w:k.woman,old:k.old,sc:k.size||.955,top:[0,0,0,0],bot:[0,0,0,0],clip:null,ct:0,wk:0,look:0,pose:0,x:0,y:0,z:0,yaw:0,v:0}};
   function begin(e){due=null;const f=ride.fall,me=body(),fx=-Math.sin(ride.yaw),fz=-Math.cos(ride.yaw),lv=level(e.speed);
     Object.assign(me,{x:P.x,y:G.crew.floor(P.x,P.z,P.y),z:P.z,yaw:ride.yaw,v:0,wk:0,hurt:0,fl:0,bend:0,sway:0,act:null,lx:undefined,lz:undefined,rs:undefined,dt:0});
     // head and shoulders go on, the feet stay behind; against a wall there is nowhere to go
