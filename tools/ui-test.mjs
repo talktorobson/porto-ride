@@ -6,7 +6,8 @@ const p=await b.newPage({viewport:{width:760,height:480}}),errors=[];p.on('pagee
 let bad=0;const check=(name,ok,info='')=>{console.log(ok?'ok  ':'FAIL',name,info);if(!ok)bad++},shot=n=>p.screenshot({path:`${out}/${n}.jpg`,type:'jpeg',quality:86});
 try{
   await drawLess(p);await p.goto(`${sv.url}?nointro&${process.env.Q||'only=ui'}`);await p.waitForFunction("window.G&&G.mode==='ride'&&G.ui.hud&&G.ui.atlas.pictures");
-  const near=(await p.evaluate('G.ride.dist'));await p.locator('#view').click({position:{x:380,y:200}});await p.keyboard.down('KeyW');await p.waitForFunction(d=>G.ride.dist>d+4,near);await p.keyboard.up('KeyW');check('pedals',true);
+  const guide=on=>p.waitForFunction(on=>(+getComputedStyle(document.querySelector('.guide')).opacity>.9)===on,on);await guide(true);check('keys shown while standing',await p.evaluate("(r=>r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight)(document.querySelector('.guide').getBoundingClientRect())&&!document.querySelector('.hints')"));await shot('guide');
+  const near=(await p.evaluate('G.ride.dist'));await p.locator('#view').click({position:{x:380,y:200}});await p.keyboard.down('KeyW');await p.waitForFunction(d=>G.ride.dist>d+4,near);await guide(false);check('keys gone while riding',true);await p.keyboard.up('KeyW');check('pedals',true);await p.keyboard.down('KeyS');await p.waitForFunction('Math.abs(G.ride.v)<.3');await p.keyboard.up('KeyS');await guide(true);check('keys back at every stop',true);
   check('street name',await p.evaluate("document.querySelector('.street').textContent.length>2"),await p.evaluate("document.querySelector('.street').textContent+', '+document.querySelector('.at').textContent"));
   await p.keyboard.press('KeyM');await p.waitForFunction("G.mode==='map'");check('map opens',true);
   await p.locator('.find input').fill('santa catarina');const first=await p.locator('.list button b').first().textContent();check('search',/Santa Catarina/.test(first),first);
