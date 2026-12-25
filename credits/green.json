@@ -1,0 +1,86 @@
+[
+ {
+  "name": "Japanese Sycamore",
+  "by": "Charlotte Baglioni",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/japanese_sycamore",
+  "changes": "Colour map only, reduced to 512 px, a layer of game/assets/green/leaves_c.webp, more contrast"
+ },
+ {
+  "name": "Bark Brown 02",
+  "by": "Rob Tuytel",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/bark_brown_02",
+  "changes": "Colour map only, reduced to 512 px, a layer of game/assets/green/leaves_c.webp"
+ },
+ {
+  "name": "Pine Bark",
+  "by": "Dimitrios Savva",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/pine_bark",
+  "changes": "Colour map only, reduced to 512 px, a layer of game/assets/green/leaves_c.webp"
+ },
+ {
+  "name": "Palm Tree Bark",
+  "by": "Dimitrios Savva, Rico Cilliers",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/palm_tree_bark",
+  "changes": "Colour map only, reduced to 512 px, a layer of game/assets/green/leaves_c.webp"
+ },
+ {
+  "name": "Island Tree 01",
+  "by": "Rob Tuytel, Rico Cilliers",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/island_tree_01",
+  "changes": "Single leaves cut from its picture, recoloured, set on modelled twigs and rendered into game/assets/green/leaves_*.webp"
+ },
+ {
+  "name": "Shrub 01",
+  "by": "Rico Cilliers",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/shrub_01",
+  "changes": "Single leaves cut from its picture, recoloured, set on modelled twigs and rendered into game/assets/green/leaves_*.webp"
+ },
+ {
+  "name": "Shrub 02",
+  "by": "Rico Cilliers",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/shrub_02",
+  "changes": "Single leaves cut from its picture, recoloured, set on modelled twigs and rendered into game/assets/green/leaves_*.webp"
+ },
+ {
+  "name": "Shrub 03",
+  "by": "Rico Cilliers",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/shrub_03",
+  "changes": "Single leaves cut from its picture, recoloured, set on modelled twigs and rendered into game/assets/green/leaves_*.webp; also cut to the outline of a plane leaf"
+ },
+ {
+  "name": "Shrub 04",
+  "by": "Rico Cilliers",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/shrub_04",
+  "changes": "Single leaves cut from its picture, recoloured, set on modelled twigs and rendered into game/assets/green/leaves_*.webp"
+ },
+ {
+  "name": "Tree Small 02",
+  "by": "Rico Cilliers",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/tree_small_02",
+  "changes": "Single leaves cut from its picture, recoloured, set on modelled twigs and rendered into game/assets/green/leaves_*.webp"
+ },
+ {
+  "name": "Pine Tree 01",
+  "by": "Rob Tuytel, Rico Cilliers",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/pine_tree_01",
+  "changes": "One needle twig cut from its picture, gathered into boughs and rendered into game/assets/green/leaves_*.webp"
+ },
+ {
+  "name": "Grass Medium 01",
+  "by": "Rob Tuytel, Rico Cilliers",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/grass_medium_01",
+  "changes": "Tufts cut from its picture, layered into game/assets/green/leaves_c.webp"
+ }
+]

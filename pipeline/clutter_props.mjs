@@ -1,0 +1,19 @@
+import {NodeIO} from './nm/node_modules/@gltf-transform/core/dist/index.js';import {MeshoptSimplifier as S} from './nm/node_modules/meshoptimizer/index.js';import fs from 'fs';
+await S.ready;const io=new NodeIO();
+// name, model, [node regex], triangles wanted, metal
+const L=[['table','outdoor_table_chair_set_01','table$',520,.0],['chair','outdoor_table_chair_set_01','chair_01',560,0],['mono','plastic_monobloc_chair_01','.',520,0],['carton','cardboard_box_01','.',160,0],['box1','planter_box_01','.',420,0],['box3','planter_box_03','.',520,0],['can','metal_trash_can','^metal_trash_can($|_handle|_lid)',520,.6],['crate','plastic_crate_02','.',520,0],['bag','trashbag','.',420,0],['cement','cement_bag','.',260,0],['barrier','concrete_road_barrier_02','.',420,0],['utility','utility_box_01','.',360,.3],['cover','water_manhole_cover','.',360,.6],['barrel','wine_barrel_01','.',520,0],['chest','wooden_crate_02','crate$',420,0],['rock','rock_07','.',240,0],['table_low','outdoor_table_chair_set_01','table$',110,0,0],['chair_low','outdoor_table_chair_set_01','chair_01',150,0,1],['mono_low','plastic_monobloc_chair_01','.',130,0,2]];
+const out=[];for(const [i0,[n,m,re,want,metal,cell]] of L.entries()){const i=cell??i0,d=await io.read(`/tmp/clut/src/${m}/m.gltf`),P=[],N=[],U=[],I=[];let img=null;
+  for(const nd of d.getRoot().listNodes()){const me=nd.getMesh();if(!me||!new RegExp(re).test(nd.getName()))continue;const M=nd.getWorldMatrix();for(const p of me.listPrimitives()){const a=p.getAttribute('POSITION'),b=p.getAttribute('NORMAL'),u=p.getAttribute('TEXCOORD_0'),ix=p.getIndices(),o=P.length/3,v=[];const mt=p.getMaterial();const ts=mt.getBaseColorTexture()?.getURI();img??=ts;if(ts!==img)console.log(n,'other texture',ts,ix.getCount()/3);
+      for(let k=0;k<a.getCount();k++){a.getElement(k,v);let[x,y,z]=v;if(n==='can'&&/lid/.test(nd.getName())){/* lid lies beside the can: put it on top */ P.push(x+.5,y+.93,z)}else P.push(M[0]*x+M[4]*y+M[8]*z+M[12],M[1]*x+M[5]*y+M[9]*z+M[13],M[2]*x+M[6]*y+M[10]*z+M[14]);b.getElement(k,v);[x,y,z]=v;N.push(M[0]*x+M[4]*y+M[8]*z,M[1]*x+M[5]*y+M[9]*z,M[2]*x+M[6]*y+M[10]*z);u.getElement(k,v);U.push(v[0],v[1])}
+      for(let k=0;k<ix.getCount();k++)I.push(ix.getScalar(k)+o)}}
+  let mi=[1e9,1e9,1e9],ma=[-1e9,-1e9,-1e9];for(let k=0;k<P.length;k++){mi[k%3]=Math.min(mi[k%3],P[k]);ma[k%3]=Math.max(ma[k%3],P[k])}
+  const cx=(mi[0]+ma[0])/2,cz=(mi[2]+ma[2])/2;for(let k=0;k<P.length;k+=3){P[k]-=cx;P[k+2]-=cz;if(n==='rock')P[k+1]-=0}
+  const pos=new Float32Array(P),at=new Float32Array(P.length/3*5);for(let k=0;k<P.length/3;k++){at[k*5]=N[k*3];at[k*5+1]=N[k*3+1];at[k*5+2]=N[k*3+2];at[k*5+3]=U[k*2];at[k*5+4]=U[k*2+1]}
+  let idx=new Uint32Array(I);let[r,e]=S.simplifyWithAttributes(idx,pos,3,at,5,[.25,.25,.25,1,1],null,want*3,.2,['Prune','Permissive']);let how='attr';
+  if(r.length>want*3*1.25){[r,e]=S.simplifyWithAttributes(idx,pos,3,at,5,[.05,.05,.05,.3,.3],null,want*3,1,['Prune','Permissive']);how='loose'}
+  if(r.length>want*3*1.5||n.endsWith('_low')&&r.length>want*3*1.2){[r,e]=S.simplifySloppy(idx,pos,3,null,want*3,.1);how='sloppy'}
+  const map=new Map,vi=[],ri=[];for(const k of r){let q=map.get(k);if(q===undefined){q=vi.length;map.set(k,q);vi.push(k)}ri.push(q)}
+  let um=[9,9],uM=[-9,-9];for(const k of vi){for(let c=0;c<2;c++){um[c]=Math.min(um[c],U[k*2+c]);uM[c]=Math.max(uM[c],U[k*2+c])}}
+  console.log(n,I.length/3,'->',r.length/3,how,'err',e.toFixed(4),'verts',vi.length,'uv',um.map(v=>v.toFixed(2)),uM.map(v=>v.toFixed(2)),'size',ma.map((v,c)=>(v-mi[c]).toFixed(2)).join(),img);
+  out.push({n,i,metal,img:`/tmp/clut/src/${m}/${img}`,p:vi.flatMap(k=>[pos[k*3],pos[k*3+1],pos[k*3+2]]),nn:vi.flatMap(k=>{const l=Math.hypot(N[k*3],N[k*3+1],N[k*3+2])||1;return[N[k*3]/l,N[k*3+1]/l,N[k*3+2]/l]}),u:vi.flatMap(k=>[U[k*2],U[k*2+1]]),ix:ri})}
+fs.writeFileSync('/tmp/clut/props_raw.json',JSON.stringify(out));

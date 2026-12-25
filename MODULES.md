@@ -1,0 +1,33 @@
+# Ride a bike through Porto: how the pieces fit
+
+Goal: a first person 3D bike ride through the real Porto, matching https://bikenyc.netlify.app in quality and charm. Plain ES modules, three.js 0.188 (WebGL2) from `game/lib`, no build step, no network beyond own files. `import * as THREE from 'three'` works in page code. Look at `game/js/*.js` first: they are short. `game/js/main.js` starts everything.
+
+## Coordinates
+Metres. x east, z south, y up (sea level is y=1 as `world.level`). Origin near São Bento station. From latitude and longitude: `x=(lon+8.6109)*83820`, `z=-(lat-41.1456)*111132`. Heading `yaw`: 0 looks north (−z), forward = (−sin yaw, −cos yaw), positive turns left (west).
+The world is x −8000..4000, z −5000..2000.
+
+## A module
+One file `game/js/mods/<name>.js`, `export async function init(G)`. It is already listed in `modules.js`. Own only your files (plus assets under `game/assets/<name>/`); do NOT edit core files (`main, city, world, ride, stream, materials, style`, workers, index.html). If a core change is really needed, describe it in your final message. Other agents are writing the other modules right now: never touch or revert their files.
+
+`G`: `THREE, scene, camera, renderer, canvas, params, still` (true in screenshots: no animation loop, about 60 frames then one picture), `touch`, `time`, `mode` ('load' | 'intro' | 'ride' | 'map' | 'pause'), `tick[]` functions `(dt,G)` each frame before the camera, `late[]` after it, `on(event,fn)`/`emit`, `ride` (pos Vector3, yaw, v, speed, steer, lean, crank, wheel, grade, surface, input{go,brake,turn,boost}, `dock(x,z)`, `place(x,z,yaw,y)`), `sunDir`, `sun`, `mat{building,concrete,stone,tar,water,quay,strip}`, `tex{gC,gN,wC,wN}` (array textures), `freeCamera` (set true to drive the camera yourself), `focus` (Vector3 to stream around).
+Events: progress(0..1), ready, key(code), crash{speed}, land, edge, frame, fail.
+
+`G.world`: `heightAt(x,z)`, `surfaceAt(x,z,y)`→{y,deck}, `maskAt(x,z)`→{road,paved,green,cobble,bike,sand} signed metres (null when far), `nearestStreet(x,z,max,{named,ride,y})`→{name,cls,x,z,y,dx,dz,w,dist,seg}, `addWall(ax,az,bx,bz,y0,y1)`, `addPost(x,z,r,y0,y1)`, `addDeck(ax,ay,az,bx,by,bz,halfWidth)` (rideable strip), `net` (street graph: off, px, pz, py, cls, name, names, w, fl, lv; classes in net.classes), `rails`, `props` (mapped trees, lamps, benches…: uint16 pairs ×scale +x0/z0), `index.named` ([name,x,z] of 2000+ named buildings). `G.hideAt(x,z)` in init removes the plain building at that point so a model can stand there. `G.houses` (loaded near the rider) lists footprints with walls: ef 0 party wall, 1 yard, 2 street front.
+`js/style.js`: `houseStyle`, `wallGrid`, `splitWall` say exactly where the shader paints windows, so geometry can sit on them.
+
+`G.streams.add({name,size,radius,build(cx,cz,x,z,size)→Object3D|null|Promise, dispose?})` builds squares near the rider and disposes them. Geometry disposed automatically unless `geometry.userData.keep`. `stream.js` has `Mesher` (box, quad, v → geometry()).
+
+## Budget (whole page: 60 fps on a laptop)
+Merge or instance. Your module: at most about 40 draw calls and 400k triangles in view, near details within about 90–160 m only, nothing over 3 ms per frame, build steps under 8 ms each. Downloads of your module under 1.5 MB (JPG, PNG or WebP only, never AVIF; GLB fine). No per-frame allocation. Shadow casting only where it shows.
+
+## Look
+Late golden afternoon, sun in the south-west. Real Porto: grey granite, azulejo, narrow tall houses, wrought iron, terracotta. Materials: MeshStandardMaterial; physically plausible roughness. Names on shops, restaurants, supermarkets, lodges and boats are the REAL ones (the user asked for it), written as plain lettering in fitting type and colours; never copy a logo drawing or a trademarked emblem. No emoji. Text in the game: English with Portuguese flavour, never use "—", "–", " - ", ";" or "•" in visible text.
+
+## Free assets
+Poly Haven (CC0) is reachable: `https://api.polyhaven.com/assets?t=models|textures`, `https://api.polyhaven.com/files/<id>`; `pipeline/ph.py` shows how. Resize hard. npm, PyPI and GitHub are reachable. Only CC0, CC BY, MIT, OFL or similar, from the official source. Write every asset used (name, author, licence, link, changes) to `credits/<module>.json` as a list of {name,by,licence,url,changes}. Procedural geometry and canvas textures are often better than hunting.
+
+## Looking at it
+`node tools/shot.mjs /tmp/you/a.jpg "at=-220,100&only=yourmodule" 900 560` renders a still in about 5 seconds (prints errors, triangles, calls). Query: `at=x,z[,height]` stand on the nearest street, `rev` face back, or `x=&z=&yaw=&pitch=&up=metres above ground` (or `y=`) for a free camera, `only=` / `skip=` modules, `EVAL='js expression'` env prints a value. `tools/sheet.sh out.jpg "q1" "q2" …` for several side by side. Look at your pictures critically with the Read tool, compare with what you know of the real place, and iterate until it looks good: aim for the quality of a finished game, not a sketch. Delete nothing of others. Keep your final message under 200 words: what exists, known gaps, any core change you need.
+
+## Real places
+`game/world/places.json` (pipeline/09_places.py): {trades, list:[[x,z,nx,nz,width,trade,name,size]], loose:[[x,z,trade,name]]}. x,z is the middle of a real shop front on a street wall of the houses in houses.json, nx,nz points to the street, width in metres, size 2 supermarket, 1 chain, 0 the rest. `loose` ones found no ordinary house wall (kiosks, market halls, buildings replaced by landmarks).

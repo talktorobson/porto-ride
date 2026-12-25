@@ -1,0 +1,86 @@
+// Where the boats of the Douro lie and which way they go: landing stages, moorings that keep clear of quays and of each other, nested lanes with traffic on the right, short trips along the quays and the crossing.
+import {rng,clamp} from '../../lib.js';
+import {SAILS,nameNo} from './boats.js';
+/** Half beam, half length, how deep, how high (metres). */
+export const SIZE={rabelo:[2.3,9.2,-.5,10.7],tour:[2.35,9.2,-.45,5.6],cruise:[3,15.2,-.6,6.8],hotel:[5.9,40.4,-.8,7.6],yacht:[1.75,5.6,-.5,14],sail:[2.4,5.6,-.5,14],motor:[2.05,7.1,-.4,5.2],rib:[1.6,4.6,-.35,2.2],taxi:[1.65,5.1,-.35,2.7],kayak:[1.25,2.1,0,1.2],sup:[.6,1.6,0,1.9],eight:[3.7,8.8,0,1.3],launch:[1.65,5.6,-.4,4.4],fish:[1.25,3.6,-.3,3.5],stage:[1.75,6.05,-3,3.6],container:[15.2,96,-3,38],tanker:[14.2,87,-3,31],liner:[16,121,-3,47]};
+const HULLS=[[28,88,140],[178,40,34],[40,110,72],[214,160,40],[232,228,216],[30,50,90],[120,30,40],[70,130,150]];
+export function* fleet(G){
+  const W=G.world,S=W.shore,sea=W.level,r=rng(31),boats=[],gangs=[],WHITE=[240,239,233];
+  // ---- distance to the mapped shore, from a grid of its pieces
+  const Q=48,grid=new Map();for(let k=0;k<S.off.length-1;k++)for(let i=S.off[k];i<S.off[k+1]-1;i++){const p=[S.p[i*2],S.p[i*2+1],S.p[i*2+2],S.p[i*2+3]];for(let a=Math.floor(Math.min(p[0],p[2])/Q);a<=Math.floor(Math.max(p[0],p[2])/Q);a++)for(let b=Math.floor(Math.min(p[1],p[3])/Q);b<=Math.floor(Math.max(p[1],p[3])/Q);b++){const q=a*8192+b;let l=grid.get(q);if(!l)grid.set(q,l=[]);l.push(p)}}
+  const shore=(x,z)=>{let d=Q*Q*4;const ca=Math.floor(x/Q),cb=Math.floor(z/Q);for(let a=ca-2;a<=ca+2;a++)for(let b=cb-2;b<=cb+2;b++)for(const q of grid.get(a*8192+b)||[]){const dx=q[2]-q[0],dz=q[3]-q[1],t=clamp(((x-q[0])*dx+(z-q[1])*dz)/(dx*dx+dz*dz||1),0,1),ex=q[0]+dx*t-x,ez=q[1]+dz*t-z;d=Math.min(d,ex*ex+ez*ez)}return Math.sqrt(d)};
+  yield;
+  // ---- the fairway: middle and width of the water every 20 m, smoothed
+  const X0=-5200,ST=20,N=Math.round((2400-X0)/ST),mz=new Float32Array(N+1),wd=new Float32Array(N+1),CH=[[-5200,60],[-4900,20],[-4400,80],[-3900,95],[-3500,60],[-3150,-80],[-2950,-110]];
+  for(let i=0;i<=N;i++){const x=X0+i*ST;if(x<-2950){let j=0;while(j<CH.length-2&&CH[j+1][0]<x)j++;const a=CH[j],b=CH[j+1];mz[i]=a[1]+(b[1]-a[1])*clamp((x-a[0])/(b[0]-a[0]),0,1);wd[i]=230;continue}let a=null,b=null,best=0,m=null;for(let z=-420;z<1250;z+=6){if(W.heightAt(x,z)<sea-.8){if(a===null)a=z;b=z}else if(a!==null){if(b-a>best){best=b-a;m=(a+b)/2}a=null}}mz[i]=m??mz[i-1];wd[i]=best;if(i%40===0)yield}
+  const smooth=(A,n)=>{for(let k=0;k<n;k++){let p=A[0];for(let i=1;i<N;i++){const v=(p+A[i]*2+A[i+1])/4;p=A[i];A[i]=v}}};{const c=wd.slice();for(let i=0;i<=N;i++)for(let j=-6;j<=6;j++)wd[i]=Math.min(wd[i],c[clamp(i+j,0,N)])}smooth(mz,30);smooth(wd,30);
+  const tab=(A,x)=>{const f=clamp((x-X0)/ST,0,N-.001),i=f|0;return A[i]+(A[i+1]-A[i])*(f-i)},mid=x=>tab(mz,x),squeeze=x=>clamp((tab(wd,x)/2-30)/60,.35,1);
+  yield;
+  // ---- the bank: from midstream towards it until the shore is d metres away
+  const bank=(x,south,d)=>{const s=south?1:-1;let z=mid(x);for(let n=0;n<400;n++){const g=shore(x,z)-d;if(g<.05||W.heightAt(x,z+s*2)>sea-.4)return z;z+=s*Math.max(.25,Math.min(g*.95,12))}return null};
+  const EDGE=2.6; // the quay wall stands this far out from the mapped shore
+  const meets=(a,b,e)=>{const dx=b.x-a.x,dz=b.z-a.z;for(const q of[a,b]){const s=Math.sin(q.yaw),c=Math.cos(q.yaw);for(const[ux,uz]of[[c,-s],[s,c]]){const f=o=>Math.abs(Math.cos(o.yaw)*ux-Math.sin(o.yaw)*uz)*o.hw+Math.abs(Math.sin(o.yaw)*ux+Math.cos(o.yaw)*uz)*o.hl;if(Math.abs(dx*ux+dz*uz)>f(a)+f(b)+e)return false}}return true};
+  const free=(b,gap)=>{const s=Math.sin(b.yaw),c=Math.cos(b.yaw),n=Math.max(1,Math.ceil(b.hl/4));for(let i=-n;i<=n;i++)for(const u of[-1,0,1]){const v=i/n*b.hl,x=b.x+u*b.hw*c+v*s,z=b.z-u*b.hw*s+v*c;if(W.heightAt(x,z)>sea-.75||shore(x,z)<EDGE+gap)return false}return!boats.some(o=>Math.abs(o.x-b.x)<b.hl+o.hl+2&&Math.abs(o.z-b.z)<b.hl+o.hl+2&&meets(b,o,o.n==='stage'||b.n==='stage'?.12:.5))};
+  const make=(n,x,z,yaw,o={})=>{const s=SIZE[n];return{n,x,z,yaw,hw:s[0],hl:s[1],low:s[2],top:s[3],ph:r()*6,c:WHITE,pic:0,nm:0,set:0,...o}};
+  /** Lay a boat along the bank, gap metres off the wall, moving out until nothing touches. flip turns the bow downstream. */
+  function along(n,x,south,gap,o={}){const s=SIZE[n],L=s[1]*.8,f=n==='rabelo'?3.9-s[0]:0;for(let k=0;k<(o.tries??14);k++){const d=EDGE+gap+s[0]+f+k*.6,z=bank(x,south,d);if(z===null)return null;const a=bank(x-L,south,d),b=bank(x+L,south,d);if(a===null||b===null||Math.abs(a-b)>L*1.6)return null;let yaw=Math.atan2(-2*L,-(b-a));const zz=south?Math.min(z,(a+b)/2):Math.max(z,(a+b)/2);if(o.flip)yaw+=Math.PI;const q=make(n,x,zz,yaw,o);if(f)q.hw=3.7;if(free(q,Math.max(.3,gap*.6))){boats.push(q);return q}}return null}
+  /** A row of floating stages beside the quay with a gangway up to it. Returns them; `out` is the river side. */
+  function landing(x,south,n=2,gap=3.4){const l=[];for(let i=0;i<n;i++){const b=along('stage',x+(i-(n-1)/2)*12.2,south,gap,{tries:9});if(b)l.push(b)}
+    if(!l.length)return l;for(const b of l){const s=Math.sin(b.yaw),c=Math.cos(b.yaw);/* +x of the stage is the land side */if((south?1:-1)*(-s)<0){b.yaw+=Math.PI}}
+    const b=l[0],s=Math.sin(b.yaw),c=Math.cos(b.yaw),nx=c,nz=-s,ax=b.x+nx*1.1-s*3.5,az=b.z+nz*1.1-c*3.5;let p=1.5;while(p<12&&shore(ax+nx*p,az+nz*p)>EDGE-.5)p+=.2;const y=clamp(W.heightAt(ax+nx*(p+5),az+nz*(p+5)),3.4,6.5),dy=y+.1-sea-.6,h=Math.sqrt(Math.max(1,100-dy*dy)),lat=Math.sqrt(Math.max(0,h*h-p*p)),ex=ax+nx*p+s*lat,ez=az+nz*p+c*lat;gangs.push({x:(ax+ex)/2,y:sea+.62+dy/2,z:(az+ez)/2,yaw:Math.atan2(ax-ex,az-ez),p:Math.asin(clamp(dy/10,-1,1))});return l}
+  const pick=l=>l[r()*l.length|0],tours=[0,1,2,3,4,5,6,7],paint=()=>pick([[110,64,34],[92,48,26],[40,78,110],[128,40,34],[58,92,66]]);
+  const moor=(n,x,s,gap,o)=>along(n,x,s,gap,{flip:r()<.5,...o});
+  // ---- landing stages where the map has them, with tour boats alongside
+  const at={};for(const[k,x,s,n]of[['ribeira',-188,0,3],['estiva',-226,0,1],['guindais',-124,0,2],['bridge',-38,0,2],['home',-336,0,2],['alf',-495,0,1],['mass',-655,0,2],['gaia',-212,1,2],['choupelo',-330,1,2],['telef',-377,1,1],['luiz',12,1,2],['ouro',-3050,0,2],['afurada',-2990,1,1]]){at[k]=landing(x,!!s,n,k==='afurada'?7:3.4);yield}
+  const beside=(b,n,o={},dz=0,gap=.35)=>{if(!b)return null;const s=Math.sin(b.yaw),c=Math.cos(b.yaw),d=SIZE.stage[0]-.1+gap+SIZE[n][0],q=make(n,b.x-c*d+s*dz,b.z+s*d+c*dz,b.yaw+(o.flip?Math.PI:0),{moored:1,...o});if(!free(q,0))return null;boats.push(q);return q};
+  beside(at.ribeira[2],'cruise',{c:[24,48,79],nm:0},0);beside(at.ribeira[0],'tour',{c:paint(),nm:1},-3);beside(at.guindais[1],'tour',{c:paint(),nm:2},0);beside(at.guindais[0],'tour',{c:paint(),nm:6},-6.5);beside(at.bridge[0],'tour',{c:paint(),nm:3,flip:1},0);beside(at.bridge[1],'rib',{c:[214,86,30],nm:16},2);beside(at.luiz[0],'cruise',{c:[140,34,30],nm:5},0);beside(at.telef[0],'tour',{c:paint(),nm:7},0);beside(at.mass[0],'cruise',{c:[30,84,110],nm:4},0);beside(at.alf[0],'rib',{c:[214,86,30],nm:16},0);yield;
+  // ---- hotel ships at Cais de Gaia and before the customs house
+  let h=8;for(const[x,s]of[[-452,1],[-538,1],[-626,1],[-815,0],[-905,0]]){along('hotel',x,!!s,2.2,{c:pick([[240,239,233],[26,46,78],[30,60,96]]),nm:h++,flip:h&1,tries:26});yield}
+  // ---- rabelos of the port houses along Gaia, most with the sail rolled up
+  let sailNo=0;for(let x=-66;x>-440;x-=22.5){const set=[2,6,11].includes(sailNo);along('rabelo',x,true,1.2,{set:set?1:0,pic:sailNo++%8,flip:r()<.5,sail:set,tries:4})}yield;
+  for(const x of[-72,-272,-300,-378,-402,-426,-450])along('rabelo',x,false,1.2,{pic:sailNo++%8,set:x===-402?1:0,sail:x===-402,tries:4});for(const x of[-560,-590,-700])moor(r()<.5?'yacht':'motor',x,false,1,{c:pick(HULLS)});for(const x of[-690,-705,-722])moor('motor',x,true,1,{c:pick(HULLS)});for(const x of[-250,-284,-296,-150])moor(x===-150?'rib':'motor',x,true,1,{c:x===-150?[214,86,30]:pick(HULLS),nm:x===-150?16:27,tries:3});yield;
+  for(let x=60;x<1500;x+=95)if(r()<.45)moor(pick(['fish','motor','tour','fish']),x,r()<.5,1,{c:pick(HULLS),nm:21+(r()*10|0)});yield;
+  for(let x=-1000;x>-2700;x-=70)if(r()<.5&&Math.abs(x+1490)>15)moor(pick(['fish','fish','motor','yacht']),x,r()<.45,2.4,{c:pick(HULLS),nm:21+(r()*10|0)});yield;
+  // ---- Douro Marina: four long stages, a boat in most berths
+  const D=[];for(const[ax,az,bx,bz]of[[-3364.7,484.5,-3436.8,357.4],[-3339,469.2,-3410.5,343.2],[-3307.3,450.4,-3397.2,290.7],[-3268.6,427.6,-3353.2,279.6]]){const L=Math.hypot(bx-ax,bz-az),ux=(bx-ax)/L,uz=(bz-az)/L,yaw=Math.atan2(-ux,-uz);for(let s=6;s<L-5;s+=12.1){const b=make('stage',ax+ux*s,az+uz*s,yaw,{moored:1});if(free(b,-1.5))boats.push(b),D.push(b)}
+    for(const e of[-1,1])for(let s=7;s<L-4;s+=5.1){if(r()<.2)continue;const n=r()<.62?'yacht':'motor',q=make(n,0,0,yaw+e*Math.PI/2+(r()<.3?Math.PI:0),{c:pick(HULLS),nm:21+(r()*11|0)}),d=e*(q.hl+2);q.x=ax+ux*s-uz*d;q.z=az+uz*s+ux*d;if(free(q,1.5))boats.push(q)}yield}
+  // ---- the fishing harbour of Afurada
+  for(const o of[1,6,11,16])for(let x=-3420;x<-2830;x+=8.5){if(r()<.42||Math.abs(x+2985)<46)continue;const z=bank(x,true,EDGE+o+4);if(z===null)continue;const q=make('fish',x+(r()-.5)*2,z,Math.PI/2+Math.PI/2+(r()-.5)*.4,{c:pick(HULLS),nm:21+(r()*11|0)});if(free(q,2.2))boats.push(q)}yield;
+  for(const b of boats)b.moored=1;
+  // ---- lanes: closed loops round the middle of the river, one inside the other, so nobody crosses anybody
+  const loop=(x0,x1,o)=>{const p=[];const st=8,f=(x,s)=>[x,mid(x)+s*o*squeeze(x)];for(let x=x0;x<x1;x+=st)p.push(f(x,1));const cap=(x,s)=>{const R=o*squeeze(x),c=mid(x),n=Math.max(8,Math.round(R/2));for(let i=0;i<=n;i++){const a=Math.PI/2-i/n*Math.PI;p.push(s>0?[x+Math.cos(a)*R*1.25,c+Math.sin(a)*R]:[x-Math.cos(a)*R*1.25,c-Math.sin(a)*R])}};cap(x1,1);for(let x=x1;x>x0;x-=st)p.push(f(x,-1));cap(x0,-1);return track(p)};
+  const track=p=>{const q=[p[0]];for(const a of p){const b=q[q.length-1];if(Math.hypot(a[0]-b[0],a[1]-b[1])>.6)q.push(a)}const n=q.length,X=new Float32Array(n+1),Z=new Float32Array(n+1),L=new Float32Array(n+1);for(let i=0;i<=n;i++){const a=q[i%n];X[i]=a[0];Z[i]=a[1];if(i)L[i]=L[i-1]+Math.hypot(X[i]-X[i-1],Z[i]-Z[i-1])}return{X,Z,L,n,len:L[n],boats:[]}};
+  const spline=(P,gap=3)=>{const p=[],n=P.length;for(let i=0;i<n;i++){const a=P[(i+n-1)%n],b=P[i],c=P[(i+1)%n],d=P[(i+2)%n],m=Math.max(2,Math.ceil(Math.hypot(c[0]-b[0],c[1]-b[1])/gap));for(let k=0;k<m;k++){const t=k/m,f=j=>.5*(2*b[j]+(c[j]-a[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*t*t+(3*b[j]-a[j]-3*c[j]+d[j])*t*t*t);p.push([f(0),f(1)])}}return track(p)};
+  const lanes=[],moving=[];const run=(T,list)=>{list.forEach(([n,v,o],i)=>{const b=make(n,0,0,0,{T,s:(i+.12+.3*r())/list.length*T.len,v:0,top_v:v,i:0,wait:0,...o});T.boats.push(b);moving.push(b)});return T},lane=(x0,x1,o,hw,l)=>{const T=run(loop(x0,x1,o),l);T.o=o;T.hw=hw;lanes.push(T);return T};
+  const T=(nm,v=2.5)=>['tour',v,{c:paint(),nm}],C=(nm,v=3)=>['cruise',v,{c:pick([[24,48,79],[140,34,30],[30,84,110],[36,92,70]]),nm}],R=(pic,v=1.6)=>['rabelo',v,{set:1,sail:1,pic}],J=v=>['rib',v,{c:pick([[214,86,30],[214,86,30],[40,44,50]]),nm:16}];
+  lane(-940,-105,10,2.3,[R(0),T(1,1.9),R(4),R(5)]);yield;
+  lane(-1280,440,27,3,[T(2),C(0,2.7),T(3),T(7,2.6),C(5,2.7),T(6),T(0),C(4,2.8),T(1),C(1,2.7),T(4)]);yield;
+  lane(-2560,1360,44,3,[C(1,3.4),['motor',3.6,{c:HULLS[5],nm:27}],T(2,3.2),['launch',3.8,{c:[46,70,104],nm:nameNo('POLÍCIA MARÍTIMA')}],C(3,3.4),['fish',3,{c:HULLS[1],nm:21}],T(5,3.2),['motor',3.6,{c:WHITE,nm:26}],['fish',3,{c:HULLS[0],nm:24}],C(7,3.4)]);yield;
+  lane(-2660,1440,60,1.7,[J(8),J(8.5),J(7.5),J(8),J(8.2)]);yield;
+  lane(-4950,-3560,14,1.3,[['fish',2.6,{c:HULLS[2],nm:22}],['fish',2.4,{c:HULLS[1],nm:23}],['launch',3.4,{c:[190,60,30],nm:nameNo('PILOTOS')}],['fish',2.6,{c:HULLS[3],nm:25}]]);lane(-5050,-3520,38,2.4,[['sail',1.9,{nm:27}],['motor',3,{c:HULLS[5],nm:28}],['sail',2,{nm:26}],['motor',3.4,{c:WHITE,nm:31}]]);yield;
+  // ---- small trips on their own water beside the lanes; t metres from the shore
+  const shoreZ=(x,s,t)=>bank(x,s,t)??mid(x),trip=(P,s)=>spline(P.map(([x,t])=>[x,shoreZ(x,s,t)]));
+  const call=(b,s,n,v,o)=>{if(!b)return;const d=SIZE.stage[0]+.9+SIZE[n][0],q=[b.x-Math.cos(b.yaw)*d,b.z+Math.sin(b.yaw)*d],t=shore(...q),e=s?1:-1;const P=[[0,t],[26,t+3],[62,28],[88,38],[74,49],[36,52],[-50,52],[-125,52],[-158,41],[-142,30],[-95,28],[-52,22],[-22,t+3]].map(([dx,t])=>[b.x+dx,t]);const T=trip(P,s);T.stop=40;run(T,[[n,v,o]]);T.boats[0].s=T.len*(s?.62:.4)};
+  call(at.home[0],false,'tour',2.1,{c:[92,48,26],nm:3});call(at.choupelo[1],true,'tour',2.1,{c:[40,78,110],nm:2});yield;
+  const oval=(x0,x1,s,t0,t1,l)=>{const m=(x0+x1)/2,q=(t1-t0)/2,c=(t0+t1)/2;return run(trip([[x1-q,t0],[x1,c],[x1-q,t1],[m,t1],[x0+q,t1],[x0,c],[x0+q,t0],[m,t0]],s),l)};
+  const K=v=>['kayak',v,{c:pick([[208,52,36],[226,164,36],[40,120,170],[80,150,60]])}],U=v=>['sup',v,{c:pick([[230,226,214],[60,150,160],[226,120,60]])}];
+  oval(-190,-92,false,27,46,[K(1),K(1.1),U(.6),K(1),U(.7)]);oval(-640,-520,false,28,48,[K(1.1),K(1),U(.7)]);oval(-1250,-1040,false,24,42,[['eight',3.2,{c:[236,232,222]}],['eight',3.2,{c:[180,40,40]}]]);yield;
+  // ---- the crossings
+  const cross=(a,b,nm,c,gated)=>{if(!a||!b)return;const f=(q,n)=>{const d=SIZE.stage[0]+.8+SIZE.taxi[0];return[q.x-Math.cos(q.yaw)*d,q.z+Math.sin(q.yaw)*d]},A=f(a),B=f(b),m=(A[1]+B[1])/2,xm=t=>A[0]+(B[0]-A[0])*t,g=B[1]-A[1],fr=q=>{const n=[-Math.cos(q.yaw),Math.sin(q.yaw)],e=[-n[1],n[0]],k=e[0]<0?-1:1;return[e[0]*k,e[1]*k,n[0],n[1]]},ea=fr(a),eb=fr(b),off=(O,e,u,v)=>[O[0]+e[0]*u+e[2]*v,O[1]+e[1]*u+e[3]*v],P=[A,off(A,ea,-8,1),off(A,ea,-16,9),[xm(.25)-12,A[1]+g*.25],[xm(.5)-10,m],[xm(.75)-11,A[1]+g*.75],off(B,eb,-16,9),off(B,eb,-8,1),B,off(B,eb,8,1),off(B,eb,16,9),[xm(.75)+12,A[1]+g*.75],[xm(.5)+10,m],[xm(.25)+11,A[1]+g*.25],off(A,ea,16,9),off(A,ea,8,1)];const T=run(spline(P,2),[['taxi',gated?4.2:3.4,{c,nm}]]);T.stop=28;
+    let sB=0,bd=1e9;for(let i=0;i<T.n;i++){const d=Math.hypot(T.X[i]-B[0],T.Z[i]-B[1]);if(d<bd){bd=d;sB=T.L[i]}}T.stop2=sB;T.boats[0].s=T.len*.3;
+    // one gate each way: the ferry looks at every lane it will cross and leaves when all of them will be free as it gets there
+    T.gates=[];if(gated)for(const down of[true,false]){const g={s0:1e9,s1:0,x:[]};for(const L of lanes.slice(0,4))for(const side of[-1,1]){let best=1e9,s=0,x=0;for(let i=0;i<T.n;i++){if(T.L[i]<sB!==down)continue;const o=Math.abs((T.Z[i]-mid(T.X[i]))*side-L.o*squeeze(T.X[i]));if(o<best){best=o;s=T.L[i];x=T.X[i]}}if(best<4){g.x.push({L,side,s,x});g.s0=Math.min(g.s0,s);g.s1=Math.max(g.s1,s)}}if(g.x.length){g.s0-=6;T.gates.push(g)}}return T};
+  cross(at.estiva[0]||at.ribeira[0],at.gaia[0],nameNo('RIVER TAXI'),[214,164,40],true);cross(at.ouro[0],at.afurada[0],nameNo('FLOR DO GÁS'),[38,96,140],false);
+  // ---- out at sea: ships at anchor, and sails off Foz
+  const anchor=[['container',-8900,-1500,.5,[34,60,96],30],['tanker',-9700,450,.35,[60,64,66],29],['liner',-8300,-3300,2.6,[240,239,233],0],['tanker',-11200,-2500,.45,[128,44,36],29],['container',-12500,900,.4,[40,92,70],30]].map(([n,x,z,yaw,c,nm])=>make(n,x,z,yaw,{moored:1,c,nm}));
+  const off=[[-6250,-250,.2,1.6],[-6600,300,2.6,1.9],[-6050,-1000,.7,1.5],[-6900,-1500,3.2,1.8],[-6350,1050,-.3,1.6],[-7300,-700,1.4,1.7]].map(([x,z,yaw,v])=>make('sail',x,z,yaw,{v,x0:x,z0:z}));
+  return{boats,gangs,moving,lanes,anchor,off,mid,squeeze}}
+/** Where a boat is on its loop: middle, and heading from bow to stern. */
+export function set(b){const T=b.T,h=b.hl*.62;at(T,b.s+h,b);const fx=o.x,fz=o.z;at(T,b.s-h,b);b.x=(fx+o.x)/2;b.z=(fz+o.z)/2;b.yaw=Math.atan2(o.x-fx,o.z-fz)}
+const o={x:0,z:0};function at(T,s,b){s=((s%T.len)+T.len)%T.len;const L=T.L;let i=b.i;if(i>=T.n||L[i]>s+60||L[i+1]<s-60){let a=0,c=T.n;while(c-a>1){const m=a+c>>1;L[m]<=s?a=m:c=m}i=a}while(i<T.n-1&&L[i+1]<s)i++;while(i>0&&L[i]>s)i--;b.i=i;const t=(s-L[i])/(L[i+1]-L[i]||1);o.x=T.X[i]+(T.X[i+1]-T.X[i])*t;o.z=T.Z[i]+(T.Z[i+1]-T.Z[i])*t}
+/** One step under way: keep the distance to the boat ahead, stop at the stages, wait for a gap before crossing. */
+export function sail(b,dt){const T=b.T,l=T.boats;let v=b.top_v;for(let i=0;i<l.length;i++){const q=l[i];if(q===b)continue;const g=((q.s-b.s)%T.len+T.len)%T.len-q.hl-b.hl;if(g<60)v=Math.min(v,Math.max(0,(g-15)*.16+(g>15?q.v*.7:0)))}
+  if(T.stop){if(b.wait>0){b.wait-=dt;b.v=0;set(b);return}for(let k=0;k<2;k++){const e=k?T.stop2:0;if(e===undefined)continue;const d=((e-b.s)%T.len+T.len)%T.len;if(d<32)v=Math.min(v,Math.max(.22,d*.13));if(b.last===k+1&&d>30&&d<T.len-30)b.last=0;const p=T.len-d;if(p<20)v=Math.min(v,.5+p*.13);if(d<.12&&b.last!==k+1){b.wait=T.stop;b.last=k+1;b.v=0;return}}}
+  if(T.gates)for(let i=0;i<T.gates.length;i++){const g=T.gates[i],d=g.s0-b.hl-b.s;if(b.s>g.s1+b.hl+2||d>40){g.ok=false;continue}if(g.ok||d<-1)continue;if(d<14){g.ok=clear(g,b);if(!g.ok)v=Math.min(v,Math.max(0,(d-.6)*.35))}}
+  b.v+=Math.max(-dt*.9,Math.min(dt*.45,v-b.v));b.s=(b.s+b.v*dt)%T.len;set(b)}
+function clear(g,b){for(let i=0;i<g.x.length;i++){const c=g.x[i],t=(c.s-b.s)/3.7+1,B=c.L.boats;for(let j=0;j<B.length;j++){const q=B[j];if(Math.sign(-Math.sin(q.yaw))!==c.side||Math.abs(q.x-c.x)>700)continue;const p=(q.x-c.x)*c.side+q.v*t;if(Math.abs(p)<q.hl+b.hl+7+q.v*3+t*.25)return false}}return true}

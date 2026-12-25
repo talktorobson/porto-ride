@@ -1,0 +1,470 @@
+{
+"bike": [
+{
+"name": "WebXR Input Profiles, generic hand model",
+"by": "Amazon and the Immersive Web Working Group",
+"licence": "MIT",
+"url": "https://github.com/immersive-web/webxr-input-profiles",
+"changes": "Right hand posed around a grip and a brake lever, smoothed, thickened to a glove with raised knuckles and a stitched back panel, new leather colour and normal textures, mirrored for the left hand"
+}
+],
+"centre": [
+{
+"name": "Footprints of the landmarks",
+"by": "OpenStreetMap contributors, by way of the Overture Maps Foundation",
+"licence": "ODbL 1.0",
+"url": "https://www.openstreetmap.org/copyright",
+"changes": "Simplified outlines. All landmark models and the blue tile pictures were made for this game in code."
+}
+],
+"clutter": [
+{
+"name": "Outdoor Table Chair Set 01",
+"by": "James Ray Cock",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/outdoor_table_chair_set_01",
+"changes": "Mesh reduced to a few hundred triangles, colour with shade, normals and roughness reduced into game/assets/clutter/props_*.webp"
+},
+{
+"name": "Plastic Monobloc Chair 01",
+"by": "Kuutti Siitonen",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/plastic_monobloc_chair_01",
+"changes": "Mesh reduced to a few hundred triangles, colour with shade, normals and roughness reduced into game/assets/clutter/props_*.webp"
+},
+{
+"name": "Cardboard Box 01",
+"by": "Rahul Chaudhary",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/cardboard_box_01",
+"changes": "Mesh reduced to a few hundred triangles, colour with shade, normals and roughness reduced into game/assets/clutter/props_*.webp"
+},
+{
+"name": "Planter Box 01",
+"by": "James Ray Cock",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/planter_box_01",
+"changes": "Mesh reduced to a few hundred triangles, colour with shade, normals and roughness reduced into game/assets/clutter/props_*.webp"
+},
+{
+"name": "Planter Box 03",
+"by": "James Ray Cock",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/planter_box_03",
+"changes": "Mesh reduced to a few hundred triangles, colour with shade, normals and roughness reduced into game/assets/clutter/props_*.webp"
+},
+{
+"name": "Metal Trash Can",
+"by": "GurJas Studios",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/metal_trash_can",
+"changes": "Mesh reduced to a few hundred triangles, colour with shade, normals and roughness reduced into game/assets/clutter/props_*.webp"
+},
+{
+"name": "Plastic Crate 02",
+"by": "Fabi_G",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/plastic_crate_02",
+"changes": "Mesh reduced to a few hundred triangles, colour with shade, normals and roughness reduced into game/assets/clutter/props_*.webp"
+},
+{
+"name": "Trashbag",
+"by": "Benny Weimer",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/trashbag",
+"changes": "Mesh reduced to a few hundred triangles, colour with shade, normals and roughness reduced into game/assets/clutter/props_*.webp"
+},
+{
+"name": "Cement Bag",
+"by": "PierreB3D",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/cement_bag",
+"changes": "Mesh reduced to a few hundred triangles, colour with shade, normals and roughness reduced into game/assets/clutter/props_*.webp"
+},
+{
+"name": "Concrete Road Barrier 02",
+"by": "Amal Kumar",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/concrete_road_barrier_02",
+"changes": "Mesh reduced to a few hundred triangles, colour with shade, normals and roughness reduced into game/assets/clutter/props_*.webp"
+},
+{
+"name": "Utility Box 01",
+"by": "James Ray Cock",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/utility_box_01",
+"changes": "Mesh reduced to a few hundred triangles, colour with shade, normals and roughness reduced into game/assets/clutter/props_*.webp"
+},
+{
+"name": "Water Manhole Cover",
+"by": "Raunox",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/water_manhole_cover",
+"changes": "Mesh reduced to a few hundred triangles, colour with shade, normals and roughness reduced into game/assets/clutter/props_*.webp"
+},
+{
+"name": "Wine Barrel 01",
+"by": "James Ray Cock",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/wine_barrel_01",
+"changes": "Mesh reduced to a few hundred triangles, colour with shade, normals and roughness reduced into game/assets/clutter/props_*.webp"
+},
+{
+"name": "Wooden Crate 02",
+"by": "James Ray Cock, Jurita Burger",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/wooden_crate_02",
+"changes": "Mesh reduced to a few hundred triangles, colour with shade, normals and roughness reduced into game/assets/clutter/props_*.webp"
+},
+{
+"name": "Rock 07",
+"by": "Jenelle van Heerden",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/rock_07",
+"changes": "Mesh reduced to a few hundred triangles, colour with shade, normals and roughness reduced into game/assets/clutter/props_*.webp"
+},
+{
+"name": "Grass Medium 01",
+"by": "Rob Tuytel, Rico Cilliers",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/grass_medium_01",
+"changes": "Rendered from the side and from above into the pictures of game/assets/clutter/plants.webp"
+},
+{
+"name": "Grass Medium 02",
+"by": "Rico Cilliers",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/grass_medium_02",
+"changes": "Rendered from the side and from above into the pictures of game/assets/clutter/plants.webp"
+},
+{
+"name": "Weed Plant 02",
+"by": "Rob Tuytel, Rico Cilliers",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/weed_plant_02",
+"changes": "Rendered from the side and from above into the pictures of game/assets/clutter/plants.webp"
+},
+{
+"name": "Nettle Plant",
+"by": "Rob Tuytel, Rico Cilliers",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/nettle_plant",
+"changes": "Rendered from the side and from above into the pictures of game/assets/clutter/plants.webp"
+},
+{
+"name": "Dandelion 01",
+"by": "Rob Tuytel, Rico Cilliers",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/dandelion_01",
+"changes": "Rendered from the side and from above into the pictures of game/assets/clutter/plants.webp"
+},
+{
+"name": "Fern 02",
+"by": "Rob Tuytel, Rico Cilliers",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/fern_02",
+"changes": "Rendered from the side and from above into the pictures of game/assets/clutter/plants.webp"
+},
+{
+"name": "Shrub Sorrel 01",
+"by": "Rico Cilliers",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/shrub_sorrel_01",
+"changes": "Rendered from the side and from above into the pictures of game/assets/clutter/plants.webp"
+},
+{
+"name": "Periwinkle Plant",
+"by": "Amal Kumar",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/periwinkle_plant",
+"changes": "Rendered from the side and from above into the pictures of game/assets/clutter/plants.webp"
+},
+{
+"name": "Celandine 01",
+"by": "Rob Tuytel, Rico Cilliers",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/celandine_01",
+"changes": "Rendered from the side and from above into the pictures of game/assets/clutter/plants.webp"
+},
+{
+"name": "Shrub 03",
+"by": "Rico Cilliers",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/shrub_03",
+"changes": "Rendered from the side and from above into the pictures of game/assets/clutter/plants.webp"
+},
+{
+"name": "Wild Rooibos Bush",
+"by": "James Ray Cock, Jenelle van Heerden",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/wild_rooibos_bush",
+"changes": "Rendered from the side and from above into the pictures of game/assets/clutter/plants.webp"
+}
+],
+"facades": [
+{
+"name": "Limelight (font)",
+"by": "Sorkin Type Co",
+"licence": "SIL Open Font License 1.1",
+"url": "https://www.npmjs.com/package/@fontsource/limelight",
+"changes": "Latin subset, one weight, for shop boards and street name tiles"
+},
+{
+"name": "Josefin Sans (font)",
+"by": "The Josefin Sans Project Authors",
+"licence": "SIL Open Font License 1.1",
+"url": "https://www.npmjs.com/package/@fontsource/josefin-sans",
+"changes": "Latin subset, one weight, for shop boards and street name tiles"
+},
+{
+"name": "Playfair Display (font)",
+"by": "The Playfair Display Project Authors",
+"licence": "SIL Open Font License 1.1",
+"url": "https://www.npmjs.com/package/@fontsource/playfair-display",
+"changes": "Latin subset, one weight, for shop boards and street name tiles"
+},
+{
+"name": "Lobster Two (font)",
+"by": "Pablo Impallari",
+"licence": "SIL Open Font License 1.1",
+"url": "https://www.npmjs.com/package/@fontsource/lobster-two",
+"changes": "Latin subset, one weight, for shop boards and street name tiles"
+},
+{
+"name": "Cinzel (font)",
+"by": "The Cinzel Project Authors",
+"licence": "SIL Open Font License 1.1",
+"url": "https://www.npmjs.com/package/@fontsource/cinzel",
+"changes": "Latin subset, one weight, for shop boards and street name tiles"
+},
+{
+"name": "Oswald (font)",
+"by": "The Oswald Project Authors",
+"licence": "SIL Open Font License 1.1",
+"url": "https://www.npmjs.com/package/@fontsource/oswald",
+"changes": "Latin subset, one weight, for shop boards and street name tiles"
+},
+{
+"name": "Lythwood Lounge (indoor panorama)",
+"by": "Greg Zaal",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/lythwood_lounge",
+"changes": "Reduced to 1024 by 512, turned, colours calmed, put in one sheet of rooms seen through windows"
+},
+{
+"name": "Lythwood Room (indoor panorama)",
+"by": "Greg Zaal",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/lythwood_room",
+"changes": "Reduced to 1024 by 512, turned, colours calmed, put in one sheet of rooms seen through windows"
+},
+{
+"name": "Reading Room (indoor panorama)",
+"by": "Greg Zaal",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/reading_room",
+"changes": "Reduced to 1024 by 512, turned, colours calmed, put in one sheet of rooms seen through windows"
+},
+{
+"name": "Combination Room (indoor panorama)",
+"by": "Sergej Majboroda",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/combination_room",
+"changes": "Reduced to 1024 by 512, turned, colours calmed, put in one sheet of rooms seen through windows"
+},
+{
+"name": "Anniversary Lounge (indoor panorama)",
+"by": "Greg Zaal",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/anniversary_lounge",
+"changes": "Reduced to 1024 by 512, turned, colours calmed, put in one sheet of rooms seen through windows"
+},
+{
+"name": "Fireplace (indoor panorama)",
+"by": "Greg Zaal",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/fireplace",
+"changes": "Reduced to 1024 by 512, turned, colours calmed, put in one sheet of rooms seen through windows"
+},
+{
+"name": "Hotel Room (indoor panorama)",
+"by": "Greg Zaal",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/hotel_room",
+"changes": "Reduced to 1024 by 512, turned, colours calmed, put in one sheet of rooms seen through windows"
+},
+{
+"name": "Comfy Café (indoor panorama)",
+"by": "Sergej Majboroda",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/comfy_cafe",
+"changes": "Reduced to 1024 by 512, turned, colours calmed, put in one sheet of rooms seen through windows"
+},
+{
+"name": "Decor Shop (indoor panorama)",
+"by": "Sergej Majboroda",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/decor_shop",
+"changes": "Reduced to 1024 by 512, turned, colours calmed, put in one sheet of rooms seen through windows"
+},
+{
+"name": "Gear Store (indoor panorama)",
+"by": "Dimitrios Savva, Jarod Guest",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/gear_store",
+"changes": "Reduced to 1024 by 512, turned, colours calmed, put in one sheet of rooms seen through windows"
+},
+{
+"name": "Cowboy Town Saloon (indoor panorama)",
+"by": "Dimitrios Savva, Jarod Guest",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/cowboy_town_saloon",
+"changes": "Reduced to 1024 by 512, turned, colours calmed, put in one sheet of rooms seen through windows"
+},
+{
+"name": "Colorful Studio (indoor panorama)",
+"by": "Sergej Majboroda",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/colorful_studio",
+"changes": "Reduced to 1024 by 512, turned, colours calmed, put in one sheet of rooms seen through windows"
+},
+{
+"name": "Museum of Ethnography (indoor panorama)",
+"by": "Oliksiy Yakovlyev",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/museum_of_ethnography",
+"changes": "Reduced to 1024 by 512, turned, colours calmed, put in one sheet of rooms seen through windows"
+},
+{
+"name": "Wooden Lounge (indoor panorama)",
+"by": "Greg Zaal",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/wooden_lounge",
+"changes": "Reduced to 1024 by 512, turned, colours calmed, put in one sheet of rooms seen through windows"
+},
+{
+"name": "Overture Maps places",
+"by": "Overture Maps Foundation, Meta, Foursquare, Microsoft and others",
+"licence": "CDLA Permissive 2.0",
+"url": "https://docs.overturemaps.org/guides/places/",
+"changes": "Names, trades and positions of open businesses in Porto, Gaia and Matosinhos, matched to house fronts"
+}
+],
+"green": [
+{
+"name": "Japanese Sycamore",
+"by": "Charlotte Baglioni",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/japanese_sycamore",
+"changes": "Colour map only, reduced to 512 px, a layer of game/assets/green/leaves_c.webp, more contrast"
+},
+{
+"name": "Bark Brown 02",
+"by": "Rob Tuytel",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/bark_brown_02",
+"changes": "Colour map only, reduced to 512 px, a layer of game/assets/green/leaves_c.webp"
+},
+{
+"name": "Pine Bark",
+"by": "Dimitrios Savva",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/pine_bark",
+"changes": "Colour map only, reduced to 512 px, a layer of game/assets/green/leaves_c.webp"
+},
+{
+"name": "Palm Tree Bark",
+"by": "Dimitrios Savva, Rico Cilliers",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/palm_tree_bark",
+"changes": "Colour map only, reduced to 512 px, a layer of game/assets/green/leaves_c.webp"
+},
+{
+"name": "Island Tree 01",
+"by": "Rob Tuytel, Rico Cilliers",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/island_tree_01",
+"changes": "Single leaves cut from its picture, recoloured, set on modelled twigs and rendered into game/assets/green/leaves_*.webp"
+},
+{
+"name": "Shrub 01",
+"by": "Rico Cilliers",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/shrub_01",
+"changes": "Single leaves cut from its picture, recoloured, set on modelled twigs and rendered into game/assets/green/leaves_*.webp"
+},
+{
+"name": "Shrub 02",
+"by": "Rico Cilliers",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/shrub_02",
+"changes": "Single leaves cut from its picture, recoloured, set on modelled twigs and rendered into game/assets/green/leaves_*.webp"
+},
+{
+"name": "Shrub 04",
+"by": "Rico Cilliers",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/shrub_04",
+"changes": "Single leaves cut from its picture, recoloured, set on modelled twigs and rendered into game/assets/green/leaves_*.webp"
+},
+{
+"name": "Tree Small 02",
+"by": "Rico Cilliers",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/tree_small_02",
+"changes": "Single leaves cut from its picture, recoloured, set on modelled twigs and rendered into game/assets/green/leaves_*.webp"
+},
+{
+"name": "Pine Tree 01",
+"by": "Rob Tuytel, Rico Cilliers",
+"licence": "CC0 1.0",
+"url": "https://polyhaven.com/a/pine_tree_01",
+"changes": "One needle twig cut from its picture, gathered into boughs and rendered into game/assets/green/leaves_*.webp"
+}
+],
+"outer": [
+{
+"name": "Landmark footprints (Gaia lodges, Serra do Pilar, forts, moles, rocks)",
+"by": "OpenStreetMap contributors, via Overture Maps",
+"licence": "ODbL 1.0",
+"url": "https://www.openstreetmap.org/copyright",
+"changes": "Projected to metres, simplified. All landmark models are procedural."
+}
+],
+"people": [
+{
+"name": "Microsoft Rocketbox avatars: 14 adults and 14 movements",
+"by": "Copyright (c) 2020 Microsoft",
+"licence": "MIT",
+"url": "https://github.com/microsoft/microsoft-rocketbox",
+"changes": "Three levels of detail with fewer triangles, 22 bones, relaxed fingers, pictures joined and made smaller, movements resampled, clothes tinted in the game"
+}
+],
+"sky": [
+{
+"name": "Kloppenheim 06 (Pure Sky)",
+"by": "Greg Zaal and Jarod Guest, Poly Haven",
+"licence": "CC0",
+"url": "https://polyhaven.com/a/kloppenheim_06_puresky",
+"changes": "Resized, turned so that its sunset lies over the river mouth, brightened near the sun"
+}
+],
+"ui": [
+{
+"name": "Figtree",
+"by": "Erik Kennedy and the Figtree project authors",
+"licence": "SIL Open Font License 1.1",
+"url": "https://github.com/erikdkennedy/figtree",
+"changes": "Latin subset, variable weight, as packaged by Fontsource"
+}
+],
+"vehicles": [
+{
+"name": "CARLA vehicle meshes (parked cars, vans, small bus, scooter), content release 0.9.15",
+"by": "CARLA team, Computer Vision Center (CVC), Universitat Autònoma de Barcelona",
+"licence": "CC BY 4.0",
+"url": "https://bitbucket.org/carla-simulator/carla-content/src/0.9.15/",
+"changes": "badges, wheels and pictures taken off; thinned to three levels; some resized; hidden faces removed; soft shade baked in; new wheels, lamps, plates, paint, taxi dress, bus livery and rider"
+}
+]
+}

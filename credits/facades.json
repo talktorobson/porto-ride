@@ -1,0 +1,149 @@
+[
+ {
+  "name": "Limelight (font)",
+  "by": "Sorkin Type Co",
+  "licence": "SIL Open Font License 1.1",
+  "url": "https://www.npmjs.com/package/@fontsource/limelight",
+  "changes": "Latin subset, one weight, for shop boards and street name tiles"
+ },
+ {
+  "name": "Josefin Sans (font)",
+  "by": "The Josefin Sans Project Authors",
+  "licence": "SIL Open Font License 1.1",
+  "url": "https://www.npmjs.com/package/@fontsource/josefin-sans",
+  "changes": "Latin subset, one weight, for shop boards and street name tiles"
+ },
+ {
+  "name": "Playfair Display (font)",
+  "by": "The Playfair Display Project Authors",
+  "licence": "SIL Open Font License 1.1",
+  "url": "https://www.npmjs.com/package/@fontsource/playfair-display",
+  "changes": "Latin subset, one weight, for shop boards and street name tiles"
+ },
+ {
+  "name": "Lobster Two (font)",
+  "by": "Pablo Impallari",
+  "licence": "SIL Open Font License 1.1",
+  "url": "https://www.npmjs.com/package/@fontsource/lobster-two",
+  "changes": "Latin subset, one weight, for shop boards and street name tiles"
+ },
+ {
+  "name": "Cinzel (font)",
+  "by": "The Cinzel Project Authors",
+  "licence": "SIL Open Font License 1.1",
+  "url": "https://www.npmjs.com/package/@fontsource/cinzel",
+  "changes": "Latin subset, one weight, for shop boards and street name tiles"
+ },
+ {
+  "name": "Oswald (font)",
+  "by": "The Oswald Project Authors",
+  "licence": "SIL Open Font License 1.1",
+  "url": "https://www.npmjs.com/package/@fontsource/oswald",
+  "changes": "Latin subset, one weight, for shop boards and street name tiles"
+ },
+ {
+  "name": "Lythwood Lounge (indoor panorama)",
+  "by": "Greg Zaal",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/lythwood_lounge",
+  "changes": "Reduced to 1024 by 512, turned, colours calmed, put in one sheet of rooms seen through windows"
+ },
+ {
+  "name": "Lythwood Room (indoor panorama)",
+  "by": "Greg Zaal",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/lythwood_room",
+  "changes": "Reduced to 1024 by 512, turned, colours calmed, put in one sheet of rooms seen through windows"
+ },
+ {
+  "name": "Reading Room (indoor panorama)",
+  "by": "Greg Zaal",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/reading_room",
+  "changes": "Reduced to 1024 by 512, turned, colours calmed, put in one sheet of rooms seen through windows"
+ },
+ {
+  "name": "Combination Room (indoor panorama)",
+  "by": "Sergej Majboroda",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/combination_room",
+  "changes": "Reduced to 1024 by 512, turned, colours calmed, put in one sheet of rooms seen through windows"
+ },
+ {
+  "name": "Anniversary Lounge (indoor panorama)",
+  "by": "Greg Zaal",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/anniversary_lounge",
+  "changes": "Reduced to 1024 by 512, turned, colours calmed, put in one sheet of rooms seen through windows"
+ },
+ {
+  "name": "Fireplace (indoor panorama)",
+  "by": "Greg Zaal",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/fireplace",
+  "changes": "Reduced to 1024 by 512, turned, colours calmed, put in one sheet of rooms seen through windows"
+ },
+ {
+  "name": "Hotel Room (indoor panorama)",
+  "by": "Greg Zaal",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/hotel_room",
+  "changes": "Reduced to 1024 by 512, turned, colours calmed, put in one sheet of rooms seen through windows"
+ },
+ {
+  "name": "Comfy Café (indoor panorama)",
+  "by": "Sergej Majboroda",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/comfy_cafe",
+  "changes": "Reduced to 1024 by 512, turned, colours calmed, put in one sheet of rooms seen through windows"
+ },
+ {
+  "name": "Decor Shop (indoor panorama)",
+  "by": "Sergej Majboroda",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/decor_shop",
+  "changes": "Reduced to 1024 by 512, turned, colours calmed, put in one sheet of rooms seen through windows"
+ },
+ {
+  "name": "Gear Store (indoor panorama)",
+  "by": "Dimitrios Savva, Jarod Guest",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/gear_store",
+  "changes": "Reduced to 1024 by 512, turned, colours calmed, put in one sheet of rooms seen through windows"
+ },
+ {
+  "name": "Cowboy Town Saloon (indoor panorama)",
+  "by": "Dimitrios Savva, Jarod Guest",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/cowboy_town_saloon",
+  "changes": "Reduced to 1024 by 512, turned, colours calmed, put in one sheet of rooms seen through windows"
+ },
+ {
+  "name": "Colorful Studio (indoor panorama)",
+  "by": "Sergej Majboroda",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/colorful_studio",
+  "changes": "Reduced to 1024 by 512, turned, colours calmed, put in one sheet of rooms seen through windows"
+ },
+ {
+  "name": "Museum of Ethnography (indoor panorama)",
+  "by": "Oliksiy Yakovlyev",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/museum_of_ethnography",
+  "changes": "Reduced to 1024 by 512, turned, colours calmed, put in one sheet of rooms seen through windows"
+ },
+ {
+  "name": "Wooden Lounge (indoor panorama)",
+  "by": "Greg Zaal",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/wooden_lounge",
+  "changes": "Reduced to 1024 by 512, turned, colours calmed, put in one sheet of rooms seen through windows"
+ },
+ {
+  "name": "Overture Maps places",
+  "by": "Overture Maps Foundation, Meta, Foursquare, Microsoft and others",
+  "licence": "CDLA Permissive 2.0",
+  "url": "https://docs.overturemaps.org/guides/places/",
+  "changes": "Names, trades and positions of open businesses in Porto, Gaia and Matosinhos, matched to house fronts"
+ }
+]

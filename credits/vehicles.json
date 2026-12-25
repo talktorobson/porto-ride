@@ -1,0 +1,3 @@
+[
+{"name":"CARLA vehicle meshes (parked cars, vans, small bus, scooter), content release 0.9.15","by":"CARLA team, Computer Vision Center (CVC), Universitat Autònoma de Barcelona","licence":"CC BY 4.0","url":"https://bitbucket.org/carla-simulator/carla-content/src/0.9.15/","changes":"badges, wheels and pictures taken off; thinned to three levels; some resized; hidden faces removed; soft shade baked in; new wheels, lamps, plates, paint, taxi dress, bus livery and rider"}
+]
