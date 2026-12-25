@@ -1,8 +1,10 @@
 // Builds what is near and drops what is far, a little each frame.
 import * as THREE from 'three';
+import {lean} from './lean.js';
 export class Streams{
   constructor(scene){this.scene=scene;this.list=[];this.idle=false}
-  /** build(cx,cz,x,z,size) → Object3D | null | Promise. It is added to the scene and disposed when far (geometry only; set userData.keep on shared geometry). */
+  /** lean: true if build makes fresh shapes that nobody changes or reads later (see lean.js).
+   *  build(cx,cz,x,z,size) → Object3D | null | Promise. It is added to the scene and disposed when far (geometry only; set userData.keep on shared geometry). */
   add(o){o.live=new Map();o.pending=new Set();o.drop=o.drop||o.radius*1.25;this.list.push(o);return o}
   clear(o){for(const v of o.live.values())this._kill(o,v);o.live.clear()}
   _kill(o,v){if(!v)return;this.scene.remove(v);o.dispose?.(v);v.traverse(m=>{if(m.isInstancedMesh)m.dispose();if(m.geometry&&!m.geometry.userData.keep)m.geometry.dispose()})}
@@ -13,8 +15,8 @@ export class Streams{
       c.sort((x,y)=>x[0]-y[0]);
       for(const [d,a,b,k] of c){if(performance.now()-t0>ms||o.pending.size>4){busy=true;break}
         let v;try{v=o.build(a,b,a*s,b*s,s)}catch(e){console.error(o.name,e);v=null}
-        if(v&&v.then){o.pending.add(k);v.then(q=>{o.pending.delete(k);o.live.set(k,q||null);if(q)this.scene.add(q)},e=>{console.error(o.name,e);o.pending.delete(k);o.live.set(k,null)})}
-        else{o.live.set(k,v||null);if(v)this.scene.add(v)}}
+        if(v&&v.then){o.pending.add(k);v.then(q=>{o.pending.delete(k);o.live.set(k,q||null);if(q){if(o.lean)lean(q);this.scene.add(q)}},e=>{console.error(o.name,e);o.pending.delete(k);o.live.set(k,null)})}
+        else{o.live.set(k,v||null);if(v){if(o.lean)lean(v);this.scene.add(v)}}}
       if(o.pending.size)busy=true}
     this.idle=!busy;return busy}
 }

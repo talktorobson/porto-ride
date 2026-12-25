@@ -203,9 +203,9 @@ export async function init(G){
       const g=pen.geometry(),j=cur;cur=null;if(!g){j.done(null);continue}
       const o=new THREE.Mesh(g,mat);o.position.set(j.x,0,j.z);o.matrixAutoUpdate=false;o.updateMatrix();o.receiveShadow=true;if(!j.near){o.castShadow=true;o.customDepthMaterial=depth}if(j.signs.length){o.userData.signs=j.signs;signs.add(j.signs)}j.done(o);return}}
   G.tick.push(()=>{step(G.still?150:G.mode==='ride'?3:7);plaques.flush();signs.update(G.still?200:1.5)});
-  const add=(near,radius)=>streams.add({name:near?'facades near':'facades',size:CELL,radius,drop:radius*1.15,dispose(o){if(o.userData.signs)signs.remove(o.userData.signs)},build(a,b,x,z){return new Promise(done=>jobs.push({a,b,x,z,near,done}))}});
+  const add=(near,radius)=>streams.add({name:near?'facades near':'facades',lean:true,size:CELL,radius,drop:radius*1.15,dispose(o){if(o.userData.signs)signs.remove(o.userData.signs)},build(a,b,x,z){return new Promise(done=>jobs.push({a,b,x,z,near,done}))}});
   add(false,G.touch?75:105);add(true,G.touch?24:38);
-  streams.add({name:'facades blocks',size:CELL*2,radius:G.touch?150:190,build(a,b,x,z,size){return new Promise(done=>jobs.push({a:a*2,b:b*2,a0:a*2,b0:b*2,x,z,size,block:true,near:false,done}))}});
+  streams.add({name:'facades blocks',lean:true,size:CELL*2,radius:G.touch?150:190,build(a,b,x,z,size){return new Promise(done=>jobs.push({a:a*2,b:b*2,a0:a*2,b0:b*2,x,z,size,block:true,near:false,done}))}});
 
   const inCell=(x,z,J)=>Math.floor(x/CELL)===J.a&&Math.floor(z/CELL)===J.b;
   function wall(M,B,i,J){

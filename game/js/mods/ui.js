@@ -23,7 +23,7 @@ export async function init(G){
   U.mute=m=>{U.muted=m;store.set('muted',m?1:0);G.sound?.setMuted?.(m);U.hud?.sound();U.dress?.()};
   G.on('ready',()=>{
     // look up the river, towards the bridge
-    if(!['at','x','yaw'].some(k=>G.params.has(k))&&Math.sin(G.ride.yaw)>0)G.ride.yaw+=Math.PI;
+    if(!G.back&&!['at','x','yaw'].some(k=>G.params.has(k))&&Math.sin(G.ride.yaw)>0)G.ride.yaw+=Math.PI;
     U.atlas=new Atlas(G);U.atlas.start();const hud=U.hud=makeHud(G,U),nav=U.nav=makeNav(G,U),finds=U.finds=makeFinds(G,U),map=U.map=makeMap(G,U);hud.finds(finds.got.size,finds.total);
     U.resume=()=>{calm();G.mode='ride';hud.show(true);root.classList.remove('busy');focus()};
     const busy=m=>{calm();G.mode=m;root.classList.add('busy')};
@@ -54,7 +54,7 @@ export async function init(G){
       if(G.mode==='ride'&&!G.still&&!document.hidden){ft+=dt;fn++;if(ft>5){const fps=fn/ft;ft=fn=0;const now=G.renderer.getPixelRatio();const low=G.touch?1.1:.7;if(fps<27&&G.touch&&G.film&&G.post?.lighten());else if(fps<27&&now>low+.01)G.renderer.setPixelRatio(Math.max(low,now*.82));else if(fps<22&&G.touch&&G.far>1800){G.far=1800;const h=G.streams.list.find(o=>o.name==='houses');if(h)h.radius=1800}else if(fps<18&&G.film&&G.post){G.film=false;G.post.drop()}else if(fps>56&&ratio<2&&now<Math.min(devicePixelRatio||1,quality(G,G.quality).ratio)*.95){ratio++;G.renderer.setPixelRatio(Math.min(now*1.2,devicePixelRatio||1))}}}});
     const start=()=>{if(map.open)map.close();G.sound?.unlock?.();G.sound?.setMuted?.(U.muted);setQuality(G,G.quality);U.resume();hud.hints();G.emit('start')};
     if(G.still){hud.show(true);const h=G.params.get('hud');if(h==='map'||h==='docks'){busy('map');map.show({docks:h==='docks'})}else if(h==='menu'){U.dress();menu.classList.add('on')}else if(h==='find')U.toast(finds.list[0][0],finds.list[0][1],'1 of 60',99);return}
-    if(G.params.has('nointro')){intro.done();start()}else{G.mode='intro';intro.fly(start,()=>U.openMap({start:true}));U.begin=d=>{G.ride.dock(d.x,d.z,d.y);intro.skip()}}
+    if(G.params.has('nointro')||G.back){intro.done();start();if(G.back)U.toast('Here is your bike','Your device needed a short break. You are back where you were.','',6)}else{G.mode='intro';intro.fly(start,()=>U.openMap({start:true}));U.begin=d=>{G.ride.dock(d.x,d.z,d.y);intro.skip()}}
   });
   function touch(){let made=false;const make=()=>{if(made)return;made=true;root.classList.add('touch');const I=G.ride.input,pad=el('div','thumb','<i></i>'),knob=pad.firstChild,go=el('button','tb pedal','Pedal'),br=el('button','tb brake','Brake'),fast=el('button','tb fast','Fast');root.append(pad,go,fast,br);let id=null,x0=0;
       const set=v=>{I.turn=v;knob.style.transform=`translateX(${-v*46}px)`};pad.onpointerdown=e=>{id=e.pointerId;pad.setPointerCapture(id);x0=e.clientX;pad.style.setProperty('--x',e.clientX+'px');pad.style.setProperty('--y',e.clientY+'px');pad.classList.add('on')};pad.onpointermove=e=>{if(e.pointerId===id)set(-Math.max(-1,Math.min(1,(e.clientX-x0)/62)))};pad.onpointerup=pad.onpointercancel=()=>{id=null;set(0);pad.classList.remove('on')};
