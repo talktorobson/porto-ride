@@ -19,6 +19,11 @@
 #ui .go{background:#fff;color:var(--deep);border-radius:27px;height:54px;padding:0 28px;font-weight:650;font-size:18px;text-shadow:none;transition:transform .2s,opacity .5s,background .2s}
 #ui .front .go{opacity:0;transform:translateY(8px);margin-top:-2px;box-shadow:0 6px 30px rgba(20,24,34,.28)}#ui .front .go.on{opacity:1;transform:none}#ui .go:hover{background:#fdf3df}#ui .go:active{transform:scale(.97)}#ui .go:disabled{opacity:.5;cursor:default}
 .blink{position:absolute;inset:0;background:#e6d9c4;opacity:0;transition:opacity .26s;z-index:9}.blink.on{opacity:1}
+/* the bikes to choose from */
+.bikes{pointer-events:auto;border:0;margin:0 0 24px;padding:0;display:flex;gap:10px;width:min(100%,470px);transition:opacity .5s}.bikes legend{padding:0;margin-bottom:10px;font-weight:650;font-size:16px}
+#ui .bikes label{flex:1;min-width:0;position:relative;display:block;text-align:center;cursor:pointer;border-radius:18px;padding:6px 6px 10px;background:rgba(255,255,255,.5);color:var(--deep);transition:background .2s,box-shadow .2s;text-shadow:none;touch-action:manipulation}
+#ui .bikes label:hover{background:rgba(255,255,255,.7)}#ui .bikes label:has(:checked){background:#fff;box-shadow:0 0 0 3px var(--blue),0 6px 24px rgba(20,24,34,.25)}#ui .bikes label:has(:focus-visible){outline:2px solid #fff;outline-offset:3px}
+.bikes input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.bikes img{display:block;width:100%;height:auto;max-height:104px;object-fit:contain;pointer-events:none}.bikes b{display:block;font-size:15px;font-weight:650;margin-top:4px;white-space:nowrap}
 /* riding */
 .hud{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .7s,visibility .7s}.hud.on{opacity:1;visibility:visible}
 .hud:before{content:"";position:absolute;inset:auto 0 0;height:230px;background:linear-gradient(transparent,rgba(20,24,34,.34))}
@@ -68,3 +73,6 @@ kbd{font:650 13px Figtree,sans-serif;min-width:26px;height:26px;padding:0 7px;bo
 #ui .front .elsewhere{display:block;margin-top:14px;height:46px;border-radius:23px;padding:0 22px;font-weight:600;font-size:16px;background:rgba(20,26,38,.42);opacity:0;transition:opacity .5s}#ui .front .elsewhere.on{opacity:1}#ui .front [hidden]{display:none}
 .map .pick{position:absolute;left:50%;bottom:calc(26px + var(--safe-b));transform:translateX(-50%);margin:0;padding:12px 20px;border-radius:24px;background:rgba(27,34,48,.9);font-size:16px;font-weight:600;white-space:nowrap;pointer-events:none;transition:opacity .2s}.map .pick.off{opacity:0}.map .pick[hidden]{display:none}
 @media(max-height:520px){#ui .pedal{right:20px;bottom:calc(78px + var(--safe-b));width:90px;height:90px}#ui .fast{right:24px;bottom:calc(180px + var(--safe-b));width:74px;height:74px}#ui .brake{right:122px;bottom:calc(70px + var(--safe-b))}}
+@media(max-height:760px){.front{top:clamp(24px,8vh,60px)}.front p{margin:12px 0 18px}.bikes{margin-bottom:18px}}
+/* a phone on its side: the bikes stand to the right of the words */
+@media(max-height:520px){.front{top:20px;max-width:none}.front h1{font-size:clamp(28px,5.2vw,46px);max-width:9.5em}.front p{margin:8px 0 14px;max-width:21em}.bikes{position:absolute;right:0;top:4px;width:min(46%,380px);margin:0;gap:8px}.bikes legend{margin-bottom:6px;font-size:14px}.bikes b{font-size:13px}#ui .bikes label{border-radius:14px;padding:4px 4px 8px}#ui .front .elsewhere{margin-top:10px}.front h1,.front p{padding-right:calc(min(46%,380px) + 16px)}}

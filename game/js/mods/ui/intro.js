@@ -1,5 +1,6 @@
 // First the skyline while the city loads, then the flight in from the sea.
 import {el} from './shell.js';
+import {BIKES} from '../bikes.js';
 /** Porto from the river at dusk, drawn by hand: far hill, near hill with towers, and the bridge. */
 const skyline=()=>{const roofs=(x0,x1,y,amp,seed)=>{let d='',x=x0,s=seed;const r=()=>(s=(s*16807)%2147483647)/2147483647;while(x<x1){const w=9+r()*15,h=y(x)-r()*amp;d+=`L${x.toFixed(1)} ${h.toFixed(1)}`;if(r()>.45)d+=`L${(x+w/2).toFixed(1)} ${(h-3-r()*4).toFixed(1)}`;d+=`L${(x+w).toFixed(1)} ${h.toFixed(1)}`;x+=w}return d};
   const hill=x=>250-95*Math.exp(-(((x-760)/330)**2))-52*Math.exp(-(((x-270)/230)**2)),far=x=>232-60*Math.exp(-(((x-420)/420)**2))-40*Math.exp(-(((x-1150)/300)**2));
@@ -14,7 +15,9 @@ const skyline=()=>{const roofs=(x0,x1,y,amp,seed)=>{let d='',x=x0,s=seed;const r
 <path class="b1" d="M1070 188H1345M1086 300H1336"/><path class="b2" d="${ribs}M${arch.map(p=>p.join(' ')).join('L')}"/><path class="b1" d="M${arch.map(([x,y])=>x+' '+(y+Math.abs(x-1210)*.09)).join('L')}"/>
 <rect class="river" y="330" width="1600" height="90"/><path class="s3" d="M300 338q60 10 150 0l14-9q-6 17-22 21H320q-16-3-20-12zM372 334v-46M372 290q34 6 34 30h-34M900 342q50 8 120 0l11-7q-5 14-18 17h-97q-12-3-16-10zM958 338v-38M958 302q28 5 28 25h-28"/></svg>`};
 export function makeIntro(G,U){const T=G.THREE,box=el('div','load',skyline()),bar=el('div','bar','<i></i>'),front=el('div','front',`<h1>Ride a bike through Porto</h1><p>Real streets, real hills, the river always somewhere below.</p>`),go=el('button','go','Start riding'),else_=el('button','quiet elsewhere','Choose where to start');
-  U.root.append(box,front);front.append(bar,go,else_);go.hidden=else_.hidden=true;let v=0,shown=0;const line=bar.firstChild;
+  // the bikes to choose from, while the city still loads
+  const picks=el('fieldset','bikes','<legend>Choose your bike</legend>'+Object.entries(BIKES).map(([k,b])=>`<label><input type="radio" name="bike" value="${k}"${k===U.bike?' checked':''}><img src="assets/bike/pick_${k}.webp" width="360" height="300" alt=""><b>${b.name}</b></label>`).join(''));picks.onchange=e=>U.ride(e.target.value);
+  U.root.append(box,front);front.append(picks,bar,go,else_);go.hidden=else_.hidden=true;let v=0,shown=0;const line=bar.firstChild;
   G.on('progress',p=>v=Math.max(v,p*.92));const raf=()=>{shown+=(v-shown)*.12;line.style.transform=`scaleX(${shown})`;if(v<1||shown<.995)requestAnimationFrame(raf);else bar.classList.add('off')};raf();
   G.on('fail',()=>{front.querySelector('p').textContent='The city could not be loaded. Please try again in a moment.';bar.hidden=true});
   const done=()=>{v=1;box.classList.add('off');setTimeout(()=>box.remove(),1400)};
