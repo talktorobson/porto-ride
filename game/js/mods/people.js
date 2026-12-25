@@ -162,7 +162,7 @@ if(kT.a>0.&&kM>0.)kC.rgb=mix(kC.rgb,kT.rgb*dot(kC.rgb,vec3(.2126,.7152,.0722)),k
       // steps follow the ground really covered, so that feet stand still when someone is held up
       {let mx=p.x-(p.lx??p.x),mz=p.z-(p.lz??p.z);p.lx=p.x;p.lz=p.z;const m=Math.hypot(mx,mz);if(m>.6)mx=mz=0;p.mv=mx*-Math.sin(p.yaw)+mz*-Math.cos(p.yaw);p.rs=p.rs===undefined?p.v:p.rs+(Math.min(m,.6)/Math.max(dt,.004)-p.rs)*Math.min(1,dt*7)}if(d>135||!sees(G,p.x,p.y+.9,p.z,d<30?3:1)){if(p.row>=0){owner[p.row]=null;p.row=-1}p.dt=0;if(p.v>.1&&p.ph!==undefined)p.ph=(p.ph+p.v*dt/1.4)%1;continue}
       // a glance at the rider
-      let want=0;const T0=p.act?p.act.at:P0,g=Math.hypot(T0.x-p.x,T0.z-p.z);if(g<(p.act?20:7)&&(p.act||p.alarm>0||p.talk>0||(p.av*7+(p.sc*1000|0))%3===0)){let a=Math.atan2(-(T0.x-p.x),-(T0.z-p.z))-p.yaw;a=Math.atan2(Math.sin(a),Math.cos(a));if(Math.abs(a)<1.7)want=clamp(a,-1.05,1.05)}p.look+=(want-p.look)*Math.min(1,dt*4);
+      let want=0;const T0=p.act?p.act.at:P0,g=Math.hypot(T0.x-p.x,T0.z-p.z);if(g<(p.act?20:p.rang>0?15:7)&&(p.act||p.alarm>0||p.talk>0||(p.av*7+(p.sc*1000|0))%3===0)){let a=Math.atan2(-(T0.x-p.x),-(T0.z-p.z))-p.yaw;a=Math.atan2(Math.sin(a),Math.cos(a));if(Math.abs(a)<1.7)want=clamp(a,-1.05,1.05)}p.look+=(want-p.look)*Math.min(1,dt*4);
       let row=p.row??-1,fresh=false;if(row<0||owner[row]!==p){row=-1;for(let i=0;i<MAX;i++){const q=owner[free=(free+1)%MAX];if(!q||q.seen<beat-2){if(q)q.row=-1;row=free;break}}if(row<0)continue;owner[row]=p;p.row=row;fresh=true}p.seen=beat;
       // far off: people at rest move ten times a second, those who walk every other frame
       const every=G.still||p.fall||d<R1||p.talk>0?1:p.v>.1?(d>55?2:1):d>60?9:5;if(fresh||(beat+row)%every===0){pose(p,row,Math.min(p.dt,.3));p.dt=0;moved++}if(!p.fall&&d<R1&&p.wk<.5&&(p.clip.name==='photo'||p.clip.name==='text'))phone(p,row);if(!(d<R0&&put(near[p.av],row,p.av)||d<R1&&put(mid[p.av],row,p.av)))put(far,row,p.av);n++}
@@ -219,7 +219,12 @@ export async function init(G){
   // ---- a word in passing
   let hush=0;const speak=(p,kind)=>G.emit('say',{text:line(kind,rnd),kind,by:p,woman:!!p.w,old:!!p.old,x:p.x,y:p.y+(p.fall?.7:1.6*p.sc),z:p.z});
   const say=(p,l)=>{if(hush>0||p.talk>0)return;hush=5+rnd()*5;p.talk=25;speak(p,l)};
-  const bell=()=>{let b=null,d=13;for(const p of all){const dx=p.x-P.x,dz=p.z-P.z,g=Math.hypot(dx,dz);if((dx*-Math.sin(ride.yaw)+dz*-Math.cos(ride.yaw))>0&&g<14){p.alarm=1.6;if(g<d&&p.talk<=0){d=g;b=p}}}if(b)say(b,rnd()<.6?'watch':'pass')};G.on('bell',bell);
+  // ---- the bell: whoever is near hears it, looks up and clears the way, and up to three answer in turn. Who has heard it before loses patience
+  let answers=[];const bell=()=>{const l=[],bx=-Math.sin(ride.yaw),bz=-Math.cos(ride.yaw);for(const p of all){if(p.fall||p.act||Math.abs(p.y-P.y)>3)continue;const dx=p.x-P.x,dz=p.z-P.z,g=Math.hypot(dx,dz),f=dx*bx+dz*bz;if(g>(f>0?24:7))continue;p.alarm=2.6;p.rang=2.6;const again=p.bells>0;p.bells=25;
+      if(!again&&!p.sit&&f>0&&g<7&&dx*-Math.sin(p.yaw)+dz*-Math.cos(p.yaw)>0&&rnd()<.6)p.fl=.45;   // had their back to it
+      if(g<17&&!(p.talk>18&&!again))l.push([g+Math.abs(-dx*bz+dz*bx)*.7+rnd()*3,p,again])}
+    l.sort((a,b)=>a[0]-b[0]);const n=Math.min(l.length,1+Math.floor(rnd()*3));answers=l.slice(0,n).map(([,p,again],i)=>({p,t:.45+i*(1+rnd()*.3),kind:rnd()<(again?.8:.12)?'bell_cross':'bell'}));if(n)hush=Math.max(hush,n+3)};G.on('bell',bell);
+  const answer=dt=>{for(const a of answers)if((a.t-=dt)<=0&&!a.p.fall&&!a.p.dead&&!ride.fall){a.p.talk=6;speak(a.p,a.kind)}answers=answers.filter(a=>a.t>0)};
   // ---- hit by the bicycle
   const cry=(p,l)=>{hush=3;p.talk=6;speak(p,l)};
   const notices=(p,dx,dz,g)=>{if(g>14)return true;return p.note??=rnd()<((dx*-Math.sin(p.yaw)+dz*-Math.cos(p.yaw))<0?.88:.5)};
@@ -258,7 +263,7 @@ export async function init(G){
     if(f.at==='rise'&&!f.said){f.said=1;cry(p,'cross')}
     if(up){p.hurt=f.hard?40:14;p.note=undefined;p.jam=0;if(p.mate){p.mate=null}}};
   let ax=NaN,az=NaN,mx=NaN,mz=NaN,first=true,frame=0;const all=G.walkers=[],near=[];
-  G.tick.push(dt=>{frame++;hush-=dt;
+  G.tick.push(dt=>{frame++;hush-=dt;if(answers.length)answer(dt);
     if(Math.hypot(P.x-ax,P.z-az)>150){first=true;crowd.length=0}if(!W.maskAt(P.x,P.z))return;
     if(!(Math.hypot(P.x-mx,P.z-mz)<15)){mx=P.x;mz=P.z;let L=0;hot.length=hotL=0;for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)for(const e of cells.get(Math.floor(mx/50+i)*4096+Math.floor(mz/50+j))||[]){L+=Math.min(60,e.L)*CW[N.cls[e.s]];if(!hot.includes(e)&&fav(e)>1){hot.push(e);hotL+=e.L}}const c=Math.exp(-Math.hypot(mx+150,mz-150)/1500);want=clamp(L/(95-55*c),8+34*c,G.touch?40:92);{const b=lively(mx,mz);want=want+(G.touch?60:90)*b;}
       for(const[k]of still)if(Math.hypot(spots[k][0]-mx,spots[k][1]-mz)>150)still.delete(k);for(let i=0;i<spots.length;i++)if(!still.has(i)&&Math.hypot(spots[i][0]-mx,spots[i][1]-mz)<115)still.set(i,null)}
@@ -268,15 +273,15 @@ export async function init(G){
     all.length=0;near.length=0;for(const l of still.values())if(l)for(const p of l){p.g=(p.x-ax)**2+(p.z-az)**2;near.push(p)}if((sitT-=dt)<0||G.still){seats();sitT=more?.12:1}for(const p of seated.values())if(p){p.g=(p.x-ax)**2+(p.z-az)**2;near.push(p)}if(near.length>30)near.sort((a,b)=>a.g-b.g);for(let i=0;i<near.length&&i<(G.touch?84:140);i++)all.push(near[i]);const ns=all.length;for(const p of crowd)if(all.length<MAX)all.push(p);
     const bx=-Math.sin(ride.yaw),bz=-Math.cos(ride.yaw),bv=ride.v;
     if(S){S.t+=dt;if(S.t>.12&&!S.set)roles();if(S.t>1&&!S.said){S.said=true;const l=all.filter(p=>p.act&&p.act.k!=='help'&&p.talk<=0&&Math.hypot(p.x-P.x,p.z-P.z)<14);if(l.length)cry(l[0],'shock')}if(S.t>30)S=null}
-    for(let i=0;i<all.length;i++){const p=all[i],dx=p.x-P.x,dz=p.z-P.z,g=Math.hypot(dx,dz);if(p.talk>0)p.talk-=dt;if(p.alarm>0)p.alarm-=dt;
+    for(let i=0;i<all.length;i++){const p=all[i],dx=p.x-P.x,dz=p.z-P.z,g=Math.hypot(dx,dz);if(p.talk>0)p.talk-=dt;if(p.alarm>0)p.alarm-=dt;if(p.rang>0)p.rang-=dt;if(p.bells>0)p.bells-=dt;
       if(p.sway>0)p.sway-=dt*1.3;if(p.hurt>0)p.hurt-=dt;if(p.fl>0)p.fl-=dt;if(p.bend>0&&!p.act)p.bend=Math.max(0,p.bend-dt*2);
       if(p.fall){falling(p,g,dt);continue}
       let vx=0,vz=0;if(p.sway>0){vx=p.swX*p.sway*p.swK*2.4;vz=p.swZ*p.sway*p.swK*2.4}
       // step aside for the bicycle
-      let dodge=0;if(g<Math.max(11,bv*1.8+2)&&Math.abs(P.y-p.y)<2&&!p.sit){const f=dx*bx+dz*bz,l=dx*-bz+dz*bx;
+      let dodge=0;const rang=p.rang>0&&p.rang<2.3;if(g<Math.max(rang?14:11,bv*1.8+2)&&Math.abs(P.y-p.y)<2&&!p.sit){const f=dx*bx+dz*bz,l=dx*-bz+dz*bx;
         if(hits(p,f,l,bv,bx,bz,dt)){if(p.fall)continue}
         // whoever looks the other way often notices a fast bicycle too late, unless the bell rings
-        else if((p.alarm>0||bv<4||p.sway>0||notices(p,dx,dz,g))&&f>-.7&&f<3+bv*1.3&&Math.abs(l)<1.25&&(bv>.8||p.alarm>0||g<.9)){dodge=(l>=0?1:-1)*(g<4?2.6:bv>7?2.3:1.5)*(1.3-Math.abs(l));vx+=-bz*dodge;vz+=bx*dodge}
+        else if((p.alarm>0||bv<4||p.sway>0||notices(p,dx,dz,g))&&f>-.7&&f<(rang?6+bv*2:3+bv*1.3)&&Math.abs(l)<1.25&&(bv>.8||p.alarm>0||g<.9)){dodge=(l>=0?1:-1)*(g<4?2.6:bv>7?2.3:1.5)*(1.3-Math.abs(l));vx+=-bz*dodge;vz+=bx*dodge}
         if(g>16)p.note=undefined;
         if(g<.72&&g>.01&&!(p.sway>0)){const k=(.72-g);vx+=dx/g*k*14;vz+=dz/g*k*14;if(Math.abs(bv)>1){ride.v*=Math.exp(-dt*7);say(p,'watch')}}
         else if(g<2.6&&bv>1.2)say(p,ride.grade>.045?'up':ride.grade<-.07&&bv>5?'down':g<1.3?'watch':'pass')}

@@ -1,0 +1,202 @@
+{
+ "about": "What people shout and say, written to be acted, for a speech model that follows stage directions in square brackets (ElevenLabs v3 or v4, language Portuguese from Portugal). Who speaks, how they feel, and the words. Sounds such as gasps are part of the line.",
+ "voices": {
+  "rita": "woman, about 30, from Porto, quick and direct, warm but does not swallow an insult",
+  "dona_fernanda": "woman, about 70, market seller, hoarse and loud, dramatic, scolds like a grandmother",
+  "ines": "woman, about 22, student, bright voice, easily startled",
+  "tiago": "man, about 28, relaxed, friendly, breaks into shouting when scared",
+  "nuno": "man, about 45, taxi driver, rough voice, short temper",
+  "senhor_joaquim": "man, about 72, slow, gravelly, dry humour",
+  "rider": "man, about 35, from Porto, deadpan, never raises the voice, funnier the worse it was"
+ },
+ "lines": [
+  {
+   "kind": "hurt",
+   "mood": "hit without warning, sharp pain, air knocked out",
+   "text": [
+    "[gasps] AAAI! [groans in pain] Ai, a minha perna!",
+    "[screams] AAAH! [breathing hard] Ai... ai, ai, ai...",
+    "[grunts, winded] Uff! [in pain] Ai, que dor!",
+    "[shouts in panic] SOCORRO! Ai, acudam-me!",
+    "[cries out] Ai, o meu braço! [whimpers] Ai, meu Deus..."
+   ]
+  },
+  {
+   "kind": "cross",
+   "mood": "back on their feet, furious, out of breath",
+   "text": [
+    "[furious, shouting] Tu és CEGO ou quê?! Olha para a frente, pá!",
+    "[outraged, shouting] Isto é um PASSEIO! Não é uma pista de corridas!",
+    "[angry, out of breath] Mas tu estás PARVO?! Podias ter-me matado!",
+    "[furious] Ó morcão! Tira os olhos do telemóvel!",
+    "[scolding, voice shaking] Que é isto?! Já não se pode andar na rua, é?!"
+   ]
+  },
+  {
+   "kind": "driver",
+   "mood": "jumps out in shock, then anger about the car",
+   "text": [
+    "[shocked] O meu CARRO! [furious, shouting] Olha-me para isto, carago!",
+    "[shouting] Tu estás MALUCO?! E agora quem é que paga isto?",
+    "[exasperated, shouting] Não me digas que não me viste, pá! Ia mesmo à tua frente!",
+    "[furious] Ainda ontem o tirei da oficina! ONTEM!"
+   ]
+  },
+  {
+   "kind": "brush",
+   "mood": "missed by a hand's breadth, startled",
+   "text": [
+    "[startled] EH LÁ! [annoyed] Cuidado, pá!",
+    "[gasps] Ui! Ia-me levando à frente!",
+    "[startled, shouting] Ó, ó, ó! Eu estou aqui!"
+   ]
+  },
+  {
+   "kind": "shock",
+   "mood": "sees somebody else being hit",
+   "text": [
+    "[gasps, horrified] Ai, Jesus! Ai, Nossa Senhora!",
+    "[shocked] Eh pá! Vocês viram aquilo?!",
+    "[horrified, shouting] Meu Deus! Chamem alguém!"
+   ]
+  },
+  {
+   "kind": "help",
+   "mood": "kneels down, worried, kind, a little out of breath",
+   "text": [
+    "[worried, out of breath] Está bem? Magoou-se? [gently] Não se mexa.",
+    "[reassuring] Calma, calma. Eu ajudo. Dê cá a mão."
+   ]
+  },
+  {
+   "kind": "helped",
+   "mood": "relieved",
+   "text": [
+    "[sighs with relief] Pronto... já passou. Foi só o susto.",
+    "[relieved, half laughing] Ai, que susto! Vá com calma, sim?"
+   ]
+  },
+  {
+   "kind": "watch",
+   "mood": "sees the bicycle coming too close",
+   "text": [
+    "[shouting a warning] CUIDADO, ó amigo!",
+    "[alarmed, shouting] Eh, eh, EH! Devagar!",
+    "[shouting] Olha por onde VAIS, pá!"
+   ]
+  },
+  {
+   "kind": "bell",
+   "mood": "startled by a bicycle bell close behind, then polite, steps aside",
+   "text": [
+    "[gasps, startled] Ui! Que susto!",
+    "[flustered, polite] Ai, desculpe, desculpe! Passe, passe!",
+    "[startled, laughing] Eh lá! Já saio, já saio!"
+   ]
+  },
+  {
+   "kind": "bell_cross",
+   "mood": "annoyed by the bell, does not like being hurried",
+   "text": [
+    "[annoyed, shouting] Já ouvi, já OUVI! Não sou surdo!",
+    "[sarcastic, shouting] Tem pressa, é?! Calma aí, ó campeão!",
+    "[irritated] Isto é um PASSEIO, pá! Vai tocar isso para a estrada!"
+   ]
+  },
+  {
+   "kind": "up",
+   "mood": "cheering from the pavement",
+   "text": [
+    "[cheering, laughing] FORÇA! Força nessas pernas!",
+    "[cheering] Está quase! Está quase! Bora!"
+   ]
+  },
+  {
+   "kind": "down",
+   "mood": "half worried, half amused",
+   "text": [
+    "[shouting] Trava! TRAVA, que isso é a pique!"
+   ]
+  },
+  {
+   "kind": "pass",
+   "mood": "in a good mood, in passing, not loud",
+   "text": [
+    "[cheerful] Boa tarde! Bom passeio!",
+    "[amused] Então, sempre a pedalar?",
+    "[admiring] Que rica bicicleta, sim senhor!",
+    "[content sigh] Ai, que rico dia..."
+   ]
+  },
+  {
+   "kind": "light",
+   "by": "rider",
+   "mood": "gets up from a stumble, dusts off, deadpan",
+   "text": [
+    "[sighs] Nada partido. [dry] Só o orgulho.",
+    "[deadpan] Vim só ver se o chão era duro. [short pause] É."
+   ]
+  },
+  {
+   "kind": "mid",
+   "by": "rider",
+   "mood": "gets up slowly from a real fall, sore, dry",
+   "text": [
+    "[exhausted, flat, as if nothing much happened] Morri... mas passo bem.",
+    "[grunts in pain] O chão do Porto é rijo... [dry] confirma-se.",
+    "[winded, dry] Cinco estrelas. [coughs] Não recomendo."
+   ]
+  },
+  {
+   "kind": "bad",
+   "by": "rider",
+   "mood": "barely standing after a terrible crash, weak voice, long pauses",
+   "text": [
+    "[weak, dazed] Estou a ver a luz... [long pause, disappointed] ah. É um semáforo.",
+    "[groaning] Já vi a minha vida toda... [bored] Que seca.",
+    "[breathing hard, in pain] Se a minha mãe perguntar... [whispers] foi a bicicleta."
+   ]
+  },
+  {
+   "kind": "knock",
+   "by": "rider",
+   "mood": "mutters after a stumble without a fall",
+   "text": [
+    "[clears throat, deadpan] Foi de propósito.",
+    "[exhales, muttering] Quase. [short pause] Quase."
+   ]
+  }
+ ],
+ "trial": [
+  [
+   "hurt",
+   0,
+   "rita"
+  ],
+  [
+   "hurt",
+   1,
+   "tiago"
+  ],
+  [
+   "cross",
+   0,
+   "nuno"
+  ],
+  [
+   "bell_cross",
+   1,
+   "dona_fernanda"
+  ],
+  [
+   "driver",
+   0,
+   "nuno"
+  ],
+  [
+   "mid",
+   0,
+   "rider"
+  ]
+ ]
+}
