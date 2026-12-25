@@ -1,7 +1,7 @@
 // The close-up dress of ordinary houses: granite surrounds, sashes, balconies, doors, eaves and the real shops of the street, on top of the painted windows.
 import * as THREE from 'three';
 import {rng,hash2,clamp} from '../lib.js';
-import {houseStyle,wallGrid,splitWall,accentColour} from '../style.js';
+import {houseStyle,wallGrid,splitWall,accentColour,TYPES} from '../style.js';
 import {makeArt,makeRooms,Plaques,LAY} from './facades_art.js';
 import {Signs,look,T as TR} from './facades_shops.js';
 const CELL=60,PAINT=0,STONE=1,GLASS=2,TEX=3,CUT=4,CUTTEX=5,ROOF=6,PLAQ=7,IRON=8,DOOR=9,LAMP=10;
@@ -234,7 +234,7 @@ export async function init(G){
   // =============================================================== one house front
   function dress(M,F,J){
     const {S,b,gr,part,H,L,r,u0,u1}=F,{n,cw,w,h,sill}=gr,fh=H/b.floors,mod=S.modern,old=S.old,near=J.near,hr=rng(F.house),church=b.kind===1;
-    const st=GRAN[Math.floor(hr()*GRAN.length)],iron=IRONS[Math.floor(hr()*IRONS.length)],sash=mod?(hr()<.6?[64,66,68]:[222,222,218]):SASH[Math.floor(hr()*SASH.length)],acc=accentColour(S.accent),bal=hr(),pat=Math.floor(hr()*3),guil=hr()<.45,cap=hr()<.4,cur=Math.floor(hr()*8),lined=hr()<.35,wet=hr(),arch=!mod&&hr()<.24?1:0;
+    const st=GRAN[Math.floor(hr()*GRAN.length)],iron=IRONS[Math.floor(hr()*IRONS.length)],Y=TYPES[S.type],thin=!mod&&Y.frame==='thin'&&!church,sash=mod?(hr()<.6?[64,66,68]:[222,222,218]):(Y.sash||SASH)[Math.floor(hr()*(Y.sash||SASH).length)],shut=!!Y.shut&&(F.house%97)/97<Y.shut,acc=accentColour(S.accent),bal=hr(),pat=Math.floor(hr()*3),guil=hr()<.45,cap=hr()<.4,cur=Math.floor(hr()*8),lined=hr()<.35,wet=hr(),arch=!mod&&hr()<.24?1:0;
     const at=(u,d)=>[F.ax+F.tx*u*F.sc+F.nx*d,F.az+F.tz*u*F.sc+F.nz*d],foot=u=>{const [x,z]=at(u,.35);return W.heightAt(x,z)-F.g+.14};
     const fa=foot(u0+.1),fb=foot(u1-.1),fm=foot((u0+u1)/2),low=Math.min(fa,fb,fm),yb=b.mh>0?b.mh:low-.5;
     if(part!==0){const [x,z]=at((u0+u1)/2,7),k=W.maskAt(x,z);if(!k||k.road<-3&&k.paved<0&&k.green<0||!W.nearestStreet(x,z,26)){const [x2,z2]=at((u0+u1)/2,1.2);if(!W.nearestStreet(x2,z2,15))return}}
@@ -253,7 +253,7 @@ export async function init(G){
     // where the street climbs past the house, a shop takes the lower half of the next floor as well
     F.up=null;if(part===0&&F.pl&&b.floors>1&&b.mh===0){const T=.05+Math.min(fh-.45,2.7);for(let i=F.i0;i<F.i1;i++)if(F.pl[i]){const a=T-foot((i+.5)*cw);if(a<2.05&&a>-.7)(F.up??=[])[i]=true}if(F.up)for(let i=F.i0+1;i<F.i1;i++)if(F.pl[i]&&F.pl[i]===F.pl[i-1]&&F.up[i-1])F.up[i]=true;if(F.up)for(let i=F.i1-2;i>=F.i0;i--)if(F.pl[i]&&F.pl[i]===F.pl[i+1]&&F.up[i+1])F.up[i]=true}
     // ---- corner stones, plinth, drain pipe
-    if(!mod&&part===0&&!near&&b.mh===0&&!F.hid((u0+u1)/2,1)){const top=H-.36;
+    if(!mod&&!thin&&part===0&&!near&&b.mh===0&&!F.hid((u0+u1)/2,1)){const top=H-.36;
       if(F.first)M.box(u0+F.e0*.045,u0+.24,yb,top,0,.045,STONE,st,FRONT|RIGHT|(F.e0?0:LEFT));if(F.last)M.box(u1-.24,u1+F.e1*.045,yb,top,0,.045,STONE,st,FRONT|LEFT|(F.e1?0:RIGHT))}
     if(part===0&&F.first&&!near&&!F.hid(.36,1)&&L>3.2&&wet<.72&&b.mh===0){const u=.36,c=mod?[196,194,188]:hr()<.5?[92,104,100]:[150,146,136],v0=Math.max(yb,low-.1);M.pipe(u,.042,v0+1.6,H-.42,.07,PAINT,c);M.pipe(u,.052,v0,v0+1.7,.07,IRON,[84,88,86]);M.quad([u-.042,H-.42,.1],[u-.042,H-.12,.4],[u+.042,H-.12,.4],[u+.042,H-.42,.1],PAINT,c);if(H>5)for(let v=v0+1.7;v<H;v+=2.4)M.box(u-.075,u+.075,v,v+.05,0,.12,IRON,[70,72,72],NB)}
     if(near&&part===0&&!mod&&old>.3&&b.mh===0&&!F.up&&fh>2.7){const v=fh+.03+(F.house%7)*.012,K=[34,33,32],G=[62,58,54];M.cable(u0,v,u1,v,.055,.009,0,K);const m=Math.max(2,Math.round((u1-u0)/2.1));for(let i=0;i<m;i++){const a=u0+(u1-u0)*i/m,z=u0+(u1-u0)*(i+1)/m;M.cable(a,v+.075,z,v+.075,.06,.007,.02+.045*r(),i%2?K:G);M.cable(a,v-.05,z,v-.05,.07,.005,.03+.06*r(),K);M.box(a-.012,a+.012,v-.07,v+.1,.0,.075,IRON,[90,88,84],NB|BOTTOM)}
@@ -262,7 +262,7 @@ export async function init(G){
     // ---- upper floors
     const j0=part===0?1:0;
     let kind=0; // 0 sills, 1 long balcony then small ones, 2 long ones everywhere, 3 small ones, 4 low railings, 5 long one then railings
-    if(part===0&&b.floors>1&&b.mh===0){if(mod)kind=bal<.3?6:bal<.42?3:0;else kind=bal<.26+.1*old?1:bal<.34+.12*old?2:bal<.6?3:bal<.8?4:bal<.94?5:0;if(!mod&&old<.15&&bal>.5)kind=0}
+    if(part===0&&b.floors>1&&b.mh===0){if(mod)kind=bal<.3?6:bal<.42?3:0;else{let a=bal;for(kind=0;kind<5&&(a-=Y.bal[kind])>0;kind++);}}
     const narrow=part===0&&n&&clearOf(F,at)<.6;
     for(let j=j0;j<b.floors;j++){const vb=j*fh,top=j===b.floors-1&&b.floors>2;if(vb+sill<b.mh-.01||vb+fh<low+.6)continue;
       let t=0;if(kind===1)t=j===1?2:top&&hr()<.4?0:1;else if(kind===2)t=top&&bal*37%1<.4?1:2;else if(kind===3)t=top?0:1;else if(kind===4)t=3;else if(kind===5)t=j===1?2:3;else if(kind===6)t=2;if(mod&&t&&b.floors>=3)t=-1;
@@ -270,7 +270,7 @@ export async function init(G){
       if(t===2&&!near&&!F.hid((u0+u1)/2,vb+1)){const a=F.first?(F.e0<0?.02:.3):0,z=F.last?(F.e1>0?.02:.3):0,x0=u0+a,x1=u1-z;balcony(M,x0,x1,slab,D,mod?3:pat,mod?[150,152,152]:iron,st,F.first,F.last,mod);
         if(!mod)for(let i=F.i0;i<=F.i1;i++){if(j===1&&F.pl&&(F.pl[i]||F.pl[i-1]))continue;const u=clamp(i*cw,x0+.12,x1-.12);bracket(M,u,slab,D,st)}}
       for(let i=F.i0;i<F.i1;i++){const u=(i+.5)*cw,x=[S.modern?2:0][0],v0=vb+sill;if(v0+h>H-.3+.31||F.hid(u,v0+h*.5)||j===1&&F.up&&F.up[i])continue;
-        if(!near){if(t>=0||!mod)frameStone(M,u,v0,w,h,mod,st,t===2||t===1?0:1,cap&&!top);pane(M,F,u,v0,w,h,mod?3:guil&&t!==2&&t!==1?2:1,j,sash,arch);
+        if(!near){if(t>=0||!mod)frameStone(M,u,v0,w,h,mod,st,t===2||t===1?0:1,cap&&!top,thin);if(shut&&cw>w*2+.35&&t!==3)shutters(M,u,v0,w,h,acc);pane(M,F,u,v0,w,h,mod?3:guil&&t!==2&&t!==1?2:1,j,sash,arch);
           if(t===1){const q=w/2+(mod?.2:.3);balcony(M,u-q,u+q,slab,D,mod?3:pat,mod?[150,152,152]:iron,st,true,true,mod);if(!mod&&!(j===1&&F.pl&&F.pl[i]))for(const s of[-1,1])bracket(M,u+s*(q-.16),slab,D,st)}
           else if(t===3)M.cut(u-w/2-.03,u+w/2+.03,v0+.02,v0+.92,.1,pat,iron);
           // washing and flowers
@@ -282,7 +282,7 @@ export async function init(G){
             }
           if(mod&&life<.2&&part===0&&t===0){const q=u+w/2+.42;if(q+.36<u1)airCon(M,q,v0-.1)}}
         else{ // finer things, only near the rider
-          if(!mod){M.box(u-w/2,u+w/2,v0+h-.07,v0+h,.03,.085,STONE,st,FRONT|BOTTOM);const f=t===2||t===1?0:.0;M.box(u-w/2-.24,u+w/2+.24,v0+h+.1,v0+h+.135,.085,.12,STONE,st,ALL);if(t!==1&&t!==2){M.box(u-w/2-.16,u-w/2-.02,v0-.34,v0-.15,0,.1,STONE,st,NB|BOTTOM);M.box(u+w/2+.02,u+w/2+.16,v0-.34,v0-.15,0,.1,STONE,st,NB|BOTTOM)}}
+          if(!mod&&!thin){M.box(u-w/2,u+w/2,v0+h-.07,v0+h,.03,.085,STONE,st,FRONT|BOTTOM);const f=t===2||t===1?0:.0;M.box(u-w/2-.24,u+w/2+.24,v0+h+.1,v0+h+.135,.085,.12,STONE,st,ALL);if(t!==1&&t!==2){M.box(u-w/2-.16,u-w/2-.02,v0-.34,v0-.15,0,.1,STONE,st,NB|BOTTOM);M.box(u+w/2+.02,u+w/2+.16,v0-.34,v0-.15,0,.1,STONE,st,NB|BOTTOM)}}
           }}}
     if(part!==0){return}
     if(b.mh>0)return;
@@ -302,11 +302,14 @@ export async function init(G){
     if(L>6&&F.first&&part===0)M.pipe(.3,.06,Math.max(b.mh,low),H-.2,.08,PAINT,con)}
   /** Metres of footway in front of the wall. */
   function clearOf(F,at){for(const d of[.6,1,1.5,2.2]){const [x,z]=at((F.u0+F.u1)/2,d),k=W.maskAt(x,z);if(k&&k.road>0)return d-.4}return 2.2}
-  function frameStone(M,u,v,w,h,mod,st,sill,cap){const a=u-w/2,b=u+w/2;
+  function frameStone(M,u,v,w,h,mod,st,sill,cap,thin){const a=u-w/2,b=u+w/2;
+    if(thin){const c=[212,207,194],f=.11;M.box(a-f,a,v,v+h,0,.04,PAINT,c,FRONT|LEFT|RIGHT);M.box(b,b+f,v,v+h,0,.04,PAINT,c,FRONT|LEFT|RIGHT);M.box(a-f,b+f,v+h,v+h+f,0,.04,PAINT,c,ALL);M.box(a-f-.05,b+f+.05,v-.09,v,0,.13,STONE,st,ALL);return}
     if(mod){const c=[206,202,192];M.box(a-.05,a,v,v+h,0,.045,PAINT,c,FRONT|LEFT|RIGHT);M.box(b,b+.05,v,v+h,0,.045,PAINT,c,FRONT|LEFT|RIGHT);M.box(a-.05,b+.05,v+h,v+h+.05,0,.045,PAINT,c,FRONT|TOP|BOTTOM);M.box(a-.1,b+.1,v-.06,v,0,.12,STONE,st,ALL);return}
     const f=.2,d=.085;M.box(a-f,a,v,v+h,0,d,STONE,st,FRONT|LEFT|RIGHT);M.box(b,b+f,v,v+h,0,d,STONE,st,FRONT|LEFT|RIGHT);M.box(a-f,b+f,v+h,v+h+f,0,d,STONE,st,ALL);
     if(sill)M.box(a-f-.05,b+f+.05,v-.15,v,0,.15,STONE,st,ALL);else M.box(a-f,b+f,v-.18,v,0,.05,STONE,st,FRONT|LEFT|RIGHT);
     if(cap)M.box(a-f-.04,b+f+.04,v+h+f,v+h+f+.09,0,.17,STONE,st,ALL)}
+  /** Open wooden shutters, flat on the wall. */
+  function shutters(M,u,v,w,h,c){const k=Math.max(...c)>200?[70,96,78]:c.map(v=>v+16),l=w/2-.02;for(const s of[-1,1]){const a=u+s*(w/2+.13)+(s<0?-l:0);M.box(a,a+l,v+.01,v+h-.01,.03,.075,PAINT,k,NB|BOTTOM);for(let i=0;i<3;i++)M.box(a+.05,a+l-.05,v+h*(.05+i*.32),v+h*(.32+i*.32),.075,.082,PAINT,k.map(v=>v*.8),FRONT)}}
   /** A window: ty as in Pen.open. Houses keep one room to a floor. */
   function pane(M,F,u,v,w,h,ty,j,sash,arch=0){M.open(u-w/2,u+w/2,v,v+h,.012,GLASS,sash,ty,hash2(F.house+j*31,Math.round((F.k0+u)*50)),hash2(F.house,j*7+3)%7,arch)}
   function balcony(M,a,b,y,D,pat,iron,st,c0,c1,mod){

@@ -1,0 +1,45 @@
+# Starts and rides the game on every pull request, and on main after each merge.
+# Merging to main goes live, so look for the green ticks first.
+# It runs code from pull requests, so it may only read and holds no secrets. Keep it on `pull_request`, never `pull_request_target`.
+name: Checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  check:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: Starts on a computer, run: node tools/start-test.mjs computer pictures}
+          - {name: Starts on a phone, run: node tools/start-test.mjs phone pictures}
+          - {name: Map and directions, run: node tools/ui-test.mjs pictures}
+          - {name: Riding and files, run: node tools/files-test.mjs && node tools/robot.mjs 16 60}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tools/package-lock.json
+      - run: npm ci --prefix tools
+      - run: ${{ matrix.run }}
+      # what the game looked like, kept for a week
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: Pictures ${{ matrix.name }}
+          path: pictures
+          if-no-files-found: ignore
+          retention-days: 7

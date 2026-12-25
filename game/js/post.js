@@ -67,7 +67,7 @@ void main(){vec3 M=look(u);const vec3 W=vec3(.3,.59,.11);
       pass(mAO,raw);pass(mBlur,ao);
       let t=small;down.forEach((d,i)=>{mDown.uniforms.t.value=t.texture;mDown.uniforms.p.value.set(1/t.width,1/t.height);mDown.uniforms.cut.value=i?0:.9;pass(mDown,d);t=d});
       for(let i=3;i>=0;i--){mUp.uniforms.t.value=(i===3?down[4]:up[i+1]).texture;mUp.uniforms.s.value=down[i].texture;mUp.uniforms.p.value.set(1/down[i+1].width,1/down[i+1].height);pass(mUp,up[i])}
-      v.copy(G.sunDir).multiplyScalar(5000).add(camera.position).project(camera);const face=camera.getWorldDirection(tmp).dot(G.sunDir),E=mRays.uniforms;E.sun.value.set(v.x*.5+.5,v.y*.5+.5,face>.15?Math.min(1,(face-.15)*2.4)*.34:0);E.asp.value=camera.aspect;pass(mRays,rays);
+      v.copy(G.sunDir).multiplyScalar(5000).add(camera.position).project(camera);const face=camera.getWorldDirection(tmp).dot(G.sunDir),E=mRays.uniforms;E.sun.value.set(v.x*.5+.5,v.y*.5+.5,face>.15?Math.min(1,(face-.15)*2.4)*.34*(G.rays??1):0);E.asp.value=camera.aspect;pass(mRays,rays);
       const e=mEnd.uniforms;e.rush.value=G.still&&!G.rush?0:Math.max(0,Math.min(1,((G.ride?.speed||0)-5)/7.5))*(G.mode==='ride'?1:0);e.time.value=G.time%97;pass(mEnd,null);
       R.toneMapping=tm;R.shadowMap.autoUpdate=auto;R.shadowMap.needsUpdate=false;
       mirror.ssVP.value.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);mirror.ssOn.value=1}};
