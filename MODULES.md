@@ -65,6 +65,8 @@ Poly Haven (CC0) is reachable: `https://api.polyhaven.com/assets?t=models|textur
 
 What stays behind is in `js/mods/damage.js` (`G.damage`). A car keeps up to two dents in `c.dm` (x, y, z in the car's own space, then depth; a minus means pushed in lengthways). `Flock.dent()` in `kit.js` hands them to the shader in `vehicles.js`, which moves the skin, scratches paint, cracks glass and puts out lamps; a flock made without `dents:true` simply shows none. `c.rk` is the rocking on its springs, `c.alarm` the seconds of alarm left. Pieces are one pool in one drawing (110, 48 on phones) and go after half a minute. The rider's bike keeps its damage in `ride.harm` {basket, scratch, wheel}, 0 to 1, outside the bike's shapes, so changing bikes keeps it; key R or the button puts it right. New events: alarm{x,z,id}.
 
+Number plates are drawn in `js/mods/plates.js`: 64 of them, sorted by age, in the style and letters Portugal really gave out from before 1992 until now. `plateFor(kind, 0..1)` picks one that fits the age of the model. On a dented car the shader keeps the plate on top of the folds.
+
 The street answers in `people.js` and `traffic.js`, both on the crash event. A moment after it `roles()` gives people within 15 m a part in `p.act` {k: help, film or stare, at, t, end}: one goes to whoever lies there and crouches (`p.bend`), a few film, the rest stare, all flinch first (`p.fl`), and everybody goes back to what they did within half a minute. While `acts()` returns true nothing else moves that person. A driver who is hit has `c.shock` seconds of standing still with hazard lights (6 in the last lamp value means amber), a horn and a few words; cars behind honk, others pass slowly.
 
 ## Bikes
