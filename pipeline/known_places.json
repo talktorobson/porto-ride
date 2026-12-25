@@ -1,0 +1,9 @@
+{"about":"Street numbers from the shops' own notices and the press, positions read between neighbours whose numbers the map knows.",
+"drop":[["norte ?shopping",0,0,0],["^FNAC Norte",0,0,0],["McDonald's lourosa",0,0,0],["^McDonald's$",41,-504,20],["McDonald's Rua Her",0,0,0],["^Cervejaria Brasão$",-72,-395,20],["^Casa Guedes Rooftop$",-365,-265,30],["^S Finkelsztein$",0,0,0],["^McDonald's$",-417,598,12],["^McDonald's$",457,-4326,15],["^McDonald's$",2,-114,12],["^Restaurante Bragança$",-216,11,15]],
+"put":[
+{"name":"Manteigaria","trade":"bakery","x":409,"z":-423.5,"off":0,"size":1,"about":"Rua de Santa Catarina 357, open since March 2025"},
+{"name":"Brasão Coliseu","trade":"restaurant","x":501,"z":-119,"off":0,"size":0,"about":"Rua de Passos Manuel 205"},
+{"name":"Lado B Café","trade":"restaurant","x":456,"z":-114,"off":0,"size":0,"about":"Rua de Passos Manuel 190"},
+{"name":"Vaccarum Francesinhas & Tapas","trade":"restaurant","x":168,"z":-180,"off":0,"size":0,"about":"Rua de Sá da Bandeira 131"},
+{"name":"Casa Guedes Rooftop","trade":"restaurant","x":566,"z":-50,"off":0,"size":0,"about":"Praça dos Poveiros 76"}
+]}

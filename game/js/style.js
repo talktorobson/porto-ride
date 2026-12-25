@@ -49,7 +49,7 @@ export function houseStyle(b){
   const hand=b.fcol!==undefined&&(b.fcol&0x070700)===0x030500&&b.fcol!==0x8B4513;if(hand){layer=[0,1,8,3,4,5,6,7][b.fcol&7];col=[b.fcol>>16&255,b.fcol>>8&255,b.fcol&255];modern=k===11||k===12}
   const t=hand?.97+r()*.05:.9+r()*.12; col=col.map(v=>Math.min(255,v*t));
   let roof=[255,255,255].map(v=>v*(.82+r()*.18)); roof[1]*=.94+r()*.06;
-  if(b.rcol!==0xFFFFFFFF&&b.rcol!==undefined) roof=[b.rcol>>16&255,b.rcol>>8&255,b.rcol&255];
+  if(b.rcol!==0xFFFFFFFF&&b.rcol!==undefined) roof=[b.rcol>>16&255,b.rcol>>8&255,b.rcol&255]; if(roof[0]>190&&roof[1]<70&&roof[2]<70)roof=[205,150,120];     // "red" on the map means tiles, not paint
   if(modern&&!T.modern||!modern&&T.modern)type=modern?'flats':'estado';
   if(hand&&b.floors>2&&(Math.abs(b.x+15+(b.z+240)*.12)<75&&b.z<-60&&b.z>-385||b.x>-352&&b.x<-222&&b.z>-180&&b.z<-55||Math.hypot(b.x+417,b.z-111)<30))type='granite';     // the stone palaces of the avenue
   if(hand&&type==='estado'&&b.floors>3&&(b.x>-230&&b.x<-50&&b.z>-100&&b.z<5||b.x>280&&b.x<460&&b.z<-200&&b.z>-480||b.x>-580&&b.x<-430&&b.z<-355&&b.z>-680)||hand&&!modern&&b.x>-1720&&b.x<-1674&&b.z>-1400&&b.z<-1370)type='bourgeois'; // Clérigos, Santa Catarina, Cedofeita, facing Casa da Música: long windows and iron balconies

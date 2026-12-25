@@ -1,0 +1,6 @@
+{"about": "Houses of Castro, Sandeman and McDonald's Ribeira. Sandeman and the red house from open photos, listed in credits/houses.json. Castro: blue and gold tiles as Time Out Porto describes the front, storeys guessed.",
+"buildings":{
+"70936467-5607-46f3-9bef-605933e2dda6":{"floors": 4, "height": 14.6, "facade_color": "#f3f5ea", "roof": "hipped", "about": "tiled front described in print, storeys guessed"},
+"4c47f5cb-98a7-448a-ac54-00fe101d6299":{"floors": 2, "height": 10.4, "facade_color": "#f3f5e8", "roof": "hipped", "about": "storeys, height and colour from a photo"},
+"d89f32f7-8343-4adb-af3f-f8427e0db3cc":{"floors": 3, "height": 12.2, "facade_color": "#631d28", "roof": "flat", "about": "storeys, height and colour from a photo"}
+}}

@@ -165,7 +165,7 @@ function makeMaterial(G,art,plaq,rooms){
 const TITLE={name:'',kind:'cut',fg:[44,40,36],font:'Cinzel',caps:true,bold:true,below:''};
 export async function init(G){
   const {world:W,streams,renderer}=G,an=Math.min(8,renderer.capabilities.getMaxAnisotropy()),[tex,rooms,data]=await Promise.all([makeArt(an),makeRooms(an,G.touch),fetch('world/places.json').then(r=>r.json()).catch(e=>{console.warn('places',e);return{list:[]}})]),plaques=new Plaques(renderer,an),signs=new Signs(G,an),{m:mat,d:depth}=makeMaterial(G,tex,plaques.tex,rooms);
-  G.signs=signs;renderer.initTexture(tex);renderer.initTexture(rooms);G.facadeLight=LIGHT;
+  G.signs=signs;if(G.nameboards)signs.add(G.nameboards);renderer.initTexture(tex);renderer.initTexture(rooms);G.facadeLight=LIGHT;
   // ---- the real businesses, by 40 m squares
   const PS=40,places=new Map(),sq=(a,b)=>a*4096+b;
   for(const [x,z,nx,nz,w,t,name,size] of data.list){const k=sq(Math.floor(x/PS),Math.floor(z/PS));let l=places.get(k);if(!l)places.set(k,l=[]);l.push({x,z,nx,nz,w,t,name,size,look:null,s:0,k:-1,i0:0,i1:0,m:0})}
