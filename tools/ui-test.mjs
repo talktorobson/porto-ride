@@ -1,11 +1,11 @@
 // node tools/ui-test.mjs [outdir] — rides live in a small window, opens the map, asks for a way between two streets, checks the banner, takes pictures.
-import fs from 'fs';import {serve,launch} from './browser.mjs';
+import fs from 'fs';import {serve,launch,drawLess} from './browser.mjs';
 const out=process.argv[2]||'/tmp/ui-test';fs.mkdirSync(out,{recursive:true});
 const sv=await serve(),b=await launch();
 const p=await b.newPage({viewport:{width:760,height:480}}),errors=[];p.on('pageerror',e=>errors.push('pageerror '+e.message));p.on('console',m=>{if(m.type()==='error'&&!/404|Failed to fetch|Failed to load/.test(m.text()))errors.push(m.text().slice(0,300))});p.setDefaultTimeout(180000);
 let bad=0;const check=(name,ok,info='')=>{console.log(ok?'ok  ':'FAIL',name,info);if(!ok)bad++},shot=n=>p.screenshot({path:`${out}/${n}.jpg`,type:'jpeg',quality:86});
 try{
-  await p.goto(`${sv.url}?nointro&${process.env.Q||'only=ui'}`);await p.waitForFunction("window.G&&G.mode==='ride'&&G.ui.hud&&G.ui.atlas.pictures");
+  await drawLess(p);await p.goto(`${sv.url}?nointro&${process.env.Q||'only=ui'}`);await p.waitForFunction("window.G&&G.mode==='ride'&&G.ui.hud&&G.ui.atlas.pictures");
   const near=(await p.evaluate('G.ride.dist'));await p.locator('#view').click({position:{x:380,y:200}});await p.keyboard.down('KeyW');await p.waitForFunction(d=>G.ride.dist>d+4,near);await p.keyboard.up('KeyW');check('pedals',true);
   check('street name',await p.evaluate("document.querySelector('.street').textContent.length>2"),await p.evaluate("document.querySelector('.street').textContent+', '+document.querySelector('.at').textContent"));
   await p.keyboard.press('KeyM');await p.waitForFunction("G.mode==='map'");check('map opens',true);

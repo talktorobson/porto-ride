@@ -1,6 +1,6 @@
 // node tools/start-test.mjs [computer|phone] [outdir] : opens the whole game as a visitor does, presses Start riding, pedals a few metres and looks at the picture.
 // Fails on any error, any missing file, a ride that does not start or an empty picture. Runs without a graphics card, so it says nothing about speed on a real one.
-import fs from 'fs';import {serve,launch} from './browser.mjs';
+import fs from 'fs';import {serve,launch,drawLess,fresh} from './browser.mjs';
 const phone=process.argv[2]==='phone',out=process.argv[3]||'/tmp/start-test',name=phone?'phone':'computer',MOST=240000;fs.mkdirSync(out,{recursive:true});
 const sv=await serve(),b=await launch(),c=await b.newContext(phone?{viewport:{width:400,height:220},hasTouch:true,isMobile:true}:{viewport:{width:480,height:300}}),p=await c.newPage(),t0=Date.now();
 let bad=0,got=0;const errors=new Set,check=(what,ok,info='')=>{console.log(ok?'ok  ':'FAIL',what,info);if(!ok)bad++},secs=()=>((Date.now()-t0)/1000).toFixed(0)+' s';
@@ -12,7 +12,7 @@ p.on('response',async r=>{if(r.status()>=400&&!r.url().endsWith('/favicon.ico'))
 p.on('requestfailed',r=>{if(r.failure()?.errorText!=='net::ERR_ABORTED')wrong('failed '+r.url().replace(sv.url,'')+' '+r.failure()?.errorText)});
 const until=(f,arg)=>Promise.race([p.waitForFunction(f,arg,{timeout:MOST}),broken]);
 try{
-  await p.goto(sv.url);await until("window.G&&G.mode!=='load'");check('loads',true,secs());
+  await drawLess(p);await p.goto(sv.url);await until("window.G&&G.mode!=='load'");check('loads',true,secs());
   const go=p.locator('.go');await Promise.race([go.waitFor({state:'visible',timeout:MOST}),broken]);check('start button',true,secs());
   await Promise.race([phone?go.tap({timeout:MOST}):go.click({timeout:MOST}),broken]);await until("G.mode==='ride'");check('ride begins',true,secs());
   const from=await p.evaluate('G.ride.dist');
@@ -26,7 +26,7 @@ try{
     check('shaders fit an iPhone',most>0&&most<=16,most+' of 16 pictures in the fullest one');
   }
   // the city alone, without buttons and text: an empty or one-coloured picture has very few colours
-  await p.screenshot({path:`${out}/${name}.jpg`,type:'jpeg',quality:88,timeout:MOST});
+  await Promise.race([fresh(p),broken]);await p.screenshot({path:`${out}/${name}.jpg`,type:'jpeg',quality:88,timeout:MOST});
   const png=(await p.screenshot({style:'#ui{display:none!important}',timeout:MOST})).toString('base64');
   const colours=await p.evaluate(async s=>{const i=new Image;i.src='data:image/png;base64,'+s;await i.decode();const k=new OffscreenCanvas(i.width,i.height),q=k.getContext('2d');q.drawImage(i,0,0);const d=q.getImageData(0,0,i.width,i.height).data,n=new Set;for(let a=0;a<d.length;a+=4)n.add(d[a]>>4<<8|d[a+1]>>4<<4|d[a+2]>>4);return n.size},png);
   check('picture of a city',colours>150,colours+' colours');
