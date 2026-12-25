@@ -1,17 +1,17 @@
-// The shapes of everything on wheels. Cars, vans, bus and scooter are meshes (assets/vehicles/models.json, made by pipeline/vehicles.py) with wheels, plates and lamps from here. Tram and metro are built from curves. Front looks to −z, right is +x, ground is y=0.
+// The shapes of everything on wheels. Cars, vans, bus and scooter are meshes (assets/vehicles/models.json, made by pipeline/vehicles.py) with wheels, plates and lamps from here. The rider of the scooter is rider.json (pipeline/rider.py), the helmet is built here. Tram and metro are built from curves. Front looks to −z, right is +x, ground is y=0.
 import * as THREE from 'three';
 import {Kit,fin,curve,drawn,KIND} from './kit.js';
 import {rng,loadPack} from '../lib.js';
+import {drawPlates,COLS,PLW,PLH} from './plates.js';
 const K={...KIND,lens:9,glass:11,round:12,amber:13,signtext:14},GLASS=fin(0x12181b,.05,.0),BLACK=fin(0x17181a,.6),RUB=fin(0x19191a,.9),DARK=fin(0x070708,.95),CHROME=fin(0xc9cccf,.22,.9),ALLOY=fin(0x86898d,.34,.85),SILVER=fin(0x84878b,.45,.55),STEEL=fin(0x2b2d30,.5,.5),CREAM=fin(0xdcd6c4,.35,.1),LENS=fin(0xe9eef0,.08,.25,0,.12),BULB=fin(0xfff3d8,.15,0,0,.75),RED=fin(0xb3100c,.22,0,K.brake),PLATE=fin(0xffffff,.5,0,K.plate),TEXT=fin(0xffffff,.6,0,K.text);
-const AH=1024,PW=1/8,PH=28/AH;export const CELL=[8,PW,PH];
+const OFF=16*PLH-224,AH=1024+OFF,PW=PLW/1024,PH=PLH/AH;export const CELL=[COLS,PW,PH];   // OFF: how far the plates push the rest down
 // atlas: 64 number plates, boards for buses, trams and metro, then the insides of lamps
 export const BOARDS=['FOZ','BOAVISTA','TRINDADE','CAMPANHÃ','MASSARELOS','INFANTE','MATOSINHOS','S. BENTO'];
-const rect=(x,y,w,h)=>[(x+2)/1024,1-(y+h-2)/AH,(x+w-2)/1024,1-(y+2)/AH];
+const rect=(x,y,w,h)=>[(x+2)/1024,1-(y+OFF+h-2)/AH,(x+w-2)/1024,1-(y+OFF+2)/AH];
 export const boardUV=i=>rect(i%4*256,232+Math.floor(i/4)*40,256,40);
 const taxiUV=rect(0,312,256,40),numUV=i=>rect(256+i*128,312,128,40),HEAD=i=>rect(i%3*340,360+Math.floor(i/3)*200,340,200),TAILT=i=>rect(i%4*256,764,256,256);
 const corners=u=>[[u[0],u[1]],[u[2],u[1]],[u[2],u[3]],[u[0],u[3]]];
-export function atlas(){const r=rng(77),L='ABCDEFGHIJLMNOPQRSTUVXZ';return drawn(1024,AH,(x,w,h)=>{x.fillStyle='#888';x.fillRect(0,0,w,h);x.textAlign='center';x.textBaseline='middle';
-  for(let i=0;i<64;i++){const X=i%8*128,Y=(i>>3)*28,l=()=>L[Math.floor(r()*L.length)],d=()=>Math.floor(r()*10);x.fillStyle='#f3f3ee';x.fillRect(X,Y,128,28);x.fillStyle='#1c3f94';x.fillRect(X,Y,12,28);x.fillStyle='#fff';x.font='bold 11px sans-serif';x.fillText('P',X+6,Y+20);x.fillStyle='#111';x.font='bold 21px sans-serif';x.fillText(r()<.5?`${l()}${l()} ${d()}${d()} ${l()}${l()}`:`${d()}${d()} ${l()}${l()} ${d()}${d()}`,X+70,Y+15.5);x.strokeStyle='#222';x.lineWidth=1.5;x.strokeRect(X+.8,Y+.8,126.4,26.4)}
+export function atlas(){return drawn(1024,AH,(x,w,h)=>{x.fillStyle='#888';x.fillRect(0,0,w,h);drawPlates(x,rng(77));x.textAlign='center';x.textBaseline='middle';x.translate(0,OFF);
   BOARDS.forEach((t,i)=>{const X=i%4*256,Y=232+(i>>2)*40;x.fillStyle='#0c0d0c';x.fillRect(X,Y,256,40);x.fillStyle='#ffb52e';x.font='bold 27px sans-serif';x.fillText(t,X+128,Y+21)});
   x.fillStyle='#f6f3e6';x.fillRect(0,312,256,40);x.fillStyle='#14493a';x.font='bold 32px sans-serif';x.fillText('TÁXI',128,333);
   for(let i=0;i<4;i++){x.fillStyle='#efe3bd';x.fillRect(256+i*128,312,128,40);x.fillStyle='#5a2a14';x.font='bold 34px serif';x.fillText(['131','205','22','147'][i],320+i*128,334)}
@@ -59,14 +59,14 @@ function unpack(m,c,L){ // differences back to numbers
   const d=m[`${c}.${L}I`],I=new Uint16Array(d.length);let v=0;for(let i=0;i<d.length;i++)I[i]=v=v+d[i]&65535;o.I=I;o.n=n;return o}
 /** One geometry out of a packed mesh and the parts built here (a finished Kit geometry), in the layout of the vehicle material. */
 function weave(o,H,dress,kit,squash,far){const base=o?o.n:0,kn=kit?kit.attributes.position.count:0,n=base+kn,pos=new Float32Array(n*3),nor=new Int8Array(n*3),aC=new Uint8Array(n*4),aM=new Uint8Array(n*4),uv=new Float32Array(n*2),aW=new Float32Array(n*4),s=H.s/32767,[sx,sy,sz]=squash||[1,1,1];
-  const hd=HEAD(dress[0]),tl=TAILT(dress[1]),rd=HEAD(5),pl=[0,1-PH,PW,1],top=H.h*sy*.865,q=new THREE.Vector3;
+  const hd=HEAD(dress[0]),tl=TAILT(dress[1]),rd=HEAD(5),pl=[.7/1024,1-PH+.7/AH,PW-.7/1024,1-.7/AH],top=H.h*sy*.865,q=new THREE.Vector3;
   for(let i=0;i<base;i++){const y=o.P[i*3+1]*s*sy;pos[i*3]=o.P[i*3]*s*sx;pos[i*3+1]=y;pos[i*3+2]=o.P[i*3+2]*s*sz;q.set(o.N[i*3]/sx,o.N[i*3+1]/sy,o.N[i*3+2]/sz).normalize();nor[i*3]=q.x*127;nor[i*3+1]=q.y*127;nor[i*3+2]=q.z*127;const f=H.fin[o.K[i]];let k=f[0];if(k===1&&dress[4]===1&&y>top)k=5;if(k===1&&dress[4]>2)k=dress[4];
     aC.set([f[1],f[2],f[3],k],i*4);aM.set([f[4]*255,f[5]*255,k===9||k===12?20:0,Math.max(1,o.A[i])],i*4);const t=k===9?hd:k===2?tl:k===12?rd:k===4?pl:null;if(t){const u=o.U[i*2]/255,v=o.U[i*2+1]/255;uv[i*2]=t[0]+(t[2]-t[0])*u;uv[i*2+1]=t[1]+(t[3]-t[1])*v}}
-  if(kit){const a=kit.attributes;pos.set(a.position.array,base*3);nor.set(a.normal.array,base*3);aC.set(a.aC.array,base*4);aM.set(a.aM.array,base*4);uv.set(a.uv.array,base*2);aW.set(a.aW.array,base*4);for(let i=base;i<n;i++)aM[i*4+3]=255}
+  if(kit){const a=kit.attributes;pos.set(a.position.array,base*3);nor.set(a.normal.array,base*3);aC.set(a.aC.array,base*4);aM.set(a.aM.array,base*4);uv.set(a.uv.array,base*2);aW.set(a.aW.array,base*4);for(let i=base;i<n;i++)if(!aM[i*4+3])aM[i*4+3]=255}
   const ki=kit?kit.index.array:[],bi=o?o.I:[],I=n>65535?new Uint32Array(bi.length+ki.length):new Uint16Array(bi.length+ki.length);I.set(bi);for(let i=0;i<ki.length;i++)I[bi.length+i]=ki[i]+base;
   const g=new THREE.BufferGeometry;g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3,true));g.setAttribute('aC',new THREE.BufferAttribute(aC,4));g.setAttribute('aM',new THREE.BufferAttribute(aM,4));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setAttribute('aW',new THREE.BufferAttribute(aW,4));g.setIndex(new THREE.BufferAttribute(I,1));g.userData.keep=true;return g}
 /** All cars: {name:{near,glass,mid,far,half,wb,r}} */
-export async function models(url,pause=()=>0){const m=await loadPack(url),out={};
+export async function models(url,pause=()=>0){const[m,body]=await Promise.all([loadPack(url),loadPack(new URL('rider.json',url).href)]),out={};
   const SRC={leon:'leon',c3:'c3',mini:'mini',a2:'a2',bmw:'bmw',prius:'prius',etron:'etron',t2:'t2',cargo:'sprinter',van:'sprinter',bus:'rosa',scooter:'vespa'};
   for(const n in SRC){const c=SRC[n],H=m.cars[c],dr=DRESS[n],sq=n==='van'?[.93,.8,.83]:null,[sx,sy,sz]=sq||[1,1,1],G={};
     const W=H.w.map(([x,y,z,r,w])=>[x*sx,r*(n==='van'?.86:1),z*sz,r*(n==='van'?.86:1),w]),two=n==='scooter';
@@ -75,16 +75,34 @@ export async function models(url,pause=()=>0){const m=await loadPack(url),out={}
       if(n==='bus'&&lod<2)k.quad(...[[.56,2.4],[-.56,2.4],[-.56,2.6],[.56,2.6]].map(([a,b])=>[a,b,H.ends[0]+.24+(b-1.75)*.552]),fin(0xffffff,.5,0,K.text,.3),corners(boardUV(1)));if(n==='bus'&&lod<2)k.quad(...[[-.6,2.36],[.6,2.36],[.6,2.64],[-.6,2.64]].map(([a,b])=>[a,b,H.ends[0]+.25+(b-1.75)*.552]),BLACK);
       // someone at the wheel, there only while the car is driven
       if(!two&&lod<2){const a=k.M.length,zf=Math.min(...W.map(w=>w[2])),seat=SEAT[n];sitter(k,seat[0],seat[1],zf+seat[2],0,n.length+n.charCodeAt(1),lod,3);const own=new Map;for(let i=a;i<k.M.length;i++){let q=own.get(k.M[i]);if(!q)own.set(k.M[i],q={...k.M[i],k:19});k.M[i]=q}}
-      if(two){rider(k,lod);if(lod<2)k.quad([-.1,.32,.925],[.1,.32,.925],[.1,.365,.905],[-.1,.365,.905],PLATE,corners([0,1-PH,PW,1]))}
-      G[L]=weave(unpack(m,c,L),H,dr,k.done(),sq,lod===2)}
+      if(two){helmet(k,body.head,lod);if(lod<2)for(const[a,b,za,zb,u]of[[.345,.4125,.935,.905,0],[.2775,.345,.965,.935,PW/2]])k.quad([-.085,a,za],[.085,a,za],[.085,b,zb],[-.085,b,zb],PLATE,corners([u,1-PH,u+PW/2,1]))}
+      if(n==='bmw'&&lod<2)k.quad([.25,.36,-2.245],[-.25,.36,-2.245],[-.25,.47,-2.245],[.25,.47,-2.245],PLATE,corners([0,1-PH,PW,1]));   // its mesh has a plate at the back only
+      G[L]=weave(unpack(m,c,L),H,dr,two?seated(k.done(50),body,L):k.done(),sq,lod===2)}
+    if(two){const k=new Kit;visor(k,body.head);G.g=weave(null,H,dr,k.done(60))}
     if(m[c+'.gK'])G.g=weave(unpack(m,c,'g'),H,dr,null,sq);
     const z=W.map(w=>w[2]);out[n]={near:G.a,glass:G.g,mid:G.b,far:G.c,half:[H.half[0]*sx,H.half[1]*sz],wb:Math.max(...z)-Math.min(...z),r:W[0][3]};await pause()}
   return out}
-/** Someone on the scooter, with a helmet. */
-function rider(k,lod){const n=lod?5:10,skin=fin(0xc08a68,.7),jean=fin(0x2c3a50,.9),jac=fin(0x3b3b3e,.8),helm=fin(0xe8e4da,.2);if(lod===2){k.tube([[0,.85,.2],[0,1.42,.12]],[.2,.17],5,jac);k.ball(0,1.58,.06,.13,.15,.15,6,4,helm);return}
-  for(const q of[-1,1]){k.tube([[q*.09,.88,.3],[q*.15,.87,.08],[q*.19,.83,-.14],[q*.17,.6,-.2],[q*.15,.38,-.16]],[.09,.092,.075,.06,.046],n,jean);k.skin([[.1,.05,.32,.36],[.0,.05,.31,.4],[-.1,.048,.31,.37],[-.17,.03,.31,.345]].map(([z,w,a,b])=>[[q*.15-w,a,z-.12],[q*.15+w,a,z-.12],[q*.15+w*.7,b,z-.12],[q*.15-w*.7,b,z-.12]]),BLACK);k.tube([[q*.18,1.38,.16],[q*.25,1.27,.12],[q*.3,1.12,-.02],[q*.29,1.06,-.24]],[.066,.062,.05,.036],n,jac);k.ball(q*.18,1.375,.158,.075,.07,.075,n,6,jac);k.ball(q*.29,1.05,-.28,.04,.035,.05,6,5,BLACK)}
-  const T=[[.80,.15,.12,.27],[.88,.178,.135,.26],[1.0,.17,.125,.245],[1.15,.185,.13,.21],[1.3,.21,.125,.175],[1.39,.185,.105,.155],[1.44,.1,.08,.14],[1.48,.06,.06,.125]];k.skin(T.map(([y,a,b,z])=>Array.from({length:n+2},(_,i)=>{const t=i/(n+2)*6.2832;return[Math.cos(t)*a,y,z+Math.sin(t)*b]})),jac);
-  k.tube([[0,1.44,.12],[0,1.56,.09]],.055,n,skin);k.ball(0,1.63,.06,.13,.15,.16,n+4,9,helm);k.ball(0,1.632,.03,.122,.072,.146,n+4,7,GLASS)}
+/** The rider of the scooter (assets/vehicles/rider.json, made by pipeline/rider.py) joined to the parts built here. */
+function seated(g,B,L){const a=g.attributes,n=a.position.count,P=B[L+'P'],N=B[L+'N'],C=B[L+'C'],O=B[L+'O'],I=B[L+'I'],c=O.length,put=(name,T,s,f,norm=false)=>{const b=new T((n+c)*s);b.set(a[name].array);f(b,n*s);g.setAttribute(name,new THREE.BufferAttribute(b,s,norm))};
+  put('position',Float32Array,3,(b,o)=>{for(let i=0;i<c*3;i++)b[o+i]=P[i]/16000});put('normal',Int8Array,3,(b,o)=>b.set(N,o),true);put('aC',Uint8Array,4,(b,o)=>b.set(C,o));put('aM',Uint8Array,4,(b,o)=>{for(let i=0;i<c;i++){b[o+i*4]=205;b[o+i*4+3]=O[i]}});put('uv',Float32Array,2,()=>0);put('aW',Float32Array,4,()=>0);
+  const k=g.index.array,x=new Uint32Array(k.length+I.length);x.set(k);for(let i=0;i<I.length;i++)x[k.length+i]=I[i]+n;g.setIndex(new THREE.BufferAttribute(x,1));return g}
+/** The shell of an open face helmet, about the joint of the head: a is the way round (0 front), y the height, o metres further out. */
+const SH={y:.108,top:.142},shell=(h,a,y,o=0)=>{const d=(y-SH.y)/SH.top,w=d>0?Math.sqrt(Math.max(0,1-d*d))**.94:1-.17*d*d,c=Math.cos(a);return[h[0]+Math.sin(a)*(.124*w+o),h[1]+y+(d>0?o*d:0),h[2]-.006-c*((c>0?.140:.150)*w+o)]};
+/** Lower edge of the shell: over the brow, down in front of the ears to the jaw, a little higher at the neck. */
+const brim=a=>{const t=Math.min(1,Math.max(0,(Math.abs(a)-.93)/.30)),s=t*t*(3-2*t);return .150-.004*Math.cos(a*3)-s*.166+Math.max(0,Math.abs(a)-1.9)*.022};
+/** An open face helmet like most people on a scooter in Porto wear: painted shell, rubber edge, lining, strap, press studs and the hinges of the visor. The paint (kind 20) depends on the picture number. */
+function helmet(k,h,lod){const paint=fin(0xffffff,.16,0,20),lin=fin(0x1b1b1d,.95),N=[22,11,6][lod],M=[13,7,4][lod],A=[];
+  // more corners where the edge drops
+  for(const s of[1,-1]){const l=[];for(let i=0;i<=N;i++){const t=i/N;l.push(s*(t<.25?t/.25*.88:t<.6?.88+(t-.25)/.35*.42:1.30+(t-.6)/.4*1.8416))}A.push(s>0?l:l.reverse())}const az=[...A[0].slice(0,-1),...A[1].slice(0,-1)];
+  k.skin(Array.from({length:M+1},(_,i)=>az.map(a=>{const e=Math.acos(Math.max(-1,Math.min(1,(brim(a)-SH.y)/SH.top)));return shell(h,a,SH.y+SH.top*Math.cos(e*Math.max(.02,i/M)))})),paint,{caps:1});
+  k.skin([[0,0],[-.026,.003],[-.044,.016],[-.050,.05]].map(([o,u])=>az.map(a=>shell(h,a,brim(a)+u,o))),lin,{caps:0});if(lod===2)return;
+  const R=lod?4:7,P=az.map(a=>shell(h,a,brim(a))),n=P.length;k.skin(Array.from({length:R+1},(_,j)=>{const t=j/R*6.2832;return P.map((p,i)=>{const a=az[i],q=P[(i+1)%n],b=P[(i+n-1)%n],up=Math.min(1,Math.abs(q[1]-b[1])/(Math.hypot(q[0]-b[0],q[1]-b[1],q[2]-b[2])||1)),c=Math.cos(t)*.0062,s=Math.sin(t)*.0055;return[p[0]+Math.sin(a)*c,p[1]+s*Math.sqrt(1-up*up),p[2]-Math.cos(a)*c-s*up*Math.sign(Math.cos(a)||1)]})}),RUB,{caps:0});
+  for(const s of[-1,1]){k.tube([[h[0]+s*.093,h[1]+.0,h[2]-.028],[h[0]+s*.066,h[1]-.030,h[2]-.055],[h[0],h[1]-.046,h[2]-.072]],.0065,lod?4:6,lin);
+    const p=shell(h,s*1.36,.112,-.004),q=shell(h,s*1.36,.112,.012);k.tube([p,q],[.021,.018],lod?8:16,STEEL);if(!lod)k.tube([q,shell(h,s*1.36,.112,.0145)],[.010,.007],10,SILVER)}
+  if(!lod)for(const a of[-.42,0,.42])k.tube([shell(h,a,.168,-.002),shell(h,a,.168,.004)],[.0065,.0045],10,SILVER)}
+/** Its clear visor, drawn with the window panes. */
+function visor(k,h){const pane=fin(0x12171a,.04,0,11,.2),edge=fin(0x0b0d0e,.1,0,11,.6),N=26,at=(a,t,o=0)=>{const q=Math.abs(a)/1.40,m=1-Math.max(0,(q-.62)/.38)**2.2*.80,y=.100+(t>0?.064:.088)*m*t;return shell(h,a,y,.0135+(t<0?.010*m*-t:0)+o)},X=Array.from({length:N+1},(_,i)=>(i/N*2-1)*1.40),T=[1,.94,.5,0,-.5,-.94,-1];
+  k.skin(T.map(t=>X.map(a=>at(a,t))),i=>i===0||i===5?edge:pane,{closed:false})}
 /** What polished things mirror besides the sky: the road, and house fronts with windows, brighter on the side the sun shines on. Needs a view space ray. Returns colour and how much it hides the sky. */
 export const STREET=`
 vec4 street(vec3 Rv){vec3 R=normalize((vec4(Rv,0.)*viewMatrix).xyz);float a=atan(R.x,R.z),k=floor(a*3.8),h=fract(sin(k*12.9)*437.5),e=R.y/max(.2,length(R.xz));
@@ -106,9 +124,11 @@ void dent(vec4 D,inout vec3 p,inout vec3 q){float w=abs(D.w);if(w<.001||w>.9)ret
     .replace('#include <beginnormal_vertex>',`vec3 p=position,q=normal;float kind=aC.w;kK=kind;kM=aM/255.;kU=uv;kP=vec4(position,fract(iA.z*.137)*(kind<8.||kind>14.5?1.:0.));kC=aC.rgb*aC.rgb/65025.;float taxi=step(999.,iA.z),pic=iA.z-taxi*1000.,lum=dot(iC,vec3(.3,.6,.1));
 if(kind==1.||kind==16.||kind==5.&&taxi<.5){kC*=iC*iC;kM.y=.34*(1.-smoothstep(.55,.8,lum))*smoothstep(.02,.1,lum);}else if(kind==5.)kC=vec3(.015,.21,.15);else if(kind==2.)kM.z=.05+min(iA.w,mod(iA.w,2.))*.8+step(1.9,iA.w)*.07;else if(kind==9.||kind==12.)kM.z+=step(1.9,iA.w)*.45;
 if(iA.w>5.&&(kind==2.||kind==9.||kind==12.)){kC=vec3(1.,.36,.02);kM.z=1.1;}   // hazard lights
+if(kind==20.){int h=int(mod(pic,8.));kC=h<2?vec3(.78,.75,.68):h==2?vec3(.012,.012,.014):h==3?vec3(.30,.012,.012):h==4?vec3(.016,.05,.14):h==5?vec3(.36,.37,.38):h==6?vec3(.045,.05,.055):vec3(.11,.24,.21);if(h==2||h==6)kM.x=.42;}   // helmets
+else if(kind==21.){float j=mod(floor(pic/8.),4.);kC*=j<1.?vec3(1.):j<2.?vec3(1.1,1.9,4.2):j<3.?vec3(5.2,3.1,1.9):vec3(3.2,3.5,2.3);}   // jackets
 if(kind==4.)kU+=vec2(mod(pic,cell.x)*cell.y,-floor(pic/cell.x)*cell.z);else if((kind==6.||kind==14.)&&taxi<.5||kind==19.&&iA.w<1.9)p=vec3(0.,.4,0.);
 if(aW.w>.5){float a=iA.x,c=cos(a),s=sin(a);vec2 r=p.yz-aW.xy;p.yz=aW.xy+vec2(r.x*c-r.y*s,r.x*s+r.y*c);q.yz=vec2(q.y*c-q.z*s,q.y*s+q.z*c);if(aW.w>1.5){a=iA.y;c=cos(a);s=sin(a);r=p.xz-vec2(aW.z,aW.y);p.xz=vec2(aW.z,aW.y)+vec2(r.x*c+r.y*s,-r.x*s+r.y*c);q.xz=vec2(q.x*c+q.z*s,-q.x*s+q.z*c);}}
-kD=0.;kF=abs(iD1.w)<.9&&abs(iD1.w)>abs(iD0.w)?iD1:iD0;if(aW.w<.5){vec3 at=p;dent(iD0,p,q);dent(iD1,p,q);}
+kD=0.;kF=abs(iD1.w)<.9&&abs(iD1.w)>abs(iD0.w)?iD1:iD0;if(aW.w<.5){vec3 at=p;dent(iD0,p,q);dent(iD1,p,q);if(kind==4.)p.z+=sign(p.z)*.05*min(1.,kD*2.);}   // the plate stays on top of the folds
 vec3 objectNormal=q;`).replace('#include <begin_vertex>','vec3 transformed=p;');
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
 flat varying vec4 kF;varying float kD;
@@ -116,7 +136,7 @@ float shards(vec2 p){vec2 b=floor(p),f=fract(p);float a=9.,c=9.;for(int j=-1;j<2
 varying vec3 kC;varying vec4 kM;varying vec2 kU;varying vec4 kP;flat varying float kK;uniform sampler2D atlas;vec3 glow;float soil,coat,grain;
 float speck(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
 float cloudy(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(speck(i),speck(i+vec3(1,0,0)),f.x),mix(speck(i+vec3(0,1,0)),speck(i+vec3(1,1,0)),f.x),f.y),mix(mix(speck(i+vec3(0,0,1)),speck(i+vec3(1,0,1)),f.x),mix(speck(i+vec3(0,1,1)),speck(i+vec3(1,1,1)),f.x),f.y),f.z);}`)
-    .replace('#include <lights_physical_pars_fragment>','#include <lights_physical_pars_fragment>\n'+STREET).replace('#include <map_fragment>',`vec3 kc=kC;float ao=kM.w;coat=0.;grain=.5;if(kK==1.||kK==5.||kK==16.||kK==15.)coat=1.;if(kK==17.){vec3 g=kP.xyz*vec3(38.,38.,38.);g*=abs(kP.w)<.0?vec3(1.):vec3(1.,.12,.12);grain=cloudy(g+cloudy(g*.35)*3.);grain=mix(grain,speck(floor(kP.xyz*vec3(190.,60.,22.))),.18);kc*=.55+.95*grain;coat=.6;}if(kK==18.)coat=.55;if(kK==3.||kK==4.||kK==2.||kK==9.||kK==12.||kK==14.)kc*=texture2D(atlas,kU).rgb;
+    .replace('#include <lights_physical_pars_fragment>','#include <lights_physical_pars_fragment>\n'+STREET).replace('#include <map_fragment>',`vec3 kc=kC;float ao=kM.w;coat=0.;grain=.5;if(kK==1.||kK==5.||kK==16.||kK==15.)coat=1.;if(kK==17.){vec3 g=kP.xyz*vec3(38.,38.,38.);g*=abs(kP.w)<.0?vec3(1.):vec3(1.,.12,.12);grain=cloudy(g+cloudy(g*.35)*3.);grain=mix(grain,speck(floor(kP.xyz*vec3(190.,60.,22.))),.18);kc*=.55+.95*grain;coat=.6;}if(kK==18.)coat=.55;if(kK==20.){coat=1.-smoothstep(.2,.4,kM.x);if(!gl_FrontFacing){kc=vec3(.01);coat=0.;}}if(kK==3.||kK==4.||kK==2.||kK==9.||kK==12.||kK==14.)kc*=texture2D(atlas,kU).rgb;
 soil=0.;${glass?'':`if(kK==16.&&kP.y>1.26)kc=vec3(.72,.7,.62);if(kK==15.)kc=kP.y<.98?vec3(.02,.1,.3):kP.y<1.03?vec3(.75,.5,.08):vec3(.74,.74,.71);
 if(kK<2.||kK==5.||kK==15.||kK==16.||kK==18.){soil=smoothstep(.72,.1,kP.y)*(.35+.65*cloudy(kP.xyz*vec3(5.,9.,5.)+kP.w*40.))*(.3+.9*kP.w);kc=mix(kc,vec3(.13,.105,.08),soil*.62);}
 kc*=.45+.55*smoothstep(.05,.55,ao);`}
