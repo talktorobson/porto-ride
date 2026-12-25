@@ -43,6 +43,8 @@ export async function init(G){
       else if(G.mode==='map'){if(c==='Escape'||c==='KeyM'||c==='KeyE')map.close()}
       else if(G.mode==='pause'){if(c==='Escape'||c==='KeyP')wake();else if(c==='KeyM')U.openMap()}});
     let back=false,look=0;const kb=e=>{if(e.code==='KeyC'&&!e.target.closest?.('input'))back=e.type==='keydown'};addEventListener('keydown',kb);addEventListener('keyup',kb);addEventListener('blur',()=>back=false);
+    // two quick taps on the pedal key ring the bell, the second one may stay down to ride on. A long push before does not count
+    let down=-1e9,tapped=false;const ring=e=>{if(!/^(KeyW|ArrowUp)$/.test(e.code)||e.repeat||e.target.closest?.('input'))return;const t=e.timeStamp;if(e.type==='keyup'){tapped=t-down<220;return}if(tapped&&t-down<400&&G.mode==='ride'){tapped=false;down=-1e9;G.emit('bell')}else{tapped=false;down=t}};addEventListener('keydown',ring);addEventListener('keyup',ring);
     G.canvas.addEventListener('pointerdown',focus);root.addEventListener('click',e=>{if(G.mode==='ride'&&e.target.closest('button'))focus()});
     touch();
     G.late.push(()=>map.draw());
@@ -51,7 +53,7 @@ export async function init(G){
     G.tick.push(dt=>{if(G.mode==='ride'||G.still){hud.tick(dt);nav.tick(dt);finds.tick(dt)}if(toastT>0&&(toastT-=dt)<=0)toast.classList.remove('on');
       if(back||Math.abs(look)>.01){look+=((back?2.75:0)-look)*(1-Math.exp(-dt*11));G.ride.lookX=Math.abs(look)>.01?look:0}
       if(G.mode==='ride'&&!G.still&&!document.hidden){ft+=dt;fn++;if(ft>5){const fps=fn/ft;ft=fn=0;const now=G.renderer.getPixelRatio();const low=G.touch?1.1:.7;if(fps<27&&G.touch&&G.film&&G.post?.lighten());else if(fps<27&&now>low+.01)G.renderer.setPixelRatio(Math.max(low,now*.82));else if(fps<22&&G.touch&&G.far>1800){G.far=1800;const h=G.streams.list.find(o=>o.name==='houses');if(h)h.radius=1800}else if(fps<18&&G.film&&G.post){G.film=false;G.post.drop()}else if(fps>56&&ratio<2&&now<Math.min(devicePixelRatio||1,quality(G,G.quality).ratio)*.95){ratio++;G.renderer.setPixelRatio(Math.min(now*1.2,devicePixelRatio||1))}}}});
-    const start=()=>{if(map.open)map.close();G.sound?.unlock?.();G.sound?.setMuted?.(U.muted);setQuality(G,G.quality);U.resume();hud.hints();G.emit('start')};
+    const start=()=>{if(map.open)map.close();G.sound?.unlock?.();G.sound?.setMuted?.(U.muted);setQuality(G,G.quality);U.resume();G.emit('start')};
     if(G.still){hud.show(true);const h=G.params.get('hud');if(h==='map'||h==='docks'){busy('map');map.show({docks:h==='docks'})}else if(h==='menu'){U.dress();menu.classList.add('on')}else if(h==='find')U.toast(finds.list[0][0],finds.list[0][1],'1 of 60',99);return}
     if(G.params.has('nointro')||G.back){intro.done();start();if(G.lite&&!G.back)U.toast('A lighter city','The full one was too much for this phone.','',7);if(G.back)U.toast('Here is your bike','Your device needed a short break. You are back where you were.','',6)}else{G.mode='intro';intro.fly(start,()=>U.openMap({start:true}));U.begin=d=>{G.ride.dock(d.x,d.z,d.y);intro.skip()}}
   });

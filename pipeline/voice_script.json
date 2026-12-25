@@ -1,13 +1,72 @@
 {
  "about": "What people shout and say, written to be acted, for a speech model that follows stage directions in square brackets (ElevenLabs v3 or v4, language Portuguese from Portugal). Who speaks, how they feel, and the words. Sounds such as gasps are part of the line.",
  "voices": {
-  "rita": "woman, about 30, from Porto, quick and direct, warm but does not swallow an insult",
-  "dona_fernanda": "woman, about 70, market seller, hoarse and loud, dramatic, scolds like a grandmother",
-  "ines": "woman, about 22, student, bright voice, easily startled",
-  "tiago": "man, about 28, relaxed, friendly, breaks into shouting when scared",
-  "nuno": "man, about 45, taxi driver, rough voice, short temper",
-  "senhor_joaquim": "man, about 72, slow, gravelly, dry humour",
-  "rider": "man, about 35, from Porto, deadpan, never raises the voice, funnier the worse it was"
+  "rita": {
+   "who": "woman, about 30, from Porto, quick and direct, warm but does not swallow an insult",
+   "library": "Bia Melo",
+   "id": "3vHrBmgHDatdVziPG67r",
+   "woman": 1,
+   "old": 0
+  },
+  "fernanda": {
+   "who": "woman, about 70, market seller, hoarse and loud, dramatic, scolds like a grandmother",
+   "library": "Daniela",
+   "id": "IZipF5JhqPlWzpduTV0E",
+   "woman": 1,
+   "old": 1
+  },
+  "ines": {
+   "who": "woman, about 22, student, bright voice, easily startled",
+   "library": "Clara",
+   "id": "Fcg9ByV62Oba8WIA7k11",
+   "woman": 1,
+   "old": 0
+  },
+  "tiago": {
+   "who": "man, about 28, relaxed, friendly, breaks into shouting when scared",
+   "library": "Tiago",
+   "id": "WiZaLVoDD2yE0Fxcw2Vv",
+   "woman": 0,
+   "old": 0
+  },
+  "nuno": {
+   "who": "man, about 45, taxi driver, rough voice, short temper",
+   "library": "Patricio Brito",
+   "id": "DMcOknq8n1B6XshFIJKJ",
+   "woman": 0,
+   "old": 0
+  },
+  "joaquim": {
+   "who": "man, about 72, slow, gravelly, dry humour",
+   "library": "George Goodriver",
+   "id": "8foLU5173A87BIEcTMoJ",
+   "woman": 0,
+   "old": 1
+  },
+  "rider": {
+   "who": "man, about 35, from Porto, deadpan, never raises the voice, funnier the worse it was",
+   "library": "Luis",
+   "id": "ejarTsrf33xoVlH9hMuy",
+   "woman": 0,
+   "old": 0,
+   "rider": "classic"
+  },
+  "rider_flower": {
+   "who": "woman, about 30, elegant, as deadpan as the other riders",
+   "library": "Mariza",
+   "id": "zKjRewuiqTkXNUVAMwat",
+   "woman": 1,
+   "old": 0,
+   "rider": "flower"
+  },
+  "rider_offroad": {
+   "who": "man, about 22, deadpan",
+   "library": "Fernando Camões",
+   "id": "OXEJciEFXObnaWEIh3E2",
+   "woman": 0,
+   "old": 0,
+   "rider": "offroad"
+  }
  },
  "lines": [
   {
@@ -186,7 +245,7 @@
   [
    "bell_cross",
    1,
-   "dona_fernanda"
+   "fernanda"
   ],
   [
    "driver",

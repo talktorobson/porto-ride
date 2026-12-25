@@ -1,20 +1,25 @@
 // What the rider sees: one line at the top with the round map, where this is or where to turn, how steep, how fast, and the menu. The street below stays free.
-import {el,icon,store,fit,brief} from './shell.js';
+import {el,icon,fit,brief} from './shell.js';
 import {hoodAt} from './data.js';
-const key=(k,t)=>`<span class="hint" data-k="${k}"><kbd>${k}</kbd>${t}</span>`;
+const cap=(k,name=k)=>`<kbd data-k="${k}">${name}</kbd>`,row=(k,t,name)=>`<li data-r="${k}">${cap(k,name)}<span>${t}</span></li>`;
+// drawn, because the font has no arrows to the side
+const arr=(turn,say)=>`<svg viewBox="0 0 16 16" role="img" aria-label="${say}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path transform="rotate(${turn} 8 8)" d="M8 13.500V3M3.500 7 8 2.500 12.500 7"/></svg>`,UP=arr(0,'up arrow');
+/** How to play with a keyboard: the riding keys as they lie under the left hand, the others as a list. */
+const GUIDE=`<div class="guide" role="group" aria-label="How to ride"><div class="ways4"><span class="w">Pedal</span>${cap('W','W / '+UP)}<span class="a">Left</span>${cap('A','A / '+arr(270,'left arrow'))}${cap('S','S / '+arr(180,'down arrow'))}${cap('D','D / '+arr(90,'right arrow'))}<span class="d">Right</span><span class="s">Brake, back up</span></div>
+<ul>${row('Shift','Hold with W to go faster')}${row('B','Ring the bell, or tap W twice')}${row('C','Look back')}</ul><ul>${row('M','Map and directions')}${row('E','Jump to a bike dock')}${row('Esc','Menu')}${row('R','Fix the bike')}</ul><p>Hold <b>W</b> or ${UP} to start riding.</p></div>`;
 export function makeHud(G,U){const W=G.world,ride=G.ride,h=el('div','hud',`<div class="top"><button class="where"><canvas class="mini" role="img" aria-label="Open the big map"></canvas><span class="words"><b class="street"></b><span class="at"></span></span></button>
 <div class="slope"><svg viewBox="0 0 40 24" aria-hidden="true"><path d="M3 20h34" class="base"/><path d="M3 20h34" class="ramp"/></svg><span></span></div><div class="speed"><b>0</b><span>km/h</span></div><button class="men" aria-label="Menu">${icon.menu}</button></div>
-<div class="hints">${key('W','pedal')}${key('S','brake')}${key('A','')}${key('D','steer')}${key('Shift','power')}${key('B','bell')}${key('M','map')}${key('E','dock')}${key('C','look back')}</div>`);
+${GUIDE}`);
   U.root.append(h);const $=s=>h.querySelector(s),mini=$('.mini'),q=mini.getContext('2d'),street=$('.street'),at=$('.at'),speed=$('.speed b'),ramp=$('.ramp'),grade=$('.slope span'),slope=$('.slope'),men=$('.men');
   const H={el:h,mini};$('.where').onclick=()=>U.openMap();men.onclick=()=>U.pause();
   /** The way finding shows its turns in place of the street name. */
   H.turns=e=>$('.where').append(e);H.way=on=>$('.where').classList.toggle('way',on);
   /** A dot on the menu says that the bike needs fixing. */
-  H.harm=on=>{H.harmed=on;men.classList.toggle('harm',on);men.setAttribute('aria-label',on?'Menu, your bike needs fixing':'Menu')};
-  // hints leave once they were used, and all of them after a while
-  const used=new Set(store.get('used',[])),code={KeyW:'W',ArrowUp:'W',KeyS:'S',ArrowDown:'S',KeyA:'A',ArrowLeft:'A',KeyD:'D',ArrowRight:'D',ShiftLeft:'Shift',ShiftRight:'Shift',KeyB:'B',KeyM:'M',KeyE:'E',KeyC:'C'};let life=0;
-  const hide=k=>h.querySelector(`.hint[data-k="${k}"]`)?.classList.add('off');G.on('key',c=>{const k=code[c];if(k&&G.mode!=='intro'&&!used.has(k)){used.add(k);store.set('used',[...used]);setTimeout(()=>hide(k),900)}});if(!G.still)for(const k of used)if(k!=='W'&&k!=='M')hide(k);
-  H.hints=()=>{life=0;$('.hints').classList.remove('off')};
+  H.harm=on=>{H.harmed=on;$('.guide').classList.toggle('harm',on);men.classList.toggle('harm',on);men.setAttribute('aria-label',on?'Menu, your bike needs fixing':'Menu')};
+  // the guide stands there whenever the bike stands still, and leaves the street free once it rolls. A key lights up while it is held
+  const guide=$('.guide'),code={KeyW:'W',ArrowUp:'W',KeyS:'S',ArrowDown:'S',KeyA:'A',ArrowLeft:'A',KeyD:'D',ArrowRight:'D',ShiftLeft:'Shift',ShiftRight:'Shift',KeyB:'B',KeyM:'M',KeyE:'E',KeyC:'C',KeyR:'R',Escape:'Esc'};let stood=9,open=false;
+  const press=e=>{const k=code[e.code];if(k)guide.querySelector(`kbd[data-k="${k}"]`).classList.toggle('down',e.type==='keydown')};addEventListener('keydown',press);addEventListener('keyup',press);addEventListener('blur',()=>guide.querySelectorAll('.down').forEach(k=>k.classList.remove('down')));
+  const teach=dt=>{const still=Math.abs(ride.v)<.3&&!ride.input.go&&!ride.fall;stood=still?stood+dt:0;const on=stood>.7;if(on!==open){open=on;guide.classList.toggle('on',on)}};
   /** Streets by name around a point, nearest first. */
   const near=(x,z,y,r)=>{const n=W.net,best=new Map();for(let a=Math.floor((x-r)/50);a<=Math.floor((x+r)/50);a++)for(let b=Math.floor((z-r)/50);b<=Math.floor((z+r)/50);b++){const l=W.segCells.get(a*4096+b);if(!l)continue;for(let k=0;k<l.length;k+=2){const s=l[k],i=l[k+1],nm=n.name[s];if(!nm||n.cls[s]===0||n.lv[i]&2)continue;const ax=n.px[i],az=n.pz[i],dx=n.px[i+1]-ax,dz=n.pz[i+1]-az,L=dx*dx+dz*dz||1;let t=((x-ax)*dx+(z-az)*dz)/L;t=t<0?0:t>1?1:t;const Y=n.py[i]+(n.py[i+1]-n.py[i])*t;const d=Math.hypot(ax+dx*t-x,az+dz*t-z)+Math.max(0,Math.abs(Y-y)-3)*3+(n.cls[s]>=9?2:0);if(d<r&&!(best.get(nm)<=d))best.set(nm,d)}}return[...best].sort((a,b)=>a[1]-b[1])};
   let cur=0,next=0,want=0,seen=0;H.street='';
@@ -34,5 +39,5 @@ export function makeHud(G,U){const W=G.world,ride=G.ride,h=el('div','hud',`<div 
   let t1=0,t2=0,lv=-1,lg=99;
   H.tick=dt=>{if((t1-=dt)<=0){t1=.25;where()}if((t2-=dt)<=0){t2=1/30;const z=ride.speed>9?.5:.62;zoom+=(z-zoom)*.03;draw()}
     const v=Math.round(ride.speed*3.6);if(v!==lv){speed.textContent=lv=v}const g=Math.round(ride.grade*Math.sign(ride.v<-.2?-1:1)*100);if(g!==lg){lg=g;grade.textContent=Math.abs(g)<2?'flat':Math.abs(g)+'%';slope.classList.toggle('hard',g>=9);const y=Math.max(-16,Math.min(16,g*.9));ramp.setAttribute('d',y>=0?`M3 20 37 ${20-y}V20z`:`M3 ${20+y} 37 20H3z`)}
-    if(!G.still&&(life+=dt)>38)$('.hints').classList.add('off')};
+    teach(dt)};
   H.show=v=>h.classList.toggle('on',v);return H}

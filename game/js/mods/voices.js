@@ -1,6 +1,7 @@
-// What people say, heard from where they stand: recordings in Portuguese from Portugal (pipeline/13_voices.py), one file a voice, cut by list.json.
+// What people say, heard from where they stand: recordings in Portuguese from Portugal (pipeline/14_voices_acted.py), one file a voice, cut by list.json.
 // Only the small packed files stay in memory. A line is unpacked when somebody says it and a few are kept.
 import {clamp,lerp} from '../lib.js';
+import {to} from '../lines.js';
 const DIR='./assets/voices/',MOST=2,KEEP=8,REACH=45;
 // how much it matters: a cry or an angry driver is heard over a greeting, never the other way round
 const RANK={rider:5,hurt:4,cross:3,driver:3,help:2,helped:2,brush:2,shock:2,bell:1,bell_cross:1,watch:1},LOUD={rider:1.8,hurt:2.4,cross:2.4,driver:2.7,brush:2.1,shock:2,watch:1.7,bell:1.8,bell_cross:2.1,help:1.8,helped:1.6};
@@ -12,7 +13,7 @@ export async function init(G){
   if(G.still)return;
   if(!G.sound?.muted)load();G.on('muted',m=>{if(!m)load()});
   /** Everybody keeps one voice, and a slightly higher or lower one than others who share it. */
-  const own=new WeakMap;const rides=e=>e.kind==='rider'||!!e.by?.rider;const voiceOf=e=>{if(rides(e))return{voice:Object.keys(list).find(k=>list[k].rider),rate:1};let o=e.by&&own.get(e.by);if(o)return o;const all=Object.keys(list).filter(k=>!list[k].rider),fit=all.filter(k=>!!list[k].woman===!!e.woman),same=fit.filter(k=>!!list[k].old===!!e.old),l=same.length?same:fit.length?fit:all,free=l.filter(k=>!on.some(s=>s.voice===k)),m=free.length?free:l;
+  const own=new WeakMap;const rides=e=>e.kind==='rider'||!!e.by?.rider;const rider=()=>{const l=Object.keys(list).filter(k=>list[k].rider);return l.find(k=>list[k].rider===(G.bike?.kind||'classic'))||l[0]};const voiceOf=e=>{if(rides(e))return{voice:rider(),rate:1};let o=e.by&&own.get(e.by);if(o)return o;const all=Object.keys(list).filter(k=>!list[k].rider),fit=all.filter(k=>!!list[k].woman===!!e.woman),same=fit.filter(k=>!!list[k].old===!!e.old),l=same.length?same:fit.length?fit:all,free=l.filter(k=>!on.some(s=>s.voice===k)),m=free.length?free:l;
     o={voice:m[Math.floor(Math.random()*m.length)],rate:.96+Math.random()*.08};if(e.by)own.set(e.by,o);return o};
   const unpack=async(ctx,voice,text)=>{const key=voice+text,was=kept.get(key);if(was){kept.delete(key);kept.set(key,was);return was}const[a,n]=list[voice].lines[text],b=await ctx.decodeAudioData(files[voice].slice(a,a+n));kept.set(key,b);if(kept.size>KEEP)kept.delete(kept.keys().next().value);return b};
   // side and distance, as in sound.js. A voice carries about 40 m and loses its high part on the way.
@@ -28,5 +29,5 @@ export async function init(G){
       src.onended=()=>{drop(s);a.end()};heard.push({text:e.text,voice,kind:e.kind,d:+h.d.toFixed(1),pan:+h.pan.toFixed(2),gain:+h.gain.toFixed(3)});if(heard.length>40)heard.shift()}catch(x){drop(s);console.warn('voice',x)}});
   G.on('muted',m=>{if(m)for(const s of[...on])hush(s)});
   // the voice stays with the person while both move
-  G.tick.push(()=>{for(const s of on){if(!s.src)continue;const h=hear(s),t=s.ctx.currentTime;s.vol.gain.setTargetAtTime(h.gain,t,.06);s.p.pan.setTargetAtTime(h.pan,t,.06);s.f.frequency.setTargetAtTime(h.air,t,.08)}});
+  G.tick.push(()=>{if(list)to.woman=!!list[rider()].woman;for(const s of on){if(!s.src)continue;const h=hear(s),t=s.ctx.currentTime;s.vol.gain.setTargetAtTime(h.gain,t,.06);s.p.pan.setTargetAtTime(h.pan,t,.06);s.f.frequency.setTargetAtTime(h.air,t,.08)}});
 }
