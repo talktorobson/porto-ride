@@ -45,11 +45,7 @@ export async function init(G){
     let back=false,look=0;const kb=e=>{if(e.code==='KeyC'&&!e.target.closest?.('input'))back=e.type==='keydown'};addEventListener('keydown',kb);addEventListener('keyup',kb);addEventListener('blur',()=>back=false);
     G.canvas.addEventListener('pointerdown',focus);root.addEventListener('click',e=>{if(G.mode==='ride'&&e.target.closest('button'))focus()});
     touch();
-    // speech
-    const say=[];for(let i=0;i<4;i++){const b=el('div','say');root.append(b);say.push({b,t:0,p:new G.THREE.Vector3})}const v=new G.THREE.Vector3;
-    G.on('say',d=>{if(!d?.text||!hud.el.classList.contains('on'))return;const s=say.reduce((a,b)=>a.t<b.t?a:b);s.t=Math.min(6,2.2+d.text.length*.045);s.p.set(d.x,d.y,d.z);s.b.textContent=d.text;s.b.style.opacity=0});
-    G.late.push(dt=>{for(const s of say){if(s.t<=0)continue;s.t-=dt;v.copy(s.p).project(G.camera);const d=G.camera.position.distanceTo(s.p),on=s.t>0&&v.z<1&&Math.abs(v.x)<1.1&&d<45&&G.mode==='ride';s.b.style.opacity=on?Math.min(1,s.t*3):0;if(on)s.b.style.transform=`translate(-50%,-100%) translate(${((v.x+1)/2*innerWidth).toFixed(1)}px,${((1-v.y)/2*innerHeight).toFixed(1)}px) scale(${Math.max(.72,Math.min(1,9/d)).toFixed(3)})`}
-      map.draw()});
+    G.late.push(()=>map.draw());
     // a slow computer gets a coarser picture before it gets a slower ride
     let ft=0,fn=0,ratio=0;
     G.tick.push(dt=>{if(G.mode==='ride'||G.still){hud.tick(dt);nav.tick(dt);finds.tick(dt)}if(toastT>0&&(toastT-=dt)<=0)toast.classList.remove('on');

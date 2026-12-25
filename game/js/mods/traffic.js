@@ -3,6 +3,7 @@ import {Flock,sees} from './kit.js';
 import {models,vehicleMaterial,contact,tram,metro,atlas} from './vehicles.js';
 import {rng,hash2,clamp} from '../lib.js';
 import {housesAt} from './site.js';
+import {line} from '../lines.js';
 // what the Portuguese drive: white, greys, black, some blue and red
 const PAINT=[[238,238,234],[240,240,238],[232,232,228],[166,170,174],[190,193,196],[118,122,127],[86,90,95],[58,61,65],[26,27,30],[34,35,39],[34,52,104],[58,96,150],[150,20,16],[112,18,24],[186,172,146],[66,92,78],[196,112,28],[112,160,178]];
 // kind: [weight driving, weight parked]
@@ -118,9 +119,9 @@ export async function init(G){
   /** Metres to swing out (right is plus) so that parked cars are passed with a hand's breadth to spare. */
   function beside(c){let want=0;for(const q of[-1.5,2,5.5,9]){const p=along(c,Math.max(0,c.s+q)),a=Math.floor(p.x/Q),b=Math.floor(p.z/Q),X=p.x,Z=p.z,ux=p.ux,uz=p.uz;for(let i=a-1;i<=a+1;i++)for(let j=b-1;j<=b+1;j++){if(Math.abs((i+.5)*Q-X)>Q/2+5||Math.abs((j+.5)*Q-Z)>Q/2+5)continue;const l=parked.get(i+','+j);if(l)for(let k=0;k<l.length;k++){const o=l[k],dx=o.x-X,dz=o.z-Z;if(dx*dx+dz*dz>30||Math.abs(dx*ux+dz*uz)>o.d.hl+2.4)continue;const s=-Math.sin(o.yaw)*ux-Math.cos(o.yaw)*uz,h=o.d.hw*Math.abs(s)+o.d.hl*Math.sqrt(Math.max(0,1-s*s)),r=-dx*uz+dz*ux,need=h+c.d.hw+.18-Math.abs(r);if(need>0){const v=r>0?-need:need;if(Math.abs(v)>Math.abs(want))want=v}}}}return clamp(want,-1.3,1.3)}
   // ---- after a crash: the driver who was hit stops, puts the hazard lights on, honks and has something to say; others slow down to look
-  let wreck=null;const ANGRY=['O meu carro!','Está maluco?!','Olhe para isto! Quem é que paga?','Não vê por onde anda?!'];
+  let wreck=null;
   G.on('crash',e=>{if(e.speed<2.8)return;wreck={x:e.x,z:e.z,t:20};const c=e.car;if(c&&!c.parked&&!c.railed&&c.path&&!(c.shock>0)){c.shock=e.hard?11:7;c.told=0;c.shot=c.shock}});
-  function shocked(c,dt){c.shock-=dt;const t=c.shot-c.shock;c.v=Math.max(0,c.v-8.5*dt);c.brake=1;c.wait=1;if(!c.told&&t>.7){c.told=1;G.emit('horn',{x:c.x,y:c.y+1,z:c.z,kind:c.n})}if(c.told===1&&t>1.9){c.told=2;G.emit('say',{text:ANGRY[Math.floor(rnd()*ANGRY.length)],x:c.x,y:c.y+1.5,z:c.z})}
+  function shocked(c,dt){c.shock-=dt;const t=c.shot-c.shock;c.v=Math.max(0,c.v-8.5*dt);c.brake=1;c.wait=1;if(!c.told&&t>.7){c.told=1;G.emit('horn',{x:c.x,y:c.y+1,z:c.z,kind:c.n})}if(c.told===1&&t>1.9){c.told=2;G.emit('say',{text:line('driver',rnd),kind:'driver',by:c,woman:c.id%5<2,old:false,x:c.x,y:c.y+1.2,z:c.z})}
     c.s+=c.v*dt;c.spin=(c.spin-c.v*dt/c.d.r)%YAW;place(c)}
   /** Both sides blinking: 6 is amber in the vehicle shader. */
   const lamps=c=>c.shock>0&&G.time*1.5%1<.5?6:c.brake+2;

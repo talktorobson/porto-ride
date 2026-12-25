@@ -4,8 +4,8 @@ import * as THREE from 'three';
 import {sees} from './kit.js';
 import {loadPack,rng,hash2,clamp,once} from '../lib.js';
 import {Rag} from '../fall.js';
+import {line} from '../lines.js';
 const CLOTH=[[238,236,230],[225,220,208],[40,44,54],[28,28,31],[104,34,36],[52,74,116],[92,122,150],[176,156,118],[70,88,64],[142,88,62],[204,178,182],[110,110,114],[150,66,54],[24,60,72],[206,174,98],[140,150,130]],LEGS=[[38,48,72],[48,60,88],[30,30,34],[60,60,64],[92,82,66],[150,134,108],[24,28,44],[70,88,120],[196,188,170]];
-const SAY=['Boa tarde!','Boa tarde! Bom passeio!','Olha a bicicleta!','Que rico dia!','Vai com calma!','Bela bicicleta, sim senhor!','Então, sempre a pedalar?'],UP=['Força, que é a subir!','Força nessas pernas!','Está quase, está quase!'],WATCH=['Cuidado, ó amigo!','Olha por onde vais!','Ei, devagarinho!'],DOWN=['Trava, que é a descer!','Devagar, que isto escorrega!'];
 const BN=22,PAR=[-1,0,1,2,3,4,3,6,7,8,0,10,11,12,3,14,15,16,0,18,19,20],TW=72,FAR=400;
 // one row of the picture: 22 bones of 3 texels (rows of a 3x4 matrix, already in the world), then place+slope, colour of the upper clothes, of the lower ones
 const SKIN=`attribute vec2 iR;uniform highp sampler2D bones;vec4 kB(int c){return texelFetch(bones,ivec2(c,int(iR.x+.5)),0);}
@@ -216,22 +216,22 @@ export async function init(G){
       for(let i=0;i<pl.length;i++){const key=(Math.round(x*10)*400000+Math.round(z*10))*4+i;if(seated.has(key))continue;if(made>50&&!G.still){more=true;continue}made++;const r=rng(h+i*7);if(!role&&(empty||r()>(bench?.42:k==='rseat'?.72:k==='table2'?.5:k==='table'?.75:.5))||Math.hypot(x-P.x,z-P.z)<2.5){seated.set(key,null);continue}
         const near=[];for(const q of seated.values())if(q&&Math.hypot(q.x-x,q.z-z)<9)near.push(q.av);const[u,w,t]=pl[i],p={...dress(r,near),stand:true,sit:true,aw:1,lean:(r()-.5)*.24,v:0,talk:0,push:0,near:0,y},c=Math.cos(yaw),s=Math.sin(yaw);p.x=p.x0=x+u*c+w*s;p.z=p.z0=z-u*s+w*c;p.yaw=yaw+t+(r()-.5)*.25;p.pose=(bench?[3,0,2,1]:[1,5,1,0])[Math.floor(r()*4)];if(role){p.sit=false;p.aw=0;p.yaw=yaw+t;p.pose=k==='guest'?[1,5,0,3][Math.floor(r()*4)]:role.pose;if(role.top&&p.top){p.top=role.top;p.bot=role.bot}}seated.set(key,p)}}}}
   // ---- a word in passing
-  let hush=0;const say=(p,l)=>{if(hush>0||p.talk>0)return;hush=5+rnd()*5;p.talk=25;G.emit('say',{text:l[Math.floor(rnd()*l.length)],x:p.x,y:p.y+1.8*p.sc,z:p.z})};
-  const bell=()=>{let b=null,d=13;for(const p of all){const dx=p.x-P.x,dz=p.z-P.z,g=Math.hypot(dx,dz);if((dx*-Math.sin(ride.yaw)+dz*-Math.cos(ride.yaw))>0&&g<14){p.alarm=1.6;if(g<d&&p.talk<=0){d=g;b=p}}}if(b)say(b,rnd()<.6?WATCH:SAY)};G.on('bell',bell);
+  let hush=0;const speak=(p,kind)=>G.emit('say',{text:line(kind,rnd),kind,by:p,woman:!!p.w,old:!!p.old,x:p.x,y:p.y+(p.fall?.7:1.6*p.sc),z:p.z});
+  const say=(p,l)=>{if(hush>0||p.talk>0)return;hush=5+rnd()*5;p.talk=25;speak(p,l)};
+  const bell=()=>{let b=null,d=13;for(const p of all){const dx=p.x-P.x,dz=p.z-P.z,g=Math.hypot(dx,dz);if((dx*-Math.sin(ride.yaw)+dz*-Math.cos(ride.yaw))>0&&g<14){p.alarm=1.6;if(g<d&&p.talk<=0){d=g;b=p}}}if(b)say(b,rnd()<.6?'watch':'pass')};G.on('bell',bell);
   // ---- hit by the bicycle
-  const HURT=['Ai!','Ui!','Ai, a minha perna!','Socorro!'],CROSS=['Está cego ou quê?!','Veja lá por onde anda!','Que é isto?! Mais devagar!','Ó amigo, isto é um passeio, não é uma pista!','Tenha juízo!'],BRUSH=['Eh lá!','Cuidado!','Olhe que eu estou aqui!'];
-  const cry=(p,l)=>{hush=3;p.talk=6;G.emit('say',{text:l[Math.floor(rnd()*l.length)],x:p.x,y:p.y+(p.fall?.7:1.8*p.sc),z:p.z})};
+  const cry=(p,l)=>{hush=3;p.talk=6;speak(p,l)};
   const notices=(p,dx,dz,g)=>{if(g>14)return true;return p.note??=rnd()<((dx*-Math.sin(p.yaw)+dz*-Math.cos(p.yaw))<0?.88:.5)};
   const MOST=G.touch?3:6;
   const hits=(p,f,l,bv,bx,bz,dt)=>{if(bv<.8||p.sway>.3||f<-.2||f>.55+bv*dt||Math.abs(l)>.5)return false;const side=l/.62,into=bv*Math.sqrt(1-side*side);let nx=bx*Math.sqrt(1-side*side)-bz*side,nz=bz*Math.sqrt(1-side*side)+bx*side;
     const down=into>2.8&&all.reduce((n,q)=>n+(q.fall?1:0),0)<MOST;ride.hit(into,-nx,-nz,{kind:'person',x:p.x,z:p.z});
     if(down){const hard=into>6.9,wx=(p.wx||0)*(p.v>.1),wz=(p.wz||0)*(p.v>.1),sp=into*(hard?.68:.6),up=Math.min(2.1,into*.17),low=rnd()*.35+.1,turn=(rnd()-.5)*.5+side*.6;
       // hit at the height of the bars: the legs lag or lead, one shoulder goes first
-      C.drop(p,(h,i)=>{const k=1+(1-h)*(h>1?.35:low),t=(i>=3&&i<=5||i>=9&&i<=12?1:i>=6&&i<=8||i>=13&&i<=16?-1:0)*turn;return[nx*sp*(k+t*.35)+wx,up*(.6+h*.4)+rnd()*.3,nz*sp*(k+t*.35)+wz]});p.fall.rest=hard?2.6+rnd()*1.4:.9+rnd()*.8;p.fall.hard=hard;p.push=0;p.act=null;p.fl=p.bend=0;if(rnd()<.8)cry(p,HURT)}
-    else{p.sway=1;p.swX=nx;p.swZ=nz;p.swK=clamp(into*.3,.3,1);p.alarm=2;cry(p,BRUSH)}
+      C.drop(p,(h,i)=>{const k=1+(1-h)*(h>1?.35:low),t=(i>=3&&i<=5||i>=9&&i<=12?1:i>=6&&i<=8||i>=13&&i<=16?-1:0)*turn;return[nx*sp*(k+t*.35)+wx,up*(.6+h*.4)+rnd()*.3,nz*sp*(k+t*.35)+wz]});p.fall.rest=hard?2.6+rnd()*1.4:.9+rnd()*.8;p.fall.hard=hard;p.push=0;p.act=null;p.fl=p.bend=0;if(rnd()<.8)cry(p,'hurt')}
+    else{p.sway=1;p.swX=nx;p.swZ=nz;p.swK=clamp(into*.3,.3,1);p.alarm=2;cry(p,'brush')}
     for(const q of all)if(q!==p&&Math.hypot(q.x-p.x,q.z-p.z)<15)q.alarm=Math.max(q.alarm||0,5);return true};
   // ---- the street reacts: startled, then some stare, some film and somebody comes to help. p.act={k: help, film or stare, at: where they look, t: seconds, end}
-  const SHOCK=['Ai Jesus!','Meu Deus!','Credo!','Ó pá, viram aquilo?!'],HELP=['Está bem? Magoou-se?','Calma, eu ajudo.','Dê cá a mão.'],HELPED=['Pronto, já passou.','Vá com calma, sim?'];let S=null;
+  let S=null;
   const faces=p=>Math.atan2(-(p.act.at.x-p.x),-(p.act.at.z-p.z)),turn=(p,to,k)=>{const d=to-p.yaw;p.yaw+=Math.atan2(Math.sin(d),Math.cos(d))*k};
   G.on('crash',e=>{if(e.speed<2.8)return;S={x:e.kind==='person'?e.x:P.x,z:e.kind==='person'?e.z:P.z,t:0,hard:e.hard,said:false,set:false,down:null}});
   /** Who does what: decided a moment after the crash, when it is clear who lies there. */
@@ -243,8 +243,8 @@ export async function init(G){
     for(const p of all)if(p.mate&&!p.fall&&!p.mate.fall){const m=p.mate;if(p.act&&!m.act&&!m.fall)m.act={...p.act,k:'stare'};else if(m.act&&!p.act)p.act={...m.act,k:'stare'}}}
   /** One step of a reaction. True: nothing else moves this person now. */
   function acts(p,g,dt){const a=p.act;a.t+=dt;p.wx=p.wz=0;if(a.t<0)return false;const d=Math.hypot(a.at.x-p.x,a.at.z-p.z);
-    if(a.k==='help'){const lying=S?.down?!!S.down.fall:!!ride.fall,near=1.05;let sp=0;if(!lying&&!a.up){a.up=1;a.end=Math.min(a.end,a.t+2.6);if(a.spoke)cry(p,HELPED)}
-      if(d>near+(a.there?.5:0)&&!a.up){a.there=0;sp=Math.min(2.5,(d-near)*2.5+.3)}else if(!a.up){a.there=1;if(!a.spoke){a.spoke=1;cry(p,HELP)}}
+    if(a.k==='help'){const lying=S?.down?!!S.down.fall:!!ride.fall,near=1.05;let sp=0;if(!lying&&!a.up){a.up=1;a.end=Math.min(a.end,a.t+2.6);if(a.spoke)cry(p,'helped')}
+      if(d>near+(a.there?.5:0)&&!a.up){a.there=0;sp=Math.min(2.5,(d-near)*2.5+.3)}else if(!a.up){a.there=1;if(!a.spoke){a.spoke=1;cry(p,'help')}}
       p.bend=clamp((p.bend||0)+(a.there&&!a.up&&p.rs<.3?dt*1.7:-dt*1.9),0,1);const x=(a.at.x-p.x)/(d||1)*sp,z=(a.at.z-p.z)/(d||1)*sp;p.v+=(sp-p.v)*Math.min(1,dt*7);const k=p.v/(sp||1);if(sp){p.x+=x*k*dt;p.z+=z*k*dt;if((a.jam=(a.jam||0)+dt)>7){a.k='stare'}}
       if(g<.8&&!ride.fall&&g>.01){p.x+=(p.x-P.x)/g*dt*1.5;p.z+=(p.z-P.z)/g*dt*1.5}}
     else{p.v=0;p.bend=Math.max(0,(p.bend||0)-dt*2);if(p.fl>0&&!p.sit&&d<8&&d>.1){const s=p.fl*1.1*dt;p.x-=(a.at.x-p.x)/d*s;p.z-=(a.at.z-p.z)/d*s}}
@@ -254,7 +254,7 @@ export async function init(G){
   const solid=(x,y,z,r)=>{const c=W.collide(x,z,y,r);for(const o of G.obstacles||[]){if(y>o.y+1.35||y<o.y-1)continue;const dx=c.x-o.x,dz=c.z-o.z,d=Math.hypot(dx,dz),m=o.r+r*.5;if(d<m&&d>.01){c.x+=dx/d*(m-d);c.z+=dz/d*(m-d);c.hit=true}}return c};
   const falling=(p,g,dt)=>{const f=p.fall,r=f.rag,quiet=r?.thud;const up=C.fallStep(p,dt,floor,solid);if(r&&!quiet&&r.thud)G.emit('body',{x:p.x,z:p.z,speed:r.thud});p.sx=p.sz=0;p.x0=p.x;p.z0=p.z;p.ty=p.y;
     if(g<.55&&Math.abs(ride.v)>.6){ride.v*=Math.exp(-dt*4);ride.bump+=dt*.5}
-    if(f.at==='rise'&&!f.said){f.said=1;cry(p,CROSS)}
+    if(f.at==='rise'&&!f.said){f.said=1;cry(p,'cross')}
     if(up){p.hurt=f.hard?40:14;p.note=undefined;p.jam=0;if(p.mate){p.mate=null}}};
   let ax=NaN,az=NaN,mx=NaN,mz=NaN,first=true,frame=0;const all=G.walkers=[],near=[];
   G.tick.push(dt=>{frame++;hush-=dt;
@@ -266,7 +266,7 @@ export async function init(G){
     for(let i=0;i<(first?500:3)&&crowd.length<want;i++)walker(first);first=false;
     all.length=0;near.length=0;for(const l of still.values())if(l)for(const p of l){p.g=(p.x-ax)**2+(p.z-az)**2;near.push(p)}if((sitT-=dt)<0||G.still){seats();sitT=more?.12:1}for(const p of seated.values())if(p){p.g=(p.x-ax)**2+(p.z-az)**2;near.push(p)}if(near.length>30)near.sort((a,b)=>a.g-b.g);for(let i=0;i<near.length&&i<(G.touch?84:140);i++)all.push(near[i]);const ns=all.length;for(const p of crowd)if(all.length<MAX)all.push(p);
     const bx=-Math.sin(ride.yaw),bz=-Math.cos(ride.yaw),bv=ride.v;
-    if(S){S.t+=dt;if(S.t>.12&&!S.set)roles();if(S.t>1&&!S.said){S.said=true;const l=all.filter(p=>p.act&&p.act.k!=='help'&&p.talk<=0&&Math.hypot(p.x-P.x,p.z-P.z)<14);if(l.length)cry(l[0],SHOCK)}if(S.t>30)S=null}
+    if(S){S.t+=dt;if(S.t>.12&&!S.set)roles();if(S.t>1&&!S.said){S.said=true;const l=all.filter(p=>p.act&&p.act.k!=='help'&&p.talk<=0&&Math.hypot(p.x-P.x,p.z-P.z)<14);if(l.length)cry(l[0],'shock')}if(S.t>30)S=null}
     for(let i=0;i<all.length;i++){const p=all[i],dx=p.x-P.x,dz=p.z-P.z,g=Math.hypot(dx,dz);if(p.talk>0)p.talk-=dt;if(p.alarm>0)p.alarm-=dt;
       if(p.sway>0)p.sway-=dt*1.3;if(p.hurt>0)p.hurt-=dt;if(p.fl>0)p.fl-=dt;if(p.bend>0&&!p.act)p.bend=Math.max(0,p.bend-dt*2);
       if(p.fall){falling(p,g,dt);continue}
@@ -277,8 +277,8 @@ export async function init(G){
         // whoever looks the other way often notices a fast bicycle too late, unless the bell rings
         else if((p.alarm>0||bv<4||p.sway>0||notices(p,dx,dz,g))&&f>-.7&&f<3+bv*1.3&&Math.abs(l)<1.25&&(bv>.8||p.alarm>0||g<.9)){dodge=(l>=0?1:-1)*(g<4?2.6:bv>7?2.3:1.5)*(1.3-Math.abs(l));vx+=-bz*dodge;vz+=bx*dodge}
         if(g>16)p.note=undefined;
-        if(g<.72&&g>.01&&!(p.sway>0)){const k=(.72-g);vx+=dx/g*k*14;vz+=dz/g*k*14;if(Math.abs(bv)>1){ride.v*=Math.exp(-dt*7);say(p,WATCH)}}
-        else if(g<2.6&&bv>1.2)say(p,ride.grade>.045?UP:ride.grade<-.07&&bv>5?DOWN:g<1.3?WATCH:SAY)}
+        if(g<.72&&g>.01&&!(p.sway>0)){const k=(.72-g);vx+=dx/g*k*14;vz+=dz/g*k*14;if(Math.abs(bv)>1){ride.v*=Math.exp(-dt*7);say(p,'watch')}}
+        else if(g<2.6&&bv>1.2)say(p,ride.grade>.045?'up':ride.grade<-.07&&bv>5?'down':g<1.3?'watch':'pass')}
       if(p.act&&!(p.sway>0)&&(!dodge||p.act.k==='help')&&acts(p,g,dt))continue;
       if(p.sit){p.v=0;continue}
       if(p.stand){if(!dodge){const x=p.x0-p.x,z=p.z0-p.z,k=Math.min(.8,1.25/(Math.hypot(x,z)||1));vx+=x*k;vz+=z*k}p.v=Math.hypot(vx,vz);if(p.y0!==undefined){if(p.v>.35&&!dodge)turn(p,Math.atan2(-vx,-vz),Math.min(1,dt*6));else{turn(p,p.y0,Math.min(1,dt*4));if(p.v<.1&&Math.abs(Math.sin((p.y0-p.yaw)/2))<.02)p.y0=undefined}p.y+=(floor(p.x,p.z,p.y)-p.y)*Math.min(1,dt*9)}if(p.v<.08)vx=vz=p.v=0;p.x+=vx*dt;p.z+=vz*dt;continue}

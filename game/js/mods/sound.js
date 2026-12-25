@@ -1,4 +1,4 @@
-// Everything you hear, made on the spot: no recordings. Tyres, freewheel, chain, wind, bells, gulls, the river, and a guitar somewhere in Ribeira.
+// Everything you hear except what people say (voices.js), made on the spot: no recordings. Tyres, freewheel, chain, wind, bells, gulls, the river, and a guitar somewhere in Ribeira.
 import {clamp,lerp,smooth,rng} from '../lib.js';
 const TAU=Math.PI*2,X=lon=>(lon+8.6109)*83820,Z=lat=>-(lat-41.1456)*111132;
 const CLERIGOS=[X(-8.6139),Z(41.1458)],SE=[X(-8.6112),Z(41.1428)],RIBEIRA=[X(-8.6131),Z(41.1406)],TRAMS=[[X(-8.6155),Z(41.1407)],[X(-8.6073),Z(41.1457)],[X(-8.6163),Z(41.1477)],[X(-8.6290),Z(41.1455)]];
@@ -8,6 +8,7 @@ const wait=()=>new Promise(r=>setTimeout(r,0));
 export class Voices{
   constructor(ctx,offline){this.c=ctx;this.off=offline;const c=ctx,g=v=>{const n=c.createGain();n.gain.value=v;return n};
     this.master=g(0);const lim=c.createDynamicsCompressor();lim.threshold.value=-9;lim.knee.value=6;lim.ratio.value=14;lim.attack.value=.003;lim.release.value=.18;const trim=g(.8);const ears=this.ears=c.createBiquadFilter();ears.type='lowpass';ears.frequency.value=20000;ears.Q.value=.2;this.master.connect(ears).connect(lim).connect(trim).connect(c.destination);
+    const near=this.earsNear=c.createBiquadFilter();near.type='lowpass';near.frequency.value=20000;near.Q.value=.2;this.mouths=g(0);this.mouths.connect(near).connect(lim);
     this.wheels=g(1);this.air=g(1);this.wheels.connect(this.master);this.air.connect(this.master);this.wet=g(1);this.buf={};this.L={};this.ready=false}
   mono(sec,f,peak=.7){const n=Math.round(sec*this.c.sampleRate),b=this.c.createBuffer(1,n,this.c.sampleRate),d=b.getChannelData(0);f(d,n,this.c.sampleRate);let m=0;for(let i=0;i<n;i++)m=Math.max(m,Math.abs(d[i]));if(m>0)for(let i=0;i<n;i++)d[i]*=peak/m;return b}
   /** Loops and notes are computed in a worker (this same file), or here if that fails. */
@@ -59,13 +60,15 @@ export class Voices{
     const w=Math.pow(clamp(v/12,0,1.3),1.9)*.55*(s.riding?1:0)+.010;T(L.windL.g,w*(1+.25*Math.sin(s.time*.9)),.25);T(L.windR.g,w*(1+.25*Math.sin(s.time*1.13+2)),.25);T(L.windL.f[0].frequency,330+v*42,.3);T(L.windR.f[0].frequency,370+v*45,.3);
     const br=rid*s.brake*smooth(.8,3,v);T(L.scrub.g,br*.075,.06);T(L.squeal.g,br*smooth(6.8,2.2,v)*.034+br*.003,.08);T(L.squeal.o,2090+140*smooth(5,1,v),.1);
     T(L.talk.g,.02+.15*s.town,.8);T(L.city.g,.10+.20*s.town,.8);T(L.lap.g,.30*s.water,.6);T(L.lap.f[1].pan,(s.waterPan||0)*.6,.3)}
-  fade(v,t=.4){this.master.gain.setTargetAtTime(v,this.c.currentTime,t/3)}
+  fade(v,t=.4){for(const m of[this.master,this.mouths])m.gain.setTargetAtTime(v,this.c.currentTime,t/3)}
   // ---- single sounds
   out(gain,pan=0,wet=0,lp=0,dest=this.air){const c=this.c,g=c.createGain();g.gain.value=gain;let n=g;if(lp){const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;f.Q.value=.3;n.connect(f);n=f}const p=c.createStereoPanner();p.pan.value=clamp(pan,-1,1);n.connect(p);p.connect(dest);if(wet){const w=c.createGain();w.gain.value=wet;p.connect(w).connect(this.wet)}return g}
   partial(dest,t,f,a,d,attack=.002){const o=this.c.createOscillator(),g=this.c.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+attack);g.gain.exponentialRampToValueAtTime(a*.001,t+d);o.connect(g).connect(dest);o.start(t);o.stop(t+d+.02)}
   shot(dest,t,buf,rate=1,at=0,len=1){const s=this.c.createBufferSource();s.buffer=this.buf[buf];s.playbackRate.value=rate;const g=this.c.createGain();g.gain.setValueAtTime(1,t);g.gain.exponentialRampToValueAtTime(.001,t+len);s.connect(g).connect(dest);s.start(t,at,len*rate+.05);return s}
   /** Stunned: everything far away for a while, and a thin ringing. */
-  stun(){const t=this.c.currentTime,f=this.ears.frequency;f.cancelScheduledValues(t);f.setValueAtTime(420,t);f.setValueAtTime(420,t+1.5);f.exponentialRampToValueAtTime(20000,t+5);const o=this.c.createOscillator(),g=this.c.createGain();o.frequency.value=3150;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.022,t+.15);g.gain.exponentialRampToValueAtTime(.0004,t+4.2);o.connect(g).connect(this.ears.context.destination);if(this.master.gain.value<.05)g.gain.cancelScheduledValues(t),g.gain.setValueAtTime(0,t);o.start(t);o.stop(t+4.3)}
+  stun(){const t=this.c.currentTime,f=this.ears.frequency;f.cancelScheduledValues(t);f.setValueAtTime(420,t);f.setValueAtTime(420,t+1.5);f.exponentialRampToValueAtTime(20000,t+5);
+    const n=this.earsNear.frequency;n.cancelScheduledValues(t);n.setValueAtTime(1500,t);n.exponentialRampToValueAtTime(20000,t+3);   // what people say stays clear enough to follow
+    const o=this.c.createOscillator(),g=this.c.createGain();o.frequency.value=3150;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.022,t+.15);g.gain.exponentialRampToValueAtTime(.0004,t+4.2);o.connect(g).connect(this.ears.context.destination);if(this.master.gain.value<.05)g.gain.cancelScheduledValues(t),g.gain.setValueAtTime(0,t);o.start(t);o.stop(t+4.3)}
   tower(dest,t,f,a,d){for(const[r,k,l]of[[.5,.45,1],[1,.5,.62],[1.19,.42,.5],[1.5,.16,.34],[2,.55,.42],[2.51,.18,.22],[2.66,.16,.2],[3.01,.2,.17],[4.12,.12,.1]]){this.partial(dest,t,f*r*(1+.0009*Math.sin(r*9)),a*k*.45,d*l,.004);if(r<2.1)this.partial(dest,t,f*r*1.0022,a*k*.2,d*l*.9,.004)}}
   play(name,o={}){if(!this.ready)return false;const c=this.c,t=Math.max(o.at||0,c.currentTime)+.01,R=Math.random,g=o.gain??1,pan=o.pan||0,far=o.far||0;
     if(name==='bell'){const d=this.out(.46*g,-.15,.22,0,this.wheels);[0,.055,.30,.355].forEach((s,i)=>{const a=i%2?.55:1;for(const[f,k,l]of[[2093,.5,1.3],[2106,.3,1.2],[4417,.35,.7],[5790,.22,.42],[8240,.10,.2]])this.partial(d,t+s,f*(i%2?1.012:1),a*k*.5,l,.001);this.partial(d,t+s,900,a*.2,.02,.001)})}
