@@ -13,8 +13,9 @@ p.on('requestfailed',r=>{if(r.failure()?.errorText!=='net::ERR_ABORTED')wrong('f
 const until=(f,arg)=>Promise.race([p.waitForFunction(f,arg,{timeout:MOST}),broken]);
 try{
   await drawLess(p);await p.goto(sv.url);await until("window.G&&G.mode!=='load'");check('loads',true,secs());
+  const pick=p.locator('.bikes label',{hasText:'Off road'});await Promise.race([phone?pick.tap({timeout:MOST}):pick.click({timeout:MOST}),broken]);
   const go=p.locator('.go');await Promise.race([go.waitFor({state:'visible',timeout:MOST}),broken]);check('start button',true,secs());
-  await Promise.race([phone?go.tap({timeout:MOST}):go.click({timeout:MOST}),broken]);await until("G.mode==='ride'");check('ride begins',true,secs());
+  await Promise.race([phone?go.tap({timeout:MOST}):go.click({timeout:MOST}),broken]);await until("G.mode==='ride'");check('ride begins',true,secs());check('rides the chosen bike',await p.evaluate("G.bike.kind==='offroad'&&localStorage.getItem('porto.bike')==='\"offroad\"'"));
   const from=await p.evaluate('G.ride.dist');
   if(phone){ // a real thumb held on the Pedal button
     const r=await p.locator('.pedal').boundingBox(),cdp=await c.newCDPSession(p);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r.x+r.width/2,y:r.y+r.height/2}]});await until(d=>G.ride.dist>d+4,from);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
@@ -25,6 +26,9 @@ try{
     const most=await p.evaluate(()=>{const g=G.renderer.getContext(),S=new Set([g.SAMPLER_2D,g.SAMPLER_CUBE,g.SAMPLER_3D,g.SAMPLER_2D_SHADOW,g.SAMPLER_2D_ARRAY,g.SAMPLER_2D_ARRAY_SHADOW,g.SAMPLER_CUBE_SHADOW,g.UNSIGNED_INT_SAMPLER_2D,g.INT_SAMPLER_2D]);return Math.max(0,...G.renderer.info.programs.map(q=>{let n=0;const k=g.getProgramParameter(q.program,g.ACTIVE_UNIFORMS);for(let i=0;i<k;i++){const u=g.getActiveUniform(q.program,i);if(S.has(u.type))n+=u.size}return n}))});
     check('shaders fit an iPhone',most>0&&most<=16,most+' of 16 pictures in the fullest one');
   }
+  // another bike from the menu
+  const swap=async k=>{await p.locator('[data-do=b-'+k+']').evaluate(b=>b.click());await until(k=>G.bike.kind===k,k);return p.evaluate('G.bike.parts().length')};
+  await p.evaluate('G.ui.pause()');const n=[];for(const k of['flower','classic','offroad','flower'])n.push(await swap(k));check('bikes change in the menu',n[0]===n[3]&&await p.evaluate("G.bike.root.getObjectsByProperty('isMesh',true).filter(m=>G.bike.parts().includes(m)).length===G.bike.parts().length"),n.join(' ')+' parts');await p.evaluate('G.ui.resume()');
   // the city alone, without buttons and text: an empty or one-coloured picture has very few colours
   await Promise.race([fresh(p),broken]);await p.screenshot({path:`${out}/${name}.jpg`,type:'jpeg',quality:88,timeout:MOST});
   const png=(await p.screenshot({style:'#ui{display:none!important}',timeout:MOST})).toString('base64');

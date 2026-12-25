@@ -21,6 +21,7 @@ const ev={};
 const G=window.G={THREE,scene,camera,renderer,canvas,params:P,still,tick:[],late:[],streams:new Streams(scene),world:new World,mode:'load',time:0,touch:PHONE,lite,light,
   on:(k,f)=>(ev[k]??=[]).push(f),emit:(k,d)=>{for(const f of ev[k]||[])f(d)}};
 G.far=lite?1200:G.touch?2200:9000;G.start=[-150,545];
+G.calm=matchMedia('(prefers-reduced-motion:reduce)').matches;   // no tumbling view for those who asked for less motion
 const ride=G.ride=new Ride(G);if(!still){G.back=whereWas();recover(G)}
 function size(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}addEventListener('resize',size);size();
 async function sky(){
@@ -74,7 +75,9 @@ const only=P.get('only')?.split(','),skip=[...P.get('skip')?.split(',')||[],...l
     for(const f of G.late)f(dt,G);const p=G.focus||camera.position;const busy=G.streams.update(p.x,p.z,ms);camera.getWorldDirection(fwd);fwd.y=0;fwd.normalize();G.aimSun(camera.position,fwd);return busy};
   if(still){let t0=performance.now(),q=0;while(performance.now()-t0<num('wait',60)*1000){const b=frame(1/30,200);await new Promise(r=>setTimeout(r,10));q=b?0:q+1;if(q>4)break}
     if(P.has('v')){ride.speed=ride.v=num('v',0);G.rush=1}frame(1/30,50);draw();frame(1/30,50);if(P.has('v'))ride.speed=num('v',0);draw();const nfo=G.post?.info||{tris:renderer.info.render.triangles,calls:renderer.info.render.calls};window.__ready={...nfo,pos:ride.pos.toArray(),ms:Math.round(performance.now()-t0)};return}
-  let last=performance.now(),odd=0;const loop=t=>{requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000);last=t;frame(dt,G.mode==='ride'?4:12);if(G.touch){renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=!!(odd^=1)}draw();G.emit('frame',dt)};requestAnimationFrame(loop);window.__ready={};
+  // after a hard fall the edges of the picture go dark for a moment
+  const hurt=document.createElement('div');hurt.style.cssText='position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(12,8,6,.55) 0%,rgba(12,8,6,1) 78%)';canvas.after(hurt);let dark=0;const dim=()=>{const v=ride.fall?.black||0;if(v!==dark)hurt.style.opacity=dark=v};
+  let last=performance.now(),odd=0;const loop=t=>{requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000);last=t;frame(dt,G.mode==='ride'?4:12);if(G.touch){renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=!!(odd^=1)}draw();dim();G.emit('frame',dt)};requestAnimationFrame(loop);window.__ready={};
 })().catch(e=>{console.error(e);G.emit('fail',e)});
 if(!still){const K={},m=e=>{const d=e.type==='keydown';if(e.target.closest?.('input,textarea'))return;K[e.code]=d;const I=ride.input;I.go=K.KeyW||K.ArrowUp?1:0;I.brake=K.KeyS||K.ArrowDown?1:0;I.turn=(K.KeyA||K.ArrowLeft?1:0)-(K.KeyD||K.ArrowRight?1:0);I.boost=K.ShiftLeft||K.ShiftRight?1:0;if(d&&/Arrow|Space/.test(e.code))e.preventDefault();if(d&&!e.repeat)G.emit('key',e.code)};addEventListener('keydown',m);addEventListener('keyup',m);addEventListener('blur',()=>{for(const k in K)K[k]=false;Object.assign(ride.input,{go:0,brake:0,turn:0,boost:0})});
   let drag=false,back=0;canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){drag=true;canvas.setPointerCapture(e.pointerId)}});addEventListener('pointerup',()=>{drag=false;back=1.2});canvas.addEventListener('pointermove',e=>{if(!drag||G.mode!=='ride')return;ride.lookX=THREE.MathUtils.clamp(ride.lookX-e.movementX*.003,-2.6,2.6);ride.lookY=THREE.MathUtils.clamp(ride.lookY-e.movementY*.003,-.9,1.2)});
