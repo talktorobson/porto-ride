@@ -5,9 +5,7 @@ from PIL import Image,ImageDraw,ImageFilter
 from scipy import ndimage as N
 from common import NX,NZ,X0,Z0
 R=2; W,H=NX*1000//R,NZ*1000//R
-def unpack(b):
-    r=zlib.decompress(b); n=np.frombuffer(r,'<u4',1)[0]; h=json.loads(r[4:4+n]); a=4+n
-    return {**{k:v for k,v in h.items() if k!='_a'},**{k:np.frombuffer(r,t,l,a+o) for k,(t,o,l) in h['_a'].items()}}
+from packs import unpack
 S=4; hi=Image.new("F",(W,H),0); d=ImageDraw.Draw(hi); fine=Image.new("L",(W*2,H*2),0); df=ImageDraw.Draw(fine)
 for k,s in json.load(open("game/world/houses.json")).items():
     t=unpack(base64.b64decode(s)); vi=ri=0
