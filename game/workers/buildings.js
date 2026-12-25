@@ -1,6 +1,6 @@
 // Turns one packed tile of footprints into meshes: walls with facade coordinates, tiled roofs.
 import {loadPack} from '../js/lib.js';
-import {houseStyle,wallGrid,splitWall} from '../js/style.js';
+import {houseStyle,wallGrid,splitWall,overMuro} from '../js/style.js';
 import earcut from '../lib/earcut.js';
 onmessage=async e=>{
   const {url,id,hide}=e.data;
@@ -40,7 +40,7 @@ function build(d,hide){
     const open=kind===4;
     if(!open)for(let r=0;r<rings.length;r++){const q=rings[r],f=flags[r],n=q.length;
       for(let i=0;i<n;i++){const a=q[i],c=q[(i+1)%n],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<.05)continue;
-        const tx=(c[0]-a[0])/L,tz=(c[1]-a[1])/L,nx=tz,nz=-tx,fl=f[i]&3,arch=f[i]&4,part=fl===0?2:fl===2?0:1,vb=yb-g,yl=arch?Math.min(yt-.4,g+3.3):yb;
+        const tx=(c[0]-a[0])/L,tz=(c[1]-a[1])/L,nx=tz,nz=-tx,fl=f[i]&3||(overMuro([a[0]+ox,a[1]+oz],[c[0]+ox,c[1]+oz])?2:0),arch=f[i]&4,part=fl===0?2:fl===2?0:1,vb=yb-g,yl=arch?Math.min(yt-.4,g+3.3):yb;
         const face=(a,c,L,S)=>{const G=wallGrid(S,L,H-mh,floors),lay=part===0||S.modern||S.layer<3?S.layer:0,col=part===0||lay===S.layer?S.col:[222,216,204];
           const at=[Math.min(255,G.n),floors,S.seed,S.accent+(S.modern?64:0)+(kind===1?128:0)+(kind===2||kind===3?32:0)];
           const w=(p,y,u)=>B.v(p[0],y,p[1],nx,0,nz,part,col,lay,u,Math.max(0,y-g+4),L,H,at); // v is stored 4 m up so cellars fit

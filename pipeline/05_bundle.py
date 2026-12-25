@@ -13,5 +13,11 @@ for x in range(NX):
     for z in range(NZ):
         f=f"m_{x}_{z}.webp"
         if os.path.exists(f"{src}/{f}"): shutil.copy(f"{src}/{f}",f"{out}/{f}"); J["masks"].append(f"{x}_{z}")
+# squares of open sea are one and the same picture: keep it once
+seen={}; J["maskAt"]={}
+for k in J["masks"]:
+    f=f"{out}/m_{k}.webp"; h=open(f,"rb").read()
+    if h in seen: J["maskAt"][k]=seen[h]; os.remove(f)
+    else: seen[h]=k
 for f in glob.glob(out+"/ground_*.bin"): os.remove(f)
 json.dump(J,open(out+"/buildings.json","w"),ensure_ascii=False,separators=(",",":"))

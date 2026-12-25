@@ -13,14 +13,14 @@ export async function makeCity(G){
   const inside=(R,[x,z])=>{let c=false;for(let i=0,j=R.length-1;i<R.length;j=i++){const a=R[i],b=R[j];if(a[1]>z!==b[1]>z&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
   const bmp=async u=>createImageBitmap(await(await fetch(u)).blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'});
   const maskTex=b=>{const t=new THREE.Texture(b);t.flipY=false;t.generateMipmaps=false;t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;return t};
-  const [gC,gN,wC,wN,over]=await Promise.all([layers('tex/ground_c.webp',6,true,an),layers('tex/ground_n.webp',6,false,an),layers('tex/wall_c.webp',9,true,an),layers('tex/wall_n.webp',9,false,an),bmp('world/over.webp')]);
+  const [gC,gN,wC,wN,over]=await Promise.all([layers('tex/ground_c.webp',6,true,an),layers('tex/ground_n.webp',6,false,an),layers('tex/wall_c.webp',10,true,an),layers('tex/wall_n.webp',10,false,an),bmp('world/over.webp')]);
   const shared={gC:{value:gC},gN:{value:gN},noShade:maskTex(new ImageData(new Uint8ClampedArray([255,255,255,255]),1,1)),over:maskTex(over),overRect:new THREE.Vector4(W.x0,W.z0,W.w,W.h)};
   {const t=wear.value=new THREE.Texture(await bmp('tex/wear.webp'));t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.anisotropy=Math.min(4,an);t.needsUpdate=true}
   {const b=await bmp('world/sun.webp'),t=sunMap.shT.value=new THREE.Texture(b);t.flipY=false;t.generateMipmaps=false;t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;sunMap.shR.value.set(W.x0,W.z0,b.width*4,b.height*4)}
   G.tex={gC,gN,wC,wN};G.mat={building:buildingMaterial(wC,wN),depth:buildingDepth()};
   // tiles travel in bundles: all houses in one file, one ground picture per square kilometre
   const housesFile=fetch('world/houses.json').then(r=>{if(!r.ok)throw new Error('houses '+r.status);return r.json()}),houseBytes=async k=>bytes((await housesFile)[k]).buffer;
-  const maskBlob=async(x,z)=>{const k=x+'_'+z;if(!W.index.masks.includes(k))return null;const r=await fetch(`world/m_${k}.webp`);if(!r.ok)throw new Error('ground '+r.status);return r.blob()};
+  const maskBlob=async(x,z)=>{const k=x+'_'+z;if(!W.index.masks.includes(k))return null;const r=await fetch(`world/m_${W.index.maskAt?.[k]||k}.webp`);if(!r.ok)throw new Error('ground '+r.status);return r.blob()};
   // ---- ground: 500 m squares in three finenesses
   const tileMat=new Map();
   function matFor(x,z){const tx=Math.floor((x-W.x0)/1000),tz=Math.floor((z-W.z0)/1000),k=tx+'_'+tz;let m=tileMat.get(k);if(!m){m=groundMaterial(shared);tileMat.set(k,m)}return m}

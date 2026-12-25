@@ -51,7 +51,10 @@ export async function init(G){
     let ok=true;if(e.ow!==2&&!run(o.f)){if(o.f&&run(o.f*.5))o.f*=.5;else ok=false}if(ok&&e.ow!==1&&!run(o.b)){if(o.b&&run(o.b*.5))o.b*=.5;else ok=false}return e.op=ok}
   // ---- parked cars, square by square
   const parked=new Map(),Q=100,types=k=>{let t=0;for(const n in MIX)t+=MIX[n][k];return r=>{let q=r*t;for(const n in MIX)if((q-=MIX[n][k])<0)return n;return'leon'}},pickD=types(0),pickP=types(1);
-  function park(a,b){const l=cells.get(a*4096+b),out=[];if(!l)return out;
+  function park(a,b){const l=cells.get(a*4096+b),out=[];
+    // cars on known squares: [x,z,compass heading]
+    for(const[x,z,h]of W.index.parked||[])if(Math.floor(x/Q)===a&&Math.floor(z/Q)===b){const r=rng(Math.round(x*7+z*13)>>>0),n=['leon','c3','a2','prius','bmw','mini'].filter(n=>D[n])[Math.floor(r()*6)]||'leon',P={n,d:D[n],x,z,yaw:-h*Math.PI/180,parked:true,c:PAINT[Math.floor(r()*PAINT.length)],pic:Math.floor(r()*64),spin:r()*6,st:0,v:0,vx:0,vz:0,brake:0};pose(P);out.push(P)}
+    if(!l)return out;
     for(const e of l){const o=share(e);if(!o.R&&!o.L)continue;const w=N.w[e.s]/10,r=rng(e.id*31+5);
       for(const sd of[1,-1]){if(!(sd>0?o.R:o.L))continue;const full=.55+r()*.4;let next=e.n0.deg>2?7.5:3,at=0;const stop=e.L-(e.n1.deg>2?7.5:3);
         for(let i=e.a;i<e.b;i++){const ax=N.px[i],az=N.pz[i],dx=N.px[i+1]-ax,dz=N.pz[i+1]-az,L=Math.hypot(dx,dz)||1e-6,ux=dx/L,uz=dz/L;

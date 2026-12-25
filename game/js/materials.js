@@ -28,11 +28,11 @@ float bx(vec2 p,vec2 b,vec2 fw){vec2 d=b-abs(p);d=clamp(d/fw+.5,0.,1.);return d.
 vec3 gN;float gR;float gAO=1.;`)
     .replace('#include <map_fragment>',`
 { int part=int(vPart+.5);vec3 N=normalize(vWN);vec3 T=normalize(vec3(N.z,0.,-N.x)+vec3(1e-5,0.,0.));if(abs(N.y)>.97)T=vec3(1,0,0);vec3 Bv=cross(N,T);T=-T;if(Bv.y<0.)Bv=-Bv;
-  vec4 vA=floor(vA_+.5);float lay=floor(vC.a*255.+.5);vec2 q=vec2(dot(vW,T),dot(vW,Bv));float tile=lay==2.?2.6:lay>=3.?1.12:lay==1.?3.6:4.;
+  vec4 vA=floor(vA_+.5);float lay=floor(vC.a*255.+.5);vec2 q=vec2(dot(vW,T),dot(vW,Bv));float tile=lay==2.?2.6:lay==9.?2.2:lay>=3.?1.12:lay==1.?3.6:4.;
   if(part==4){lay=0.;q=vW.xz;}
   vec2 tuv=q/tile;vec3 tint=vC.rgb*vC.rgb;vec3 c=texture(wC,vec3(tuv,lay)).rgb;vec3 nr=texture(wN,vec3(tuv,lay)).rgb;
   float big=vnoise(q*.35+vA.z)*.6+vnoise(q*1.7)*.4;
-  if(lay==0.)c*=1.6;c*=tint;gR=nr.z;vec3 nn=vec3(nr.xy*2.-1.,1.);if(lay>=3.)nn.xy*=.6;
+  if(lay==0.||lay==9.)c*=1.6;c*=tint;gR=nr.z;vec3 nn=vec3(nr.xy*2.-1.,1.);if(lay>=3.)nn.xy*=.6;
   if(lay==2.){c*=.75+.5*big;}else{c*=.86+.22*big;}
   float seed=vA.z/255.;
   vec3 wr=texture2D(wear,q/vec2(9.,13.)+seed*7.).rgb,wr2=texture2D(wear,q/vec2(3.7,5.3)-seed*5.).rgb;

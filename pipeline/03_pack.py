@@ -15,6 +15,10 @@ def geom(b):
     g=shapely.from_wkb(b); return shapely.transform(g,lambda c: np.column_stack(proj(c[:,0],c[:,1])))
 def load(t,cols=None): return pq.read_table(f"data/{t}.parquet",columns=cols).to_pylist()
 only=set(sys.argv[1:])
+KNOWN={"buildings":{},"slabs":[],"lawns":[],"hedges":[],"trees":[],"parked":[]}
+import glob
+for f in sorted(glob.glob("pipeline/known*.json")):
+    d=json.load(open(f)); KNOWN["buildings"].update(d.get("buildings",{})); [KNOWN[k].extend(d.get(k,[])) for k in KNOWN if k!="buildings"]
 def want(k): return not only or k in only
 CLS=["motorway","trunk","primary","secondary","tertiary","residential","living_street","unclassified","service","pedestrian","cycleway","footway","path","track","steps","unknown"]
 box=shapely.box(X0,Z0,X0+NX*T,Z0+NZ*T)
@@ -55,10 +59,22 @@ if want("buildings"):
         if r["is_underground"]: continue
         parts.setdefault(r["building_id"],[]).append((r,geom(r["geometry"])))
     cen=np.array([g.centroid.coords[0] if not g.is_empty else (0,0) for _,g in B])
-    fl=np.array([ (r["num_floors"] or (r["height"]/3.2 if r["height"] else np.nan)) for r,_ in B],float); fl[(fl<1)|(fl>40)]=np.nan
+    # Facts about single buildings that the map lacks, by hand: pipeline/known*.json, {"buildings":{map id:{"floors","height","wall","facade_color","roof","roof_color"}},"slabs":[[x,z],..rings],"lawns":[rings]}
+    # Heights measured by machine from the air come out low here: this table turns them into storeys, from the 1,856 houses that have both.
+    ML=([0,4,5.2,6.3,8.7,10.3,13.5,15.9,18.2,20,25,40],[1,1,2,3,4,5,6,7,8,9,13,20])
+    def storeys(r):
+        if r["num_floors"]: return r["num_floors"]
+        if not r["height"]: return np.nan
+        return round(float(np.interp(r["height"],*ML))) if any(q["dataset"].startswith("Microsoft") for q in r["sources"] or []) else r["height"]/3.2
+    for r,_ in B:
+        k=KNOWN["buildings"].get(r["id"])
+        if k: r["num_floors"]=k.get("floors") or r["num_floors"]; r["height"]=k.get("height") or (k["floors"]*3+.8 if k.get("floors") else r["height"]); r["wall"]=k.get("wall"); r["facade_color"]=k.get("facade_color") or r["facade_color"]; r["roof_shape"]=k.get("roof") or r["roof_shape"]; r["roof_color"]=k.get("roof_color") or r["roof_color"]
+    fl=np.array([storeys(r) for r,_ in B],float); fl[(fl<1)|(fl>40)]=np.nan
     from scipy.spatial import cKDTree
-    kn=np.flatnonzero(np.isfinite(fl)); tr=cKDTree(cen[kn]); dd,ii=tr.query(cen,k=9)
-    est=np.median(fl[kn][ii],axis=1); est=np.where(dd[:,4]>250,2,est)
+    # the rest is guessed from the five nearest buildings of like size whose storeys people counted (tested on 1,200 known ones: finds 60 % of the tall ones, plain neighbours only 24 %)
+    ar=np.maximum(np.array([g.area for _,g in B]),1); X=np.column_stack([cen,150*np.log(ar)])
+    kn=np.flatnonzero(np.isfinite(fl)&np.array([bool(r["num_floors"]) for r,_ in B])); dd,ii=cKDTree(X[kn]).query(X,k=5)
+    est=np.median(fl[kn][ii],axis=1); est=np.where(dd[:,2]>500,2,est)
     rng=np.random.default_rng(7)
     hexc=lambda s: [int(s[i:i+2],16) for i in(1,3,5)] if s and re.fullmatch("#[0-9A-Fa-f]{6}",s) else None
     KIND=dict(church=1,chapel=1,cathedral=1,monastery=1,industrial=2,warehouse=2,garage=3,garages=3,shed=3,hut=3,carport=4,roof=4,service=3,greenhouse=3,house=5,detached=5,semidetached_house=5,terrace=5,apartments=6,residential=6,office=7,commercial=7,retail=7,hotel=7,school=8,university=8,hospital=8,public=8,stadium=9,grandstand=9)
@@ -102,6 +118,7 @@ if want("buildings"):
             kd=KIND.get(r.get("class") or "",0)
             f=fl[i] if not isp else (r["num_floors"] or np.nan)
             hh=r["height"]
+            if hh and not isp and np.isfinite(f) and not r.get("wall"): hh=max(hh,f*3.05+.4)
             if not hh:
                 n=f if np.isfinite(f) else est[i]
                 if not np.isfinite(f):
@@ -112,8 +129,9 @@ if want("buildings"):
                     n=max(1,round(n+rng.choice([-1,0,0,0,1]))) if a>=28 else 1
                 hh=n*3.15+.5
             if not np.isfinite(f): f=max(1,round((hh-.5)/3.2))
+            kd={"brick":10,"white":11,"concrete":12}.get(r.get("wall"),kd)
             rs=ROOF.get(r["roof_shape"] or "",0)
-            if rs==0: rs=2 if (hh<24 and a<900 and kd not in(2,3,4)) else 1
+            if rs==0: rs=2 if (hh<(24 if a<250 else 17) and a<900 and kd not in(2,3,4,10,11,12)) else 1
             mh=r["min_height"] or 0
             tx=int((c.x-X0)//T);tz=int((c.y-Z0)//T)
             tiles.setdefault((tx,tz),[]).append((ext,holes,base,top,float(hh),float(mh),int(min(f,60)),rs,kd,hexc(r["facade_color"]),hexc(r["roof_color"]),hid,ops))
@@ -152,7 +170,7 @@ if want("buildings"):
         c=lambda k:np.array([ (a[k][0]<<16|a[k][1]<<8|a[k][2]) if a[k] else 0xFFFFFFFF for a in A],np.uint32)
         pack(f"{OUT}/b_{tx}_{tz}.bin",dict(tx=tx,tz=tz,x=X0+tx*T-500,z=Z0+tz*T-500,scale=.05),dict(vx=V[:,0],vz=V[:,1],ef=ef[ek:ek+len(V)],op=np.concatenate(O),ring=np.array(ring,np.uint8 if max(ring)<256 else np.uint16),nr=np.array(nr,np.uint8),base=np.array([a[0] for a in A],np.float32).round(2),top=np.array([a[1] for a in A],np.float32).round(2),hh=np.array([a[2] for a in A],np.float32).round(2),mh=np.array([a[3] for a in A],np.float32).round(2),floors=np.array([a[4] for a in A],np.uint8),roof=np.array([a[5] for a in A],np.uint8),kind=np.array([a[6] for a in A],np.uint8),fcol=c(7),rcol=c(8),hid=np.array([a[9] for a in A],np.uint16)))
         tot+=len(L); ek+=len(V)
-    json.dump(dict(tiles=[list(k) for k in sorted(tiles)],named=named),open(f"{OUT}/buildings.json","w"),ensure_ascii=False,separators=(",",":")); log("buildings",tot)
+    json.dump(dict(tiles=[list(k) for k in sorted(tiles)],named=named,parked=KNOWN["parked"]),open(f"{OUT}/buildings.json","w"),ensure_ascii=False,separators=(",",":")); log("buildings",tot)
 if want("props") or want("masks") or want("kerbs"):
     LU=load("land_use",["class","subtype","geometry"]); LA=load("land",["class","geometry","source_tags","names"])
 if want("props"):
@@ -191,6 +209,7 @@ if want("props"):
     for r in load("infrastructure",["class","geometry"]):
         k={"street_lamp":"lamp"}.get(r["class"],r["class"])
         if k in TY: p=geom(r["geometry"]).centroid; out[k].append((p.x,p.y))
+    out["tree"]+=[tuple(p) for p in KNOWN["trees"]]
     arr={}
     for i,k in enumerate(TY):
         if not out[k]: continue
@@ -232,6 +251,7 @@ if want("props"):
             for q2 in (g.geoms if hasattr(g,"geoms") else [g]):
                 if q2.is_empty or q2.length<1.5 or not box.contains(q2): continue
                 c=np.array(q2.simplify(.15).coords); wv.append(c); wo.append(wo[-1]+len(c)); wk.append(["wall","retaining_wall","city_wall","fence","hedge","guard_rail"].index(r["class"]))
+    for q in KNOWN["hedges"]: wv.append(np.array(q,float)); wo.append(wo[-1]+len(q)); wk.append(4)
     V=np.round((np.vstack(wv)-[X0,Z0])*5).clip(0,65535).astype(np.uint16)
     pack(f"{OUT}/walls.bin",dict(x0=X0,z0=Z0,scale=.2,kinds=["wall","retaining_wall","city_wall","fence","hedge","guard_rail"]),dict(p=V.ravel(),off=np.array(wo,np.uint32),k=np.array(wk,np.uint8))); log("walls",len(wk))
 if want("masks") or want("kerbs"):
@@ -266,6 +286,11 @@ if want("masks") or want("kerbs"):
         elif r["class"] in("beach","sand","shingle","bare_rock"):
             g=geom(r["geometry"]); 
             if g.geom_type.endswith("Polygon"): sand.append(g)
+    # squares laid with slabs from wall to wall: the streets in them are floor, not carriageway
+    for q in KNOWN["slabs"]:
+        q=shapely.Polygon(q); road=[(d,e) for g,e in road if not (d:=g.difference(q)).is_empty]; cob=[d for g in cob if not (d:=g.difference(q)).is_empty]; ped.append(q)
+    for q in KNOWN["lawns"]:
+        q=shapely.Polygon(q); green.append(q); ped=[d for g in ped if not (d:=g.difference(q)).is_empty]
     log("layers",len(road),len(cob),len(ped),len(green),len(sand))
     trees={k:(STRtree(v),np.array(v,dtype=object)) for k,v in dict(road=[g for g,_ in road],cob=cob,ped=ped,bike=bike,green=green,sand=sand).items()}
     ww=shapely.STRtree
