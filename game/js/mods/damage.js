@@ -33,7 +33,7 @@ export async function init(G){
   G.on('scrape',dent);
   G.tick.push(dt=>{fly(dt);
     for(let i=shaken.length-1;i>=0;i--){const c=shaken[i],k=c.rk,h=Math.min(dt,.03);k.vr+=(-k.r*95-k.vr*4.2)*h;k.r+=k.vr*h;k.vp+=(-k.p*80-k.vp*4.2)*h;k.p+=k.vp*h;if((k.t-=dt)<0){c.rk=null;shaken.splice(i,1)}}
-    for(let i=ringing.length-1;i>=0;i--){const c=ringing[i];c.alarm-=dt;c.on=c.alarm*2.2%1>.5?3:0;if((c.beep-=dt)<0){c.beep=.91;G.emit('alarm',{x:c.x,z:c.z,id:c.pic})}if(c.alarm<=0){c.on=c.was;ringing.splice(i,1)}}
+    for(let i=ringing.length-1;i>=0;i--){const c=ringing[i];c.alarm-=dt;c.on=c.alarm*2.2%1>.5?6:0;if((c.beep-=dt)<0){c.beep=.91;G.emit('alarm',{x:c.x,z:c.z,id:c.pic})}if(c.alarm<=0){c.on=c.was;ringing.splice(i,1)}}
     if(fixing>0&&(fixing-=dt)<=0)H.basket=H.scratch=H.wheel=0;
     if(H.wheel>.15&&ride.speed>1&&!ride.fall){const n=Math.floor(ride.wheel/6.283);if(n!==turn){turn=n;G.sound?.play('rub',{gain:H.wheel*Math.min(1,ride.speed/5)})}}
     const on=worst()>.12&&!ride.fall&&fixing<=0;if(on&&!B.isConnected)G.ui?.root?.querySelector('.corner')?.prepend(B);if(on!==shown){shown=on;B.style.display=on?'':'none'}});
