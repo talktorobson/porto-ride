@@ -51,6 +51,7 @@ export function houseStyle(b){
   let roof=[255,255,255].map(v=>v*(.82+r()*.18)); roof[1]*=.94+r()*.06;
   if(b.rcol!==0xFFFFFFFF&&b.rcol!==undefined) roof=[b.rcol>>16&255,b.rcol>>8&255,b.rcol&255];
   if(modern&&!T.modern||!modern&&T.modern)type=modern?'flats':'estado';
+  if(hand&&b.floors>2&&Math.abs(b.x+15+(b.z+240)*.12)<75&&b.z<-60&&b.z>-385)type='granite';     // the stone palaces of the avenue
   const Y=TYPES[type],win=type==='flats'?[0,1,3,0][Math.floor(r()*4)]:Y.win;
   return {seed,type,layer,col,roof,modern,hand,win,accent:Math.floor(r()*ACCENT.length),bay:Y.bay[0]+r()*Y.bay[1],old};
 }

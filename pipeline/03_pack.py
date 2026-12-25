@@ -68,7 +68,7 @@ if want("buildings"):
         return round(float(np.interp(r["height"],*ML))) if any(q["dataset"].startswith("Microsoft") for q in r["sources"] or []) else r["height"]/3.2
     for r,_ in B:
         k=KNOWN["buildings"].get(r["id"])
-        if k: r["num_floors"]=k.get("floors") or r["num_floors"]; r["height"]=k.get("height") or (k["floors"]*3+.8 if k.get("floors") else r["height"]); r["wall"]=k.get("wall"); r["facade_color"]=k.get("facade_color") or r["facade_color"]; r["roof_shape"]=k.get("roof") or r["roof_shape"]; r["roof_color"]=k.get("roof_color") or r["roof_color"]
+        if k: r["has_parts"]=False; r["num_floors"]=k.get("floors") or r["num_floors"]; r["height"]=k.get("height") or (k["floors"]*3+.8 if k.get("floors") else r["height"]); r["wall"]=k.get("wall"); r["facade_color"]=k.get("facade_color") or r["facade_color"]; r["roof_shape"]=k.get("roof") or r["roof_shape"]; r["roof_color"]=k.get("roof_color") or r["roof_color"]
     fl=np.array([storeys(r) for r,_ in B],float); fl[(fl<1)|(fl>40)]=np.nan
     from scipy.spatial import cKDTree
     # the rest is guessed from the five nearest buildings of like size whose storeys people counted (tested on 1,200 known ones: finds 60 % of the tall ones, plain neighbours only 24 %)
