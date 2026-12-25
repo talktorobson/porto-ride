@@ -1626,25 +1626,11 @@
 ],
 "voices": [
 {
-"name": "tiny-voca PT-PT 2.1.1 (voices F07 and M02) and 1.1 (voice M1)",
-"by": "José Rui, after tiny-voca by Muhammed Nazeem",
-"licence": "Apache 2.0",
-"url": "https://github.com/joseruimemory/tiny-voca-pt-pt",
-"changes": "Synthetic speech made with these models, with pitch, pace and tone changed. The models themselves are not included"
-},
-{
-"name": "Piper voice pt_PT tugão (medium)",
-"by": "Rhasspy and the Open Home Foundation voice datasets",
-"licence": "MIT, recordings CC0",
-"url": "https://huggingface.co/rhasspy/piper-voices",
-"changes": "Synthetic speech made with this model, with pitch, pace and tone changed. The model itself is not included"
-},
-{
-"name": "kokoro_tts_eu_pt",
-"by": "Antonio Cruz, after Kokoro 82M by hexgrad",
-"licence": "Apache 2.0",
-"url": "https://huggingface.co/logus2k/kokoro_tts_eu_pt",
-"changes": "Synthetic speech made with this model, with pitch, pace and tone changed. The model itself is not included"
+"name": "Voices of people, drivers and the rider",
+"by": "Made with ElevenLabs (Eleven v4) in the library voices Bia Melo, Clara, Daniela, Tiago, Patricio Brito, George Goodriver, Luis, Mariza and Fernando Camões",
+"licence": "Commercial licence of a paid ElevenLabs plan. Not free to reuse outside this project",
+"url": "https://elevenlabs.io",
+"changes": "Synthetic speech from a script written for this ride, cut into lines and evened in loudness"
 }
 ]
 }
