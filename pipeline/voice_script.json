@@ -6,7 +6,8 @@
   "ines": "woman, about 22, student, bright voice, easily startled",
   "tiago": "man, about 28, relaxed, friendly, breaks into shouting when scared",
   "nuno": "man, about 45, taxi driver, rough voice, short temper",
-  "senhor_joaquim": "man, about 72, slow, gravelly, dry humour"
+  "senhor_joaquim": "man, about 72, slow, gravelly, dry humour",
+  "rider": "man, about 35, from Porto, deadpan, never raises the voice, funnier the worse it was"
  },
  "lines": [
   {
@@ -126,6 +127,36 @@
     "[admiring] Que rica bicicleta, sim senhor!",
     "[content sigh] Ai, que rico dia..."
    ]
+  },
+  {
+   "kind": "rider_light",
+   "by": "rider",
+   "mood": "gets up from a stumble, dusts off, deadpan",
+   "text": [
+    "[clears throat, deadpan] Foi de propósito.",
+    "[sighs] Nada partido. [dry] Só o orgulho.",
+    "[deadpan] Vim só ver se o chão era duro. [short pause] É."
+   ]
+  },
+  {
+   "kind": "rider_hard",
+   "by": "rider",
+   "mood": "gets up slowly from a real fall, sore, dry",
+   "text": [
+    "[groans, getting up] Ai... [deadpan] Morri, mas passo bem.",
+    "[grunts in pain] O chão do Porto é rijo... [dry] confirma-se.",
+    "[winded, dry] Cinco estrelas. [coughs] Não recomendo."
+   ]
+  },
+  {
+   "kind": "rider_awful",
+   "by": "rider",
+   "mood": "barely standing after a terrible crash, weak voice, long pauses",
+   "text": [
+    "[weak, dazed] Estou a ver a luz... [long pause, disappointed] ah. É um semáforo.",
+    "[groaning] Já vi a minha vida toda... [bored] Que seca.",
+    "[breathing hard, in pain] Se a minha mãe perguntar... [whispers] foi a bicicleta."
+   ]
   }
  ],
  "trial": [
@@ -145,8 +176,8 @@
    "nuno"
   ],
   [
-   "cross",
-   4,
+   "bell_cross",
+   1,
    "dona_fernanda"
   ],
   [
@@ -155,9 +186,9 @@
    "nuno"
   ],
   [
-   "help",
+   "rider_hard",
    0,
-   "ines"
+   "rider"
   ]
  ]
 }

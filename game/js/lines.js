@@ -12,6 +12,10 @@ export const LINES={
   helped:['Pronto, já passou.','Vá com calma, sim?'],
   bell:['Ui! Que susto!','Ai, desculpe!','Passe, passe!','Já saio, já saio!'],
   bell_cross:['Já ouvi, já ouvi!','Tem pressa, é?!','Calma aí, ó campeão!','Isto é um passeio, pá!'],
+  // the rider, getting up again: a stumble, a real fall, a terrible crash. Recorded in the rider's own voice only
+  rider_light:['Foi de propósito.','Nada partido. Só o orgulho.','Vim só ver se o chão era duro. É.'],
+  rider_hard:['Morri, mas passo bem.','O chão do Porto é rijo, confirma-se.','Cinco estrelas. Não recomendo.'],
+  rider_awful:['Estou a ver a luz... ah, é um semáforo.','Já vi a minha vida toda. Que seca.','Se a minha mãe perguntar, foi a bicicleta.'],
   driver:['O meu carro!','Está maluco?!','Olhe para isto! E agora, quem é que paga?','Não vê por onde anda?!']};
 const last={};
 /** One line of a kind, never the same twice in a row. */

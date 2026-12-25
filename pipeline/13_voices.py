@@ -12,11 +12,12 @@ from pack_voices import lines,pack
 MODELS=os.path.abspath(sys.argv[1]);WORK=os.path.join(MODELS,'takes');TAKES=5;THREADS=2;CLEAR=.5;SR=24000;os.makedirs(WORK,exist_ok=True)
 # how a kind of line is said: speed, pitch (semitones), liveliness, and how much it is pressed like a shout
 MOOD={'pass':(1,.3,1.15,0),'up':(1.05,1,1.3,.3),'down':(1.05,1,1.3,.3),'watch':(1.08,1.2,1.35,.4),'hurt':(1.02,2,1.4,.6),'cross':(1.1,1.7,1.45,.7),'brush':(1.08,1.5,1.4,.5),
- 'shock':(1,1.5,1.4,.4),'help':(1,.3,1.15,0),'helped':(.95,-.3,1,0),'bell':(1.05,1.2,1.35,.2),'bell_cross':(1.08,1.4,1.45,.6),'driver':(1.1,1.7,1.45,.8)}
+ 'shock':(1,1.5,1.4,.4),'help':(1,.3,1.15,0),'helped':(.95,-.3,1,0),'bell':(1.05,1.2,1.35,.2),'bell_cross':(1.08,1.4,1.45,.6),'rider_light':(.97,0,1.1,0),'rider_hard':(.93,-.4,1.1,0),'rider_awful':(.9,-.6,1.1,0),'driver':(1.1,1.7,1.45,.8)}
 # voice: model, own voice in it, pitch (semitones), size of the throat (1 as recorded, less is a bigger body), speed
 VOICES={'rita':('tiny','F07',0,1,1),'ines':('piper',None,0,1,1),'beatriz':('kokoro',None,-.7,1,1.08),'fernanda':('tiny','F07',-2.2,.95,.9),
  'tiago':('tiny','M02',1.5,1,1.12),'nuno':('tiny1','M1',0,1,1),'joaquim':('tiny','M02',-.8,.95,.95)}
 ABOUT={'rita':(1,0),'ines':(1,0),'beatriz':(1,0),'fernanda':(1,1),'tiago':(0,0),'nuno':(0,0),'joaquim':(0,1)}   # woman, old
+RIDER='tiago'   # the rider's own voice, the same name as in voices.js
 _m={}
 def model(k):
     if k in _m: return _m[k]
@@ -69,6 +70,7 @@ def record(v):
     kind,own,semis,throat,pace=VOICES[v];had=f'{WORK}/{v}.json';out,log=json.load(open(had)) if os.path.exists(had) else ({},{})
     every={t for l in lines().values() for t in l};out={t:p for t,p in out.items() if t in every};log={t:q for t,q in log.items() if t in every}
     for k,l in lines().items():
+        if k.startswith('rider') and v!=RIDER: continue
         sp,up,lively,press=MOOD[k]
         for i,t in enumerate(l):
             if t in out: continue        # delete the voice's json in takes/ to record it all again
