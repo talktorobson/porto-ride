@@ -1579,6 +1579,15 @@
 "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
 }
 ],
+"music": [
+{
+"name": "Chula, the tune of the opening",
+"by": "Made with ElevenLabs (Eleven Music v2.5), a new tune in the traditional style of Porto and the Douro",
+"licence": "Commercial licence of a paid ElevenLabs plan. Not free to reuse outside this project",
+"url": "https://elevenlabs.io/music",
+"changes": "Evened in loudness, end trimmed"
+}
+],
 "outer": [
 {
 "name": "Landmark footprints (Gaia lodges, Serra do Pilar, forts, moles, rocks)",
