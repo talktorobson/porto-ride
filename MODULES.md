@@ -31,3 +31,11 @@ Poly Haven (CC0) is reachable: `https://api.polyhaven.com/assets?t=models|textur
 
 ## Real places
 `game/world/places.json` (pipeline/09_places.py): {trades, list:[[x,z,nx,nz,width,trade,name,size]], loose:[[x,z,trade,name]]}. x,z is the middle of a real shop front on a street wall of the houses in houses.json, nx,nz points to the street, width in metres, size 2 supermarket, 1 chain, 0 the rest. `loose` ones found no ordinary house wall (kiosks, market halls, buildings replaced by landmarks).
+
+## House styles
+`js/style.js` `TYPES` holds the kinds of Porto house: ribeira, bourgeois (tiled, 19th century), granite, cottage, villa, estado (1930 to 1960 plaster), brick and flats. `typeOf` chooses by quarter, storeys and size; colours, tiles, windows, balconies, shutters and frames follow from the kind. Window sizes live in `WIN` and `WINM`, which the far shader in `js/materials.js` reads too, so change them only there.
+
+## Facts by hand
+`pipeline/known_*.json` hold what the map lacks for single buildings and squares: storeys, height, wall, colours by map id, plus slabs, lawns, hedges, trees and parked cars. Facts that are estimates say so in `about`. After a change: `03_pack.py buildings` (add `props masks walls` for the rest), `05_bundle.py`, `06_web.py`, `07_shade.py`. Never take facts from Google imagery. `js/mods/ribeira.js` and `js/mods/foz.js` add what no footprint can say. `11_brick.py` adds the brick layer once.
+
+`03_pack.py masks` also fills the blank ground between street and house: paved at flats and in old quarters, short grass at houses further out.

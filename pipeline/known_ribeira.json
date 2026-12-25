@@ -1,0 +1,2093 @@
+{
+"about": "Cais da Ribeira, Praça da Ribeira, Muro dos Bacalhoeiros and Avenida de Diogo Leite. facade_color with red%8=3 and green%8=5 is taken as it is, blue%8 names the skin (js/style.js). Entries without about are estimates.",
+"buildings": {
+"bf212061-6ce3-4f8c-bb59-cf14ffda7837": {
+"floors": 5,
+"height": 16.0,
+"facade_color": "#fbfdfd",
+"roof": "hipped",
+"about": "storeys from the map, colour a guess"
+},
+"8cb5ead9-8b6c-498e-af53-16813346d0fb": {
+"floors": 6,
+"height": 19.1,
+"facade_color": "#738da8",
+"roof": "hipped",
+"about": "storeys and colour from the map"
+},
+"b1b249c5-5bc1-430f-9c41-74b8e819415e": {
+"floors": 4,
+"height": 12.9,
+"facade_color": "#e3cd80",
+"roof": "hipped",
+"about": "storeys and colour from the map"
+},
+"d0872446-5967-4875-a44d-b0a1bfe36493": {
+"floors": 4,
+"height": 12.9,
+"facade_color": "#93a580",
+"roof": "hipped",
+"about": "storeys and colour from the map"
+},
+"7db3ec47-0cfb-49b3-8d5f-e4d275585d0d": {
+"floors": 5,
+"height": 16.0,
+"facade_color": "#833d38",
+"roof": "hipped",
+"about": "storeys and colour from the map"
+},
+"601cf7e2-d19c-431f-8f7f-199e17f8725c": {
+"floors": 5,
+"height": 16.0,
+"facade_color": "#e3ddb8",
+"roof": "hipped",
+"about": "storeys from the map, colour a guess"
+},
+"03739d52-e8ca-421c-98ef-c87a380d3bf1": {
+"floors": 5,
+"height": 16.0,
+"facade_color": "#ebedd8",
+"roof": "hipped",
+"about": "storeys and colour from the map"
+},
+"7901fba8-9efb-4990-a1e4-8b794ecbe053": {
+"floors": 6,
+"height": 19.1,
+"facade_color": "#e3ddb8",
+"roof": "hipped",
+"about": "storeys from the map, colour a guess"
+},
+"ea217c14-4b51-4274-9261-3d1b5cf162f9": {
+"floors": 5,
+"height": 16.0,
+"facade_color": "#fbfdfb",
+"roof": "hipped",
+"about": "a guess"
+},
+"3fd7197a-1d18-43ba-9258-b8e23d6ae6e2": {
+"floors": 4,
+"height": 12.9,
+"facade_color": "#e3ddb8",
+"roof": "hipped",
+"about": "a guess"
+},
+"0578b242-9406-4b4f-b585-1321ba4009fd": {
+"floors": 5,
+"height": 16.0,
+"facade_color": "#738da8",
+"roof": "hipped",
+"about": "storeys and colour from the map"
+},
+"8dc6beb8-5a91-4478-8d18-aca3ed19a156": {
+"floors": 5,
+"height": 16.0,
+"facade_color": "#e3cd80",
+"roof": "hipped",
+"about": "storeys and colour from the map"
+},
+"8f34a497-e15e-4f73-9931-f99c04b22f04": {
+"floors": 6,
+"height": 19.1,
+"facade_color": "#ebc560",
+"roof": "hipped",
+"about": "storeys from the map, bright yellow corner house"
+},
+"4ffeba9a-d32c-482d-b5be-9f1d9b01d103": {
+"floors": 5,
+"height": 16.0,
+"facade_color": "#dbb5a0",
+"roof": "hipped",
+"about": "storeys and colour from the map"
+},
+"9f16ed06-7240-4db4-8fc2-444cb6f44bbd": {
+"floors": 5,
+"height": 16.0,
+"facade_color": "#e3cd80",
+"roof": "hipped",
+"about": "storeys and colour from the map"
+},
+"a16c67db-00e8-4ade-a38b-0813ba5e46b4": {
+"floors": 4,
+"height": 12.9,
+"facade_color": "#e3ddb8",
+"roof": "hipped",
+"about": "a guess"
+},
+"bd67756e-090a-4f2e-93b5-b92f46a533a6": {
+"floors": 3,
+"height": 9.8,
+"facade_color": "#ebedd8",
+"roof": "hipped",
+"about": "storeys and colour from the map"
+},
+"a5f7f70c-8a61-41c8-9417-b8ffff330af4": {
+"floors": 4,
+"height": 12.9,
+"facade_color": "#dbd5c9",
+"roof": "hipped",
+"about": "storeys from the map, colour a guess"
+},
+"1633db74-f463-43dd-915f-593ecd184c97": {
+"floors": 6,
+"height": 15.6,
+"facade_color": "#d3b570",
+"roof": "hipped",
+"about": "storeys from the map, colour a guess"
+},
+"ed8d1265-757c-4656-99c5-c05cfaf50783": {
+"floors": 7,
+"height": 18.2,
+"facade_color": "#fbfdfa",
+"roof": "hipped",
+"about": "storeys from the map, colour a guess"
+},
+"8c1c007b-e73e-4e98-ab94-4fe96bdc3e9d": {
+"floors": 4,
+"height": 10.4,
+"facade_color": "#ebedd8",
+"roof": "hipped",
+"about": "storeys from the map, colour a guess"
+},
+"34658552-0762-4090-aca2-1f923cd5c71b": {
+"floors": 4,
+"height": 10.4,
+"facade_color": "#e3cd80",
+"roof": "hipped",
+"about": "storeys from the map, colour a guess"
+},
+"69873909-43c3-49a7-9e0a-da2f9f083b47": {
+"floors": 4,
+"height": 10.4,
+"facade_color": "#833d38",
+"roof": "hipped",
+"about": "storeys from the map, colour a guess"
+},
+"d7953f4a-7ee6-4d79-8efe-8619380e6905": {
+"floors": 4,
+"height": 10.9,
+"facade_color": "#fbfdfb",
+"roof": "hipped",
+"about": "storeys from the map, colour a guess"
+},
+"c098f942-7b1e-4fb5-b7a7-57d3e6d47294": {
+"floors": 4,
+"height": 12.2,
+"facade_color": "#e3ddb8",
+"roof": "hipped",
+"about": "storeys from the map, colour a guess"
+},
+"48932b64-b9ba-4c1d-b48e-7fa81b54ad7c": {
+"floors": 4,
+"height": 11.9,
+"facade_color": "#dbd5c9",
+"roof": "hipped",
+"about": "storeys from the map, colour a guess"
+},
+"a9284303-6a34-4b1b-b6d7-6e6c9b3ee865": {
+"floors": 3,
+"height": 8.8,
+"facade_color": "#833d38",
+"roof": "hipped",
+"about": "storeys and colour from the map"
+},
+"b1c7baed-7ed0-4afe-8270-52c270941f50": {
+"floors": 6,
+"height": 16.2,
+"facade_color": "#e3cd80",
+"roof": "hipped",
+"about": "storeys from the map, colour a guess"
+},
+"d8c86ada-d827-4a1c-9b61-d8417d937083": {
+"floors": 5,
+"height": 13.0,
+"facade_color": "#fbfdff",
+"roof": "hipped",
+"about": "storeys from the map, colour a guess"
+},
+"7d11659e-d7bf-40c5-bff4-2606573fb58e": {
+"floors": 5,
+"height": 13.0,
+"facade_color": "#cb9560",
+"roof": "hipped",
+"about": "storeys from the map, colour a guess"
+},
+"7e82344c-a73d-44c6-9a73-b0b0a21a6407": {
+"floors": 5,
+"height": 13.4,
+"facade_color": "#ebedd8",
+"roof": "hipped",
+"about": "storeys from the map, colour a guess"
+},
+"8c182357-638f-409f-9db9-414f9565c99a": {
+"floors": 5,
+"height": 13.7,
+"facade_color": "#fbfdfd",
+"roof": "hipped",
+"about": "storeys from the map, colour a guess"
+},
+"52b2fe17-dd1b-4a01-925b-731cb1d6fb7d": {
+"floors": 5,
+"height": 13.0,
+"facade_color": "#fbfdfd",
+"roof": "hipped",
+"about": "storeys from the map, colour a guess"
+},
+"50aa80ef-b194-4f5d-8f88-10dfe9ec6469": {
+"floors": 5,
+"height": 13.0,
+"facade_color": "#dbb5a0",
+"roof": "hipped",
+"about": "storeys from the map, colour a guess"
+},
+"96ffe23c-489b-4e71-bcd1-a4f61215fd7e": {
+"floors": 5,
+"height": 13.0,
+"facade_color": "#dbb5a0",
+"roof": "hipped",
+"about": "storeys from the map, colour a guess"
+},
+"4096665d-90b4-4581-aad2-e38556290749": {
+"floors": 6,
+"height": 18.4,
+"facade_color": "#d3b570",
+"roof": "hipped",
+"about": "storeys from the map, colour a guess"
+},
+"13f3e234-91c6-467b-b247-a2bc6fccf48c": {
+"floors": 6,
+"height": 18.6,
+"facade_color": "#fbfdfc",
+"roof": "hipped",
+"about": "storeys from the map, colour a guess"
+},
+"c45636b8-4c01-4fde-97b8-9aeda3efbd98": {
+"floors": 6,
+"height": 17.6,
+"facade_color": "#e3ddb8",
+"roof": "hipped",
+"about": "storeys from the map, colour a guess"
+},
+"8b15cf84-f617-43bd-87dc-62b8a6936a32": {
+"floors": 6,
+"height": 18.7,
+"facade_color": "#833d38",
+"roof": "hipped",
+"about": "storeys from the map, colour a guess"
+},
+"847edb92-87eb-44fe-bbc9-86a6c1352cb1": {
+"floors": 4,
+"height": 12.6,
+"facade_color": "#ebedd8",
+"roof": "hipped",
+"about": "storeys and colour from the map"
+},
+"280133e0-96b9-42f4-9f1d-1627400c6c8d": {
+"floors": 4,
+"height": 12.6,
+"facade_color": "#ebedd8",
+"roof": "hipped",
+"about": "storeys and colour from the map"
+},
+"7520e548-8e5a-4cb1-9f0f-b5bfdd1a7567": {
+"floors": 4,
+"height": 12.6,
+"facade_color": "#738da8",
+"roof": "hipped",
+"about": "colour from the map"
+},
+"243b818d-f072-4d18-990e-20db19abaeb6": {
+"floors": 2,
+"height": 6.5,
+"facade_color": "#ebedd8",
+"roof": "hipped",
+"about": "storeys and colour from the map"
+},
+"b41eb180-e277-4109-9600-911c64b88c79": {
+"floors": 4,
+"height": 12.6,
+"facade_color": "#e3cd80",
+"roof": "hipped",
+"about": "storeys from the map, colour a guess"
+},
+"36afc423-294d-43c3-b026-f838ec8bac6a": {
+"floors": 4,
+"height": 12.6,
+"facade_color": "#fbfdfb",
+"roof": "hipped",
+"about": "a guess"
+},
+"285758ee-2dd6-4407-a16f-92c132329954": {
+"floors": 5,
+"height": 15.7,
+"facade_color": "#d3b570",
+"roof": "hipped",
+"about": "storeys from the map, colour a guess"
+},
+"2df2075c-75c8-41fa-9396-e39488ec1306": {
+"floors": 5,
+"height": 15.7,
+"facade_color": "#fbfdfa",
+"roof": "hipped",
+"about": "storeys from the map, colour a guess"
+},
+"0df12671-7547-453e-a329-2b023a18a3b4": {
+"floors": 5,
+"height": 15.7,
+"facade_color": "#cb9560",
+"roof": "hipped",
+"about": "storeys and colour from the map"
+},
+"7d88400a-f6f1-4667-86ad-e9fa58d72b10": {
+"floors": 5,
+"height": 15.7,
+"facade_color": "#e3ddb8",
+"roof": "hipped",
+"about": "storeys from the map, colour a guess"
+},
+"3ddcc4d2-b0de-4f4c-bca6-464592a0137c": {
+"floors": 3,
+"height": 9.5,
+"facade_color": "#939da0",
+"roof": "hipped",
+"about": "storeys and colour from the map"
+},
+"762e75c2-5a64-4163-b837-3a8da24e28e6": {
+"floors": 4,
+"height": 12.6,
+"facade_color": "#ebedd8",
+"roof": "hipped",
+"about": "storeys and colour from the map"
+},
+"a1a2bf4e-6dbf-4988-be49-26038ba2c032": {
+"floors": 4,
+"height": 12.6,
+"facade_color": "#ebedd8",
+"roof": "hipped",
+"about": "storeys and colour from the map"
+},
+"96ea73b3-a807-4a4f-86cd-9b80b86a8f7b": {
+"floors": 3,
+"height": 9.5,
+"facade_color": "#833d38",
+"roof": "hipped",
+"about": "storeys from the map, colour a guess"
+},
+"f2839e1c-35d6-4d79-9ade-8b0cae92c213": {
+"floors": 3,
+"height": 9.5,
+"facade_color": "#e3cd80",
+"roof": "hipped",
+"about": "storeys and colour from the map"
+},
+"33498ba1-5baf-4136-ae5c-dfd710cafc96": {
+"floors": 4,
+"height": 12.6,
+"facade_color": "#fbfdfd",
+"roof": "hipped",
+"about": "storeys from the map, colour a guess"
+},
+"703a89b7-f2d7-4d1b-a61a-71ce7401e85c": {
+"floors": 4,
+"height": 12.6,
+"facade_color": "#4b4d48",
+"roof": "hipped",
+"about": "storeys and colour from the map"
+},
+"2d993d35-a8d9-4118-9908-44cb978aae00": {
+"floors": 4,
+"height": 12.6,
+"facade_color": "#dbb5a0",
+"roof": "hipped",
+"about": "storeys and colour from the map"
+},
+"71b68992-e0a1-4b66-9096-af88bae8ff37": {
+"floors": 4,
+"height": 12.6,
+"facade_color": "#e3cd80",
+"roof": "hipped",
+"about": "storeys and colour from the map"
+},
+"d0408b2a-2d7a-4059-bdab-878357bb96ad": {
+"floors": 5,
+"height": 15.7,
+"facade_color": "#fbfdff",
+"roof": "hipped",
+"about": "storeys from the map, colour a guess"
+},
+"61935647-d923-44fd-9fe3-e56d8677759f": {
+"floors": 5,
+"height": 15.7,
+"facade_color": "#833d38",
+"roof": "hipped",
+"about": "storeys from the map, colour a guess"
+},
+"c788f1f3-d17b-4ec6-a0c2-37a19f35b979": {
+"floors": 4,
+"height": 12.6,
+"facade_color": "#d3b570",
+"roof": "hipped",
+"about": "storeys from the map, colour a guess"
+},
+"fc31f536-a772-4288-9a0b-0b5834cf1afd": {
+"floors": 3,
+"height": 10.3,
+"facade_color": "#939da0",
+"roof": "hipped",
+"about": "storeys and colour from the map"
+},
+"0edb9819-7065-4460-be0c-6f3cf2721b52": {
+"floors": 4,
+"height": 13.6,
+"facade_color": "#ebedd8",
+"roof": "hipped",
+"about": "storeys from the map, colour a guess"
+},
+"2a1e7547-f8e8-4c59-beb1-655d0504f541": {
+"floors": 3,
+"height": 10.3,
+"facade_color": "#e3ddb8",
+"roof": "hipped",
+"about": "a guess"
+},
+"e04938ba-7317-4819-8d7a-bfac1586f641": {
+"floors": 3,
+"height": 10.3,
+"facade_color": "#fbfdfb",
+"roof": "hipped",
+"about": "a guess"
+},
+"57cc4ae2-7755-4fae-aa66-311bd2522f37": {
+"floors": 3,
+"height": 10.3,
+"facade_color": "#ebedd8",
+"roof": "hipped",
+"about": "a guess"
+},
+"63c528fb-6b5d-4de8-b882-7e51ad55186f": {
+"floors": 4,
+"height": 13.6,
+"facade_color": "#d3b570",
+"roof": "hipped",
+"about": "a guess"
+},
+"490f3831-031a-4890-b189-118d8b21c8aa": {
+"floors": 4,
+"height": 13.6,
+"facade_color": "#ebedd8",
+"roof": "hipped",
+"about": "storeys from the map, colour a guess"
+},
+"ba7e6098-d0e9-4f0e-92d4-2ab3757ee6f5": {
+"floors": 3,
+"height": 10.3,
+"facade_color": "#ebedd8",
+"roof": "hipped",
+"about": "storeys and colour from the map"
+},
+"4a345602-7058-4cd4-8266-988fc29633db": {
+"floors": 3,
+"height": 10.3,
+"facade_color": "#ebedd8",
+"roof": "hipped",
+"about": "storeys and colour from the map"
+},
+"e995b954-a48e-4962-a12d-9f9d21160d19": {
+"floors": 2,
+"height": 7.0,
+"facade_color": "#ebedd8",
+"roof": "hipped",
+"about": "storeys and colour from the map"
+},
+"ddda5cc6-51c8-431c-82ef-8439d61fe15e": {
+"floors": 4,
+"height": 13.6,
+"facade_color": "#ebedd8",
+"roof": "hipped",
+"about": "Espaço Porto Cruz, storeys a guess"
+},
+"a9e1bfd3-1d11-4fea-a634-3bece6dced5b": {
+"floors": 3,
+"height": 10.3,
+"facade_color": "#e3ddb8",
+"roof": "hipped",
+"about": "a guess"
+},
+"8aa89dcb-5072-4685-b6f5-183366878229": {
+"floors": 3,
+"height": 10.3,
+"facade_color": "#fbfdff",
+"roof": "hipped",
+"about": "a guess"
+},
+"f8448ce1-67cc-4151-99b2-24d3e9ccd596": {
+"floors": 3,
+"height": 10.3,
+"facade_color": "#dbb5a0",
+"roof": "hipped",
+"about": "a guess"
+},
+"4ef28d85-8d45-4bd7-925f-44a9f3dd34f4": {
+"floors": 3,
+"height": 10.3,
+"facade_color": "#cb9560",
+"roof": "hipped",
+"about": "storeys and colour from the map"
+},
+"2ce86aec-f79d-4a8f-aba7-0f9171b15af6": {
+"floors": 4,
+"height": 13.6,
+"facade_color": "#93a580",
+"roof": "hipped",
+"about": "storeys and colour from the map"
+},
+"d012f960-7d4e-450a-a461-222e3e430a60": {
+"floors": 3,
+"height": 10.3,
+"facade_color": "#ebedd8",
+"roof": "hipped",
+"about": "a guess"
+},
+"81d82dae-10f5-403b-8ced-1532bd14fb8d": {
+"floors": 2,
+"height": 7.0,
+"facade_color": "#e3ddb8",
+"roof": "hipped",
+"about": "storeys from the map, colour a guess"
+},
+"0424f34b-f872-444b-9a5a-1e14c5c0b9b9": {
+"floors": 3,
+"height": 10.3,
+"facade_color": "#939da0",
+"roof": "hipped",
+"about": "storeys and colour from the map"
+},
+"f1fd9c7b-4610-4dee-9363-c2e3a7624ba9": {
+"floors": 2,
+"height": 7.0,
+"facade_color": "#ebedd8",
+"roof": "hipped",
+"about": "colour from the map"
+},
+"901ea14b-d3f2-4ac0-818b-bf817ea4217f": {
+"floors": 3,
+"height": 10.3,
+"facade_color": "#fbfdfb",
+"roof": "hipped",
+"about": "storeys from the map, colour a guess"
+},
+"2414f1bc-9777-4d6e-b14c-88dd9a175008": {
+"floors": 3,
+"height": 10.3,
+"facade_color": "#4b4d48",
+"roof": "hipped",
+"about": "storeys and colour from the map"
+},
+"6fb0c552-0e7c-4d40-b6f5-b98d0e849fa1": {
+"floors": 2,
+"height": 7.0,
+"facade_color": "#ebedd8",
+"roof": "hipped",
+"about": "colour from the map"
+},
+"0ad58324-a488-465d-a105-02c736f3f42b": {
+"floors": 2,
+"height": 7.0,
+"facade_color": "#ebedd8",
+"roof": "hipped",
+"about": "storeys and colour from the map"
+},
+"5c835052-b82a-4cb3-93a1-2953b7fb3069": {
+"floors": 2,
+"height": 7.0,
+"facade_color": "#ebedd8",
+"roof": "hipped",
+"about": "storeys and colour from the map"
+},
+"7e23ba10-7882-4795-a0c1-8f9232de8f71": {
+"floors": 2,
+"height": 7.0,
+"facade_color": "#e3ddb8",
+"roof": "hipped",
+"about": "storeys from the map, colour a guess"
+},
+"dea4b0e7-e56b-4f3c-a674-8a8ae1c123f2": {
+"floors": 2,
+"height": 7.0,
+"facade_color": "#ebedd8",
+"roof": "hipped",
+"about": "storeys from the map, colour a guess"
+},
+"c6ce83fa-bd7b-4e17-bbc6-3889f39cd294": {
+"floors": 2,
+"height": 7.0,
+"facade_color": "#ebedd8",
+"roof": "hipped",
+"about": "storeys from the map, colour a guess"
+},
+"486881b0-0b16-45ce-ad1e-f44320d84a7a": {
+"floors": 2,
+"height": 7.0,
+"facade_color": "#ebedd8",
+"roof": "hipped",
+"about": "storeys from the map, colour a guess"
+},
+"e60899b3-eb06-4bd7-a0fd-06164802499f": {
+"floors": 2,
+"height": 7.0,
+"facade_color": "#e3ddb8",
+"roof": "hipped",
+"about": "storeys from the map, colour a guess"
+},
+"21109d5c-7a14-482b-94b2-0fe6947241ae": {
+"floors": 2,
+"height": 7.0,
+"facade_color": "#ebedd8",
+"roof": "hipped",
+"about": "storeys from the map, colour a guess"
+},
+"a8af7059-f79d-4b8a-b6ca-74389f9e226c": {
+"floors": 4,
+"height": 13.6,
+"facade_color": "#ebedd8",
+"roof": "hipped",
+"about": "storeys from the map, colour a guess"
+},
+"6c0dbcaa-1aeb-48db-9c44-b5cdcbcfe193": {
+"floors": 4,
+"height": 13.6,
+"facade_color": "#e3ddb8",
+"roof": "hipped",
+"about": "storeys from the map, colour a guess"
+},
+"d03d646e-d11c-4950-b686-edd2a218aa8b": {
+"floors": 1,
+"height": 3,
+"facade_color": "#dbd5c9",
+"roof": "flat",
+"about": "low block with the steps up to the Muro"
+},
+"840b3a5f-6ae8-4979-bffd-6ec54ae1eb0e": {
+"floors": 1,
+"height": 7.5,
+"facade_color": "#ebedd8",
+"roof": "gabled",
+"about": "Capela de Nossa Senhora da Piedade"
+},
+"8224ab4e-3eb2-4383-a76a-ebd7f5e5391c": {
+"floors": 1,
+"height": 4,
+"wall": "white",
+"roof": "flat",
+"about": "pavilion on the quay"
+},
+"d8229dcc-ed07-478b-a4dd-332dd8ce45c8": {
+"floors": 1,
+"height": 4,
+"wall": "white",
+"roof": "flat",
+"about": "pavilion on the quay"
+},
+"2f2114de-5470-4ed4-b3f4-1aa913905c67": {
+"floors": 1,
+"height": 3.5,
+"wall": "white",
+"roof": "flat",
+"about": "pavilion on the quay"
+},
+"192364d3-5e9e-42b3-add2-8e73ba2e2c38": {
+"floors": 1,
+"height": 3,
+"wall": "white",
+"roof": "flat",
+"about": "pavilion on the quay"
+},
+"9aaaae18-7f8e-4eca-a688-974aff983dc0": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#ebedd8",
+"roof": "hipped"
+},
+"680af8f4-95a9-4740-80b8-32b3af32eca5": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#f3ede0",
+"roof": "hipped"
+},
+"657448b9-b1e5-4d05-a45c-2c6b43da65ab": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#ebe5c8",
+"roof": "hipped"
+},
+"b4c61cd0-4a7f-4b40-b725-40a8971bff61": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#ebe5c8",
+"roof": "hipped"
+},
+"4b5ff530-a518-4741-812f-e5182932bf3e": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#ebedd8",
+"roof": "hipped"
+},
+"01ec2700-5999-4ee6-a0e0-a1885715a382": {
+"floors": 3,
+"roof": "hipped"
+},
+"410911a9-b19d-44f1-8c7a-f7500b2c7bc6": {
+"floors": 3,
+"roof": "hipped"
+},
+"3ae4b2a6-039a-4830-9b7f-6687bd15f80d": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#ebedd8",
+"roof": "gabled"
+},
+"1f86b5ac-aca2-4b2e-873c-62d15c5078a5": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#ebedd8",
+"roof": "gabled"
+},
+"3fe6e75a-1bc7-4691-9031-69429eafe274": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#ebedd8",
+"roof": "gabled"
+},
+"44a4594b-2295-49cd-9491-105f5c9495ea": {
+"floors": 3,
+"roof": "hipped"
+},
+"629c9cf3-e7e5-43cb-81a4-4beff15eb691": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#ebe5c8",
+"roof": "hipped"
+},
+"37434a32-42ce-4322-a29e-47769ef5ce75": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#ebedd8",
+"roof": "gabled"
+},
+"6ce8cbd7-4576-44df-9de8-229cf3afcea7": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#f3ede0",
+"roof": "hipped"
+},
+"30300b5b-c2f0-45c6-851a-ccd072e9efc1": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#ebe5c8",
+"roof": "hipped"
+},
+"b74dc0e8-fa29-400b-968f-ebf469bf0e10": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#ebe5c8",
+"roof": "gabled"
+},
+"e557509a-65c9-4415-a0b2-ea792d4fdd2f": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#ebe5c8",
+"roof": "hipped"
+},
+"56d9dd7e-80bd-4c91-900c-09629ac81b3a": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#ebe5c8",
+"roof": "hipped"
+},
+"209a1dfa-be8f-44a7-9c7a-0a887a9b63a1": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#f3ede0",
+"roof": "hipped"
+},
+"bdd39b32-f971-43b9-9308-ef8877c2eb9c": {
+"floors": 4,
+"roof": "hipped"
+},
+"e0abf9b1-49c2-4547-9a11-84bbdefc5286": {
+"floors": 4,
+"roof": "hipped"
+},
+"5b5f914c-0da7-400b-b2a2-64fa482577a5": {
+"floors": 4,
+"roof": "hipped"
+},
+"6e992a84-777b-4380-8726-150245e7c062": {
+"floors": 4,
+"roof": "hipped"
+},
+"ab2701cf-ab7e-4cfb-a2e5-e25ddbbce481": {
+"floors": 3,
+"roof": "hipped"
+},
+"1c0e4fe2-1343-4148-9aba-61f4d2188223": {
+"floors": 3,
+"roof": "hipped"
+},
+"8308bbbf-dc23-4717-947a-5cf0f9b9e9a2": {
+"floors": 5,
+"roof": "hipped"
+},
+"7c8f1023-a710-46de-b4e4-6f2124c56d1c": {
+"floors": 5,
+"roof": "hipped"
+},
+"91fe97b7-05fe-4578-88aa-2b8c684dc057": {
+"floors": 3,
+"roof": "hipped"
+},
+"a8cc474c-41b9-44e9-974f-1159b15810ac": {
+"floors": 3,
+"roof": "hipped"
+},
+"916d17ed-f29c-4d17-b8e6-41ea258a50b9": {
+"floors": 4,
+"roof": "hipped"
+},
+"70f11638-693d-4753-9b44-854750261093": {
+"floors": 3,
+"roof": "hipped"
+},
+"ab5bea8c-f9ea-405a-baa8-d0fa1460dcd1": {
+"floors": 3,
+"roof": "hipped"
+},
+"62aacc20-a7ec-4a39-9519-94c0392fab59": {
+"floors": 5,
+"roof": "hipped"
+},
+"fa5426b1-421e-4bc2-8f9a-caf2012023b4": {
+"floors": 4,
+"roof": "hipped"
+},
+"dec663ec-08a2-46d6-8db7-79457ae8fb9a": {
+"floors": 5,
+"roof": "hipped"
+},
+"8b9ca2dd-82c4-4dc4-b102-6a5cf3e36792": {
+"floors": 5,
+"roof": "hipped"
+},
+"62bf75a2-d98e-4c38-98b7-57d1eaabcbfb": {
+"floors": 5,
+"roof": "hipped"
+},
+"f60bac66-da36-417d-8654-b586f6c1f167": {
+"floors": 4,
+"roof": "hipped"
+},
+"4c015ff8-cb9e-4263-b9c9-904661d68a4c": {
+"floors": 3,
+"roof": "hipped"
+},
+"e26a5eb4-cf6f-4817-acfb-06d0dfd602f6": {
+"floors": 3,
+"roof": "hipped"
+},
+"1e64c361-68c0-405d-a530-692d1d539dc0": {
+"floors": 5,
+"roof": "hipped"
+},
+"af2d782f-8d56-4da5-bddb-bd333b332bab": {
+"floors": 5,
+"roof": "hipped"
+},
+"52b534b3-a1e6-4a91-91ef-2a0243513bdd": {
+"floors": 3,
+"roof": "hipped"
+},
+"01f6e522-ce0b-4d45-99b1-0682846ee178": {
+"floors": 4,
+"roof": "hipped"
+},
+"b73f5649-a025-4fc3-8be6-31bcea8414b9": {
+"floors": 4,
+"roof": "hipped"
+},
+"9c467f8d-f2e9-461e-8833-29af76d4d4ac": {
+"floors": 5,
+"roof": "hipped"
+},
+"fff21a0f-c261-4a48-b9f6-d890f3cc31dd": {
+"floors": 4,
+"roof": "hipped"
+},
+"78dd3091-e3ed-4312-a3bf-4d41b8aaad51": {
+"floors": 3,
+"roof": "hipped"
+},
+"118d5375-e317-4f57-9449-ce4cfa703864": {
+"floors": 4,
+"roof": "hipped"
+},
+"638737ce-6e06-42dd-98ce-8a3b027f204f": {
+"floors": 3,
+"roof": "hipped"
+},
+"dd28774e-e4f6-45cb-8c22-4208076d8e99": {
+"floors": 5,
+"roof": "hipped"
+},
+"7e4305f2-495c-427e-a9aa-9bad0476af63": {
+"floors": 4,
+"roof": "hipped"
+},
+"a1bf0155-64fc-4636-b697-a1c7daffbf82": {
+"floors": 4,
+"roof": "hipped"
+},
+"97ba5dc0-f43f-4097-abef-09a44cb7d659": {
+"floors": 4,
+"roof": "hipped"
+},
+"a988a040-f829-4c0e-875e-d703314afa7b": {
+"floors": 5,
+"roof": "hipped"
+},
+"3bf79540-673e-4755-a4ff-3553991bcf29": {
+"floors": 3,
+"roof": "hipped"
+},
+"0533a7c5-3b02-4646-b05a-ef76ea115282": {
+"floors": 5,
+"roof": "hipped"
+},
+"c256a435-a8c4-476b-83a3-948940253d4a": {
+"floors": 3,
+"roof": "hipped"
+},
+"f88cd0ba-7659-432e-8634-ca1821c24aa7": {
+"floors": 5,
+"roof": "hipped"
+},
+"a5db3c8c-e561-4c98-bbe4-b44ed16ab4ab": {
+"floors": 5,
+"roof": "hipped"
+},
+"804ee5bd-d2b8-4144-8ed5-31208a132d97": {
+"floors": 3,
+"roof": "hipped"
+},
+"8c8c5cc1-51b5-4a36-9df7-d946a8db566c": {
+"floors": 4,
+"roof": "hipped"
+},
+"1a1b27b3-6df0-48de-9765-0764b27216a8": {
+"floors": 5,
+"roof": "hipped"
+},
+"7335c79b-d9d2-4af1-b900-57095ff77e11": {
+"floors": 3,
+"roof": "hipped"
+},
+"cad4701f-aa76-45b5-bdcf-b37fd4315297": {
+"floors": 3,
+"roof": "hipped"
+},
+"8dad067c-08a3-418d-863c-aa92861896ca": {
+"floors": 4,
+"roof": "hipped"
+},
+"ba9de6d6-6a60-47d9-8e55-b202d3a13e63": {
+"floors": 5,
+"roof": "hipped"
+},
+"069fba86-da81-4abb-8461-f631be3ef8a2": {
+"floors": 5,
+"roof": "hipped"
+},
+"f05115ed-5ad9-494f-aa33-7828fb4229a0": {
+"floors": 3,
+"roof": "hipped"
+},
+"f36cd142-d039-4d0c-83d7-dde54aa02edb": {
+"floors": 5,
+"roof": "hipped"
+},
+"9fef92cf-2970-4b75-8b7d-9bd3c876cb7a": {
+"floors": 3,
+"roof": "hipped"
+},
+"8ee38921-2221-43e6-9804-cc3a6ccb60c3": {
+"floors": 5,
+"roof": "hipped"
+},
+"bd5845a0-8f40-4f95-93d6-57afee1e881c": {
+"floors": 4,
+"roof": "hipped"
+},
+"d5c64b4b-94f1-4524-8b62-33d957ee87e8": {
+"floors": 4,
+"roof": "hipped"
+},
+"89b2dcb2-71d2-4c2b-92c3-e7aa4f799d6f": {
+"floors": 3,
+"roof": "hipped"
+},
+"7cf5eafa-da06-4a4a-9de7-971b90e94247": {
+"floors": 4,
+"roof": "hipped"
+},
+"80c7900a-ab81-4563-9f37-71069f5a355e": {
+"floors": 3,
+"roof": "hipped"
+},
+"632d010d-3a76-4f53-a76c-ec3309120d12": {
+"floors": 3,
+"roof": "hipped"
+},
+"8c908d49-0402-4375-bf1b-872896eebdc9": {
+"floors": 4,
+"roof": "hipped"
+},
+"e1498097-a3ff-455f-ac74-aece5b777168": {
+"floors": 5,
+"roof": "hipped"
+},
+"2998ecfd-9ea3-44f1-80e8-fd04da0ac057": {
+"floors": 4,
+"roof": "hipped"
+},
+"abd0d254-64f7-47ae-9ef9-3bdb483c0168": {
+"floors": 5,
+"roof": "hipped"
+},
+"6fa6ae4d-b2f1-4609-a06f-5b2b9d76e9c1": {
+"floors": 3,
+"roof": "hipped"
+},
+"195ea6bf-1ca4-4cc2-a2de-167dbe818579": {
+"floors": 3,
+"roof": "hipped"
+},
+"aa329872-49c7-424e-8287-758ee934db14": {
+"floors": 3,
+"roof": "hipped"
+},
+"a7120f47-d1a8-498f-a340-0a90dfeddfca": {
+"floors": 5,
+"roof": "hipped"
+},
+"86f29076-85d6-4b6c-a43f-a35f5d638241": {
+"floors": 3,
+"roof": "hipped"
+},
+"7e9513e9-abc1-42c7-ab33-f2b7062dcf2b": {
+"floors": 5,
+"roof": "hipped"
+},
+"f0b1a772-bd7d-4845-bbb3-c01f6f0d9783": {
+"floors": 4,
+"roof": "hipped"
+},
+"dd6b529f-1087-48ca-861c-8ac4b9a03361": {
+"floors": 5,
+"roof": "hipped"
+},
+"d2a4f452-f841-484b-8cf0-6e62c2c73dc8": {
+"floors": 5,
+"roof": "hipped"
+},
+"17d1951b-4ace-43a2-81c5-c8430d51e828": {
+"floors": 4,
+"roof": "hipped"
+},
+"50a7ff99-cfc6-48bf-878e-34dafa7bdc70": {
+"floors": 4,
+"roof": "hipped"
+},
+"b3738bac-4f22-448b-960d-0ddf00d30cf2": {
+"floors": 4,
+"roof": "hipped"
+},
+"0d174621-d1f8-4e04-b9f5-32e24796ec51": {
+"floors": 3,
+"roof": "hipped"
+},
+"840da3a7-8556-469c-ad2a-2b0f942d80a8": {
+"floors": 3,
+"roof": "hipped"
+},
+"e338a2a4-ad87-4a75-9e80-26ad56dbdb3b": {
+"floors": 3,
+"roof": "hipped"
+},
+"43fc50d0-7b23-4158-9da1-9b8e078eb8fd": {
+"floors": 4,
+"roof": "hipped"
+},
+"1409b114-0889-4763-bc4d-9c89fe4e20ad": {
+"floors": 4,
+"roof": "hipped"
+},
+"6c675805-a8dc-493f-ab0b-c14c22470c57": {
+"floors": 3,
+"roof": "hipped"
+},
+"93ccec52-1cb6-4dc0-8a79-c6e0ab4d3ffa": {
+"floors": 5,
+"roof": "hipped"
+},
+"27dc99ec-2409-427c-a5d3-375b9a6d4181": {
+"floors": 5,
+"roof": "hipped"
+},
+"02a68ed4-e015-48ac-9b47-862898a8668f": {
+"floors": 4,
+"roof": "hipped"
+},
+"f904a0ea-d710-4f3b-9c27-5578ce3cf0f1": {
+"floors": 4,
+"roof": "hipped"
+},
+"7b1a52e6-12cc-403f-aef1-46573ad4ce30": {
+"floors": 5,
+"roof": "hipped"
+},
+"1b243e92-43a8-49ab-9138-c6fa09a75d5c": {
+"floors": 5,
+"roof": "hipped"
+},
+"b612be24-2164-4e17-a370-5cc40d03faae": {
+"floors": 4,
+"roof": "hipped"
+},
+"de4c22cf-0663-4be4-a68f-ab94fb876c82": {
+"floors": 4,
+"roof": "hipped"
+},
+"3d5e8bde-7d27-473c-a995-52dc06e11ee0": {
+"floors": 4,
+"roof": "hipped"
+},
+"e8b93739-9364-4208-98e5-184e288db441": {
+"floors": 5,
+"roof": "hipped"
+},
+"7c90b9b0-f7c2-4594-b6e3-4db799c72d52": {
+"floors": 5,
+"roof": "hipped"
+},
+"365412f9-4836-42d7-810d-e5952f82a345": {
+"floors": 3,
+"roof": "hipped"
+},
+"77894246-ebd0-4849-bd3f-8494948ce8d3": {
+"floors": 4,
+"roof": "hipped"
+},
+"cc494c12-100c-4207-82c3-a7a2083e4a5f": {
+"floors": 5,
+"roof": "hipped"
+},
+"47bcaddf-1517-403b-bc84-a804a0d6b037": {
+"floors": 3,
+"roof": "hipped"
+},
+"023be779-4a1f-49e5-9de9-90810983bbe7": {
+"floors": 5,
+"roof": "hipped"
+},
+"ae7f27fd-4a52-40dc-abf3-9560f8e9e483": {
+"floors": 4,
+"roof": "hipped"
+},
+"cbcb4dbc-679e-4624-94fe-44c27114e245": {
+"floors": 3,
+"roof": "hipped"
+},
+"f2083537-2818-4596-8e67-1277aaec90c4": {
+"floors": 5,
+"roof": "hipped"
+},
+"f68dcea8-a3fc-4c02-b1bd-907722f65426": {
+"floors": 5,
+"roof": "hipped"
+},
+"2488b610-ebdc-4e38-a83b-bcd463875a5b": {
+"floors": 5,
+"roof": "hipped"
+},
+"a3206b45-96e4-4daf-8afe-2282a1f21607": {
+"floors": 5,
+"roof": "hipped"
+},
+"de89bcfc-5346-48dc-8b68-cc757850fcf4": {
+"floors": 5,
+"roof": "hipped"
+},
+"b9438312-3d48-4f44-87c6-06869e2d1dc0": {
+"floors": 5,
+"roof": "hipped"
+},
+"6c7967d2-6c91-4fdc-b42d-2800deffe40c": {
+"floors": 3,
+"roof": "hipped"
+},
+"5df5fab2-dc3e-4d0f-954c-9fd193de1745": {
+"floors": 4,
+"roof": "hipped"
+},
+"5ffaaca0-4541-4b0d-a0fe-9288f71f3c4d": {
+"floors": 2,
+"roof": "hipped"
+},
+"d4e674ab-fa89-4c98-9af5-ad048854f644": {
+"floors": 2,
+"roof": "hipped"
+},
+"f71e6538-ee3a-41b9-85d2-6d8d8d7b75f9": {
+"floors": 3,
+"roof": "hipped"
+},
+"c355e8fe-fba4-4f56-ac7c-fb4c6327610f": {
+"floors": 2,
+"roof": "hipped"
+},
+"db865254-a084-4017-9936-a384beeb4741": {
+"floors": 3,
+"roof": "hipped"
+},
+"a762514d-c7b3-4abc-9e9e-3776eb7727f7": {
+"floors": 2,
+"roof": "hipped"
+},
+"7a9de73e-dccd-467e-848c-4ee7c1f03656": {
+"floors": 2,
+"roof": "hipped"
+},
+"05b54e57-4448-414f-b6f3-6c5df48d21a8": {
+"floors": 3,
+"roof": "hipped"
+},
+"fdfe813b-d23a-4281-96a0-607d077e7bc0": {
+"floors": 2,
+"roof": "hipped"
+},
+"0dde7401-4a60-4bd9-bc41-659358aa23a2": {
+"floors": 3,
+"roof": "hipped"
+},
+"7007d9d7-1784-4e92-906f-9e48b9156ff0": {
+"floors": 2,
+"roof": "hipped"
+},
+"eb479590-86f7-4546-ba60-951449ebe277": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#ebedd8",
+"roof": "hipped"
+},
+"8f292447-84fd-4efd-a952-4aa23db82aad": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#ebedd8",
+"roof": "hipped"
+},
+"37d19e50-4453-491e-a418-ccbff25cfcf4": {
+"floors": 3,
+"roof": "hipped"
+},
+"d16cdedf-e6c4-45be-8d2b-f7af67c6749b": {
+"floors": 3,
+"roof": "hipped"
+},
+"e5d157ce-fc5a-4d0d-bfe5-2eda7a4ed8ab": {
+"floors": 3,
+"roof": "hipped"
+},
+"7812225b-3f5c-405b-a2ad-4fb18e3c4078": {
+"floors": 2,
+"roof": "hipped"
+},
+"e95d5edb-4994-4cc7-aee9-f566459db0db": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#ebedd8",
+"roof": "hipped"
+},
+"9054d1dd-f246-4701-98ea-5e352d696995": {
+"floors": 3,
+"roof": "hipped"
+},
+"2f43b398-c881-4ca6-9890-3f629a36c873": {
+"floors": 3,
+"roof": "hipped"
+},
+"80fa3ac4-4a09-4b72-aa0b-cb6d3988ae89": {
+"floors": 2,
+"roof": "hipped"
+},
+"21620a20-d380-4f2b-b284-e01201dceb05": {
+"floors": 3,
+"roof": "hipped"
+},
+"4289fa60-07fb-482b-af0a-67ed77e7cc5e": {
+"floors": 3,
+"roof": "hipped"
+},
+"d99bb271-060f-4d48-90ae-7cae40fc435e": {
+"floors": 2,
+"roof": "hipped"
+},
+"9995a17d-a86e-4fe0-ae98-b0a93d0a10e6": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#ebe5c8",
+"roof": "hipped"
+},
+"3bb64a7d-cd5e-4c3e-8307-775491d09511": {
+"floors": 2,
+"roof": "hipped"
+},
+"136cdc1c-c141-47f3-ab25-b420cad0b104": {
+"floors": 2,
+"roof": "hipped"
+},
+"5d531584-0822-42e4-872b-e7420bfe33fc": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#f3ede0",
+"roof": "hipped"
+},
+"6956e94e-49fa-495d-b274-daa084ee082f": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#f3ede0",
+"roof": "hipped"
+},
+"5079b7e7-f19d-4e11-b208-8e4834d73cb1": {
+"floors": 2,
+"roof": "hipped"
+},
+"71ac50ee-74f0-4162-92e3-219e790dd922": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#f3ede0",
+"roof": "hipped"
+},
+"b9fc9c8a-0e9a-45e2-a27c-cbca613cba83": {
+"floors": 2,
+"roof": "hipped"
+},
+"4c47f5cb-98a7-448a-ac54-00fe101d6299": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#f3ede0",
+"roof": "hipped"
+},
+"d5082cc9-87e1-46e6-90eb-023c72a2b00e": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#ebedd8",
+"roof": "hipped"
+},
+"c4b98f51-b023-4c50-ab91-d67078208e59": {
+"floors": 3,
+"roof": "hipped"
+},
+"5e5ca90a-0660-40e6-a0e5-b5ff5dd87606": {
+"floors": 2,
+"roof": "hipped"
+},
+"dc93676c-4f12-4b10-a2cd-b178147b3f30": {
+"floors": 3,
+"roof": "hipped"
+},
+"f9f803d3-d347-41c3-8cfd-d21606e1078d": {
+"floors": 2,
+"roof": "hipped"
+},
+"887719c8-a008-4d78-9df8-72860832d071": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#ebedd8",
+"roof": "hipped"
+},
+"54f480d6-22df-41e1-aa90-f3b360f80626": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#f3ede0",
+"roof": "gabled"
+},
+"9fc8fbe3-4b85-4ff9-a595-ea2a0745a6f9": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#f3ede0",
+"roof": "hipped"
+},
+"e756051d-92d1-4a4e-8e76-41b4c6776d1d": {
+"floors": 3,
+"roof": "hipped"
+},
+"56e966c2-e927-45b4-a107-d0e592e990bf": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#ebedd8",
+"roof": "hipped"
+},
+"96829060-fdf9-4e0d-941d-f38ae2429f0b": {
+"floors": 3,
+"roof": "hipped"
+},
+"4217ab84-0b1b-479f-9c0f-5feb9233eee2": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#f3ede0",
+"roof": "hipped"
+},
+"174d2b1f-8494-4e12-8b00-61b5b810b815": {
+"floors": 3,
+"roof": "hipped"
+},
+"bb5e0892-6e13-45b0-87a7-f59c9ff0bf30": {
+"floors": 2,
+"roof": "hipped"
+},
+"50b353cf-2d32-4813-aa60-58f2385608b1": {
+"floors": 2,
+"roof": "hipped"
+},
+"1af03b35-3846-4cb0-a52d-cfab40e1a32c": {
+"floors": 3,
+"roof": "hipped"
+},
+"c30673f8-acc5-4d6e-9fd3-36092dc5a13c": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#ebedd8",
+"roof": "hipped"
+},
+"48190df3-8d8e-4e9e-9376-bfdcce5b440e": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#ebedd8",
+"roof": "hipped"
+},
+"d3ee0167-1c62-41a8-a193-5fa609b5a71f": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#ebe5c8",
+"roof": "hipped"
+},
+"48994951-73a7-4051-b901-a78d72b1e241": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#ebe5c8",
+"roof": "hipped"
+},
+"66f79775-866d-4065-ab22-47debe2a1409": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#ebedd8",
+"roof": "gabled"
+},
+"ab972733-2a02-4a7c-921e-e1468565077b": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#f3ede0",
+"roof": "hipped"
+},
+"ad748043-1d71-49d5-8fec-4eff7227bfb8": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#ebedd8",
+"roof": "hipped"
+},
+"77672990-b23a-4778-b27e-bf8b63f78181": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#ebe5c8",
+"roof": "hipped"
+},
+"125bc557-ad94-4c1d-93d5-82defc10b9d0": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#f3ede0",
+"roof": "hipped"
+},
+"a9d1c971-f3ae-4df1-af16-74f38ce5fa05": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#f3ede0",
+"roof": "hipped"
+},
+"b0ed4033-ad83-486e-a3ca-147cfa2cbde5": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#f3ede0",
+"roof": "hipped"
+},
+"7a23840e-77bd-4253-a563-3535c4a9d502": {
+"floors": 2,
+"roof": "hipped"
+},
+"10c1fe93-60a9-4c68-9fb4-f21ef42e71c5": {
+"floors": 2,
+"roof": "hipped"
+},
+"f74b1a21-004b-4c7e-ae5d-dae00433dfae": {
+"floors": 3,
+"roof": "hipped"
+},
+"090241bb-8f6f-486d-a387-f86818c39670": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#f3ede0",
+"roof": "hipped"
+},
+"8f299bca-0d65-4430-916d-8a88a1c75ec6": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#ebedd8",
+"roof": "hipped"
+},
+"13c13bae-4e19-4a17-96c9-667ebfa3d073": {
+"floors": 2,
+"roof": "hipped"
+},
+"68d0920f-b1e8-4f73-842c-4284a1b3df91": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#f3ede0",
+"roof": "hipped"
+},
+"86728bd6-5181-45d0-b9b5-2dc5336410bb": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#ebedd8",
+"roof": "gabled"
+},
+"7c243f32-81ec-4075-b5d0-9bea3e6a2ba4": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#f3ede0",
+"roof": "gabled"
+},
+"fbe2d1af-a2a8-4b2f-b612-c1e19e3888be": {
+"floors": 2,
+"roof": "hipped"
+},
+"17587dfe-3cf4-4fff-b6a1-c5279b06c68d": {
+"floors": 3,
+"roof": "hipped"
+},
+"90ae323b-5d41-441c-951e-39db1da0b2da": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#f3ede0",
+"roof": "hipped"
+},
+"d33f1280-044f-4f99-9434-5d98ce8821de": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#f3ede0",
+"roof": "hipped"
+},
+"4460c668-0c14-4272-a68e-89049889e9bf": {
+"floors": 3,
+"roof": "hipped"
+},
+"b6582b38-f790-4d5a-9bc0-52d2f6004917": {
+"floors": 2,
+"roof": "hipped"
+},
+"e7b45383-daae-4ff1-9769-2de9c41c5a93": {
+"floors": 2,
+"roof": "hipped"
+},
+"f5384fe1-7b2b-4f9f-8e70-897591d89ff8": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#ebe5c8",
+"roof": "gabled"
+},
+"681b3e38-0ac7-4162-87e5-b149803db408": {
+"floors": 2,
+"roof": "hipped"
+},
+"e932ba53-ed7f-4745-af4e-1238f6e0f127": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#ebe5c8",
+"roof": "hipped"
+},
+"ad4dd639-3308-4486-9bc3-88cb0d1104e2": {
+"floors": 3,
+"roof": "hipped"
+},
+"c0102770-e462-4224-b9ef-e56cb35d5bc2": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#f3ede0",
+"roof": "gabled"
+},
+"246ad6ed-a6da-44ee-907e-148d17f21a48": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#ebedd8",
+"roof": "hipped"
+},
+"d6b45ab4-9122-4058-8f18-86830d8efa5f": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#f3ede0",
+"roof": "hipped"
+},
+"f77288ed-4f63-4f3d-83e9-08fd2fd140b7": {
+"floors": 2,
+"roof": "hipped"
+},
+"2b693820-d828-457e-be49-110d447a2cf9": {
+"floors": 3,
+"roof": "hipped"
+},
+"c2599105-afe8-419b-827f-c051d448b90f": {
+"floors": 2,
+"roof": "hipped"
+},
+"87a6fdbb-0b8d-4583-b0cb-d7515fbc3d6e": {
+"floors": 2,
+"roof": "hipped"
+},
+"da49bb98-bacd-45f5-b3b7-aae461cc3551": {
+"floors": 2,
+"roof": "hipped"
+},
+"cd5516d7-4e4b-4bc6-afc1-6db8c8bea32e": {
+"floors": 2,
+"roof": "hipped"
+},
+"2a6836a5-5a11-4f36-9ade-0a0a4cbed749": {
+"floors": 2,
+"roof": "hipped"
+},
+"6528bd07-86e4-4257-adf1-e7259e44e5c4": {
+"floors": 2,
+"roof": "hipped"
+},
+"076738b6-9728-4750-a710-80e33f4cec54": {
+"floors": 2,
+"roof": "hipped"
+},
+"4481b270-02d7-4be8-85c4-a5fbb46f639f": {
+"floors": 3,
+"roof": "hipped"
+},
+"91c2e46e-b64f-4c28-a30b-57bb1e754b07": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#f3ede0",
+"roof": "hipped"
+},
+"924e7682-8ad3-48ee-b382-e1ba960b23be": {
+"floors": 2,
+"height": 7.2,
+"facade_color": "#f3ede0",
+"roof": "hipped"
+},
+"d3ca1bf7-3f9f-40ac-844c-722f054824f8": {
+"floors": 2,
+"roof": "hipped"
+},
+"5edde56b-4319-421d-b6cd-309f22609d10": {
+"floors": 2,
+"roof": "hipped"
+},
+"32eb3a4e-222a-40dd-8c5c-eced5bc277cc": {
+"floors": 2,
+"roof": "hipped"
+},
+"0dfeb2ab-daab-4194-848e-8cb4031dcf9b": {
+"floors": 2,
+"roof": "hipped"
+},
+"b6d9cc06-df70-403b-aea5-398c29538034": {
+"floors": 2,
+"roof": "hipped"
+},
+"7c4539a0-7132-4cd0-a05e-65d64c1d8a31": {
+"floors": 3,
+"roof": "hipped"
+},
+"4b8e0c6f-d38a-4202-9400-89293d4f3667": {
+"floors": 2,
+"roof": "hipped"
+},
+"427eecb2-d5e8-4efb-9348-9af8531bc57f": {
+"floors": 3,
+"roof": "hipped"
+},
+"5cc6a3f5-87f6-4e1f-8ee0-7cc48e3b85b7": {
+"floors": 2,
+"roof": "hipped"
+},
+"3aab4d61-ca3d-4aab-9692-c7d617b69cd0": {
+"floors": 2,
+"roof": "hipped"
+},
+"134dcf3a-2dd2-4a98-8e23-ccd5864bca55": {
+"floors": 2,
+"roof": "hipped"
+},
+"7d926da3-9df9-49bd-899e-02a8d33ababd": {
+"floors": 2,
+"roof": "hipped"
+},
+"9c0c7868-1df0-4782-8bc7-393a2c026be7": {
+"floors": 3,
+"roof": "hipped"
+},
+"a5575afa-cef2-4dea-81e3-0d13b9bda77b": {
+"floors": 2,
+"roof": "hipped"
+},
+"4c6f37ff-4b08-43ea-a653-8d28f8a5750b": {
+"floors": 2,
+"roof": "hipped"
+},
+"4bad7cc9-ff9f-4c7d-adb1-f24d02737a5b": {
+"floors": 3,
+"roof": "hipped"
+},
+"79060f7a-ee65-446c-bee0-4dacb6aaecb7": {
+"floors": 4,
+"roof": "hipped"
+},
+"ef7465c7-c91d-4c2b-8136-d8d337c5a1f8": {
+"floors": 3,
+"roof": "hipped"
+},
+"4ae4e812-d0c1-498a-b254-1a9f09e91632": {
+"floors": 5,
+"roof": "hipped"
+},
+"4abbb0b6-6722-4fcd-b671-a21b60b13354": {
+"floors": 3,
+"roof": "hipped"
+},
+"722aa349-6f4a-4713-a94d-6183948721e3": {
+"floors": 3,
+"roof": "hipped"
+},
+"ec647903-67c5-476b-b558-1de8c8e96ea8": {
+"floors": 3,
+"roof": "hipped"
+},
+"fe9403c6-6dae-45ea-bbea-fb966ef647de": {
+"floors": 5,
+"roof": "hipped"
+},
+"de52712b-c4d4-4711-b02b-fb632e8ccd61": {
+"floors": 5,
+"roof": "hipped"
+},
+"26aaf969-0a37-48c4-b430-0e40e057e72f": {
+"floors": 5,
+"roof": "hipped"
+},
+"44208cc2-3dc3-444a-8eeb-d60bc49a0890": {
+"floors": 5,
+"roof": "hipped"
+},
+"9212ecad-880e-4c32-b1ef-4c63c6459682": {
+"floors": 3,
+"roof": "hipped"
+},
+"193e77b7-c8ca-443c-bab4-fe6e4b36e588": {
+"floors": 7,
+"roof": "hipped"
+},
+"87487d27-4a64-4614-b6ef-e8266f8ae141": {
+"floors": 7,
+"roof": "hipped"
+},
+"c2685cf5-bdec-4ef2-802d-f823f60c6318": {
+"floors": 5,
+"roof": "hipped"
+},
+"0c081e57-8ae8-4f27-b65a-ee905a4cae48": {
+"floors": 4,
+"roof": "hipped"
+},
+"4cda2f82-498c-4eac-95eb-5f0428a4150d": {
+"floors": 5,
+"roof": "hipped"
+},
+"b6352eff-1019-49e6-9f10-71e276448f17": {
+"floors": 3,
+"roof": "hipped"
+},
+"83fe3195-13da-4e84-8863-20ca1f450214": {
+"floors": 4,
+"roof": "hipped"
+},
+"08f186fc-ac35-415b-be0e-f2bb0d2fe75a": {
+"floors": 5,
+"roof": "hipped"
+},
+"48386fa5-9f5f-4011-8b3d-24b2384b2e03": {
+"floors": 4,
+"roof": "hipped"
+},
+"9f51aa75-4bda-422c-afde-f446500ca3c0": {
+"floors": 3,
+"roof": "hipped"
+},
+"f271ed89-0c49-4c4f-8a93-045f4dd012c3": {
+"floors": 3,
+"roof": "hipped"
+}
+},
+"slabs": [
+[
+[
+-296,
+596
+],
+[
+-289,
+593
+],
+[
+-267,
+588
+],
+[
+-249,
+586
+],
+[
+-231,
+584
+],
+[
+-206,
+580
+],
+[
+-196,
+581
+],
+[
+-184.5,
+579
+],
+[
+-187.5,
+562
+],
+[
+-189,
+555
+],
+[
+-193,
+532
+],
+[
+-172,
+519
+],
+[
+-168,
+536
+],
+[
+-160,
+551
+],
+[
+-157,
+560
+],
+[
+-153,
+565
+],
+[
+-131,
+562
+],
+[
+-106,
+560.5
+],
+[
+-79,
+558.5
+],
+[
+-43,
+552
+],
+[
+-12,
+545.5
+],
+[
+31,
+536.5
+],
+[
+45,
+541
+],
+[
+45,
+549
+],
+[
+10,
+557
+],
+[
+-16,
+562
+],
+[
+-45,
+577
+],
+[
+-78,
+584
+],
+[
+-110,
+592
+],
+[
+-150,
+600
+],
+[
+-180,
+606
+],
+[
+-212,
+616
+],
+[
+-224,
+618
+],
+[
+-262,
+618
+],
+[
+-296,
+618
+]
+],
+[
+[
+20,
+801
+],
+[
+0,
+811
+],
+[
+-10,
+815
+],
+[
+-42,
+825
+],
+[
+-125,
+852
+],
+[
+-175,
+866
+],
+[
+-240,
+887
+],
+[
+-320,
+912
+],
+[
+-384,
+931
+],
+[
+-415,
+941
+],
+[
+-460,
+951
+],
+[
+-480,
+953
+],
+[
+-480,
+880
+],
+[
+-420,
+880
+],
+[
+-392,
+884
+],
+[
+-360,
+882
+],
+[
+-300,
+872
+],
+[
+-262,
+862
+],
+[
+-262,
+842
+],
+[
+-180,
+842
+],
+[
+-120,
+820
+],
+[
+-70,
+804
+],
+[
+-10,
+786
+],
+[
+8,
+782
+]
+]
+]
+}
