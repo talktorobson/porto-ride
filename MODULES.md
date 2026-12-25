@@ -36,7 +36,7 @@ After a crash the page comes back with `G.lite` 1, then 2 (`howLight` in `lean.j
 ## Top bar
 Everything a rider reads sits on one line at the top (`.top` in `js/mods/ui/hud.js`): round map, street or next turn, slope, speed, menu. Robson asked for it so that the street and the bike stay free: put nothing else on the screen while riding, new buttons go into the menu (`U.dress` in `js/mods/ui.js`). `fit(element, longest, shorter, …)` in `ui/shell.js` writes the first wording that fits on the line, `brief()` shortens Avenida to Av. A tap on the map or the street name opens the big map. The menu closes in three ways, so that nobody gets stuck: the cross where the menu icon was, the white Back to the ride button, and a tap on any empty part. A bike that needs fixing shows as a dot on the menu (`G.ui.hud.harm`), the button is in the menu, key R still works.
 
-On a computer `.guide` (`js/mods/ui/hud.js`) shows every key whenever the bike stands still, and goes once it rolls. It never goes away for good. Any new key must be added there, in `GUIDE` and `code`.
+On a computer `.guide` (`js/mods/ui/hud.js`) shows every key whenever the bike stands still, and goes once it rolls. It never goes away for good. Two quick taps on W or the up arrow ring the bell (`ring` in `js/mods/ui.js`). Any new key must be added there, in `GUIDE` and `code`.
 
 ## Budget (whole page: 60 fps on a laptop)
 Merge or instance. Your module: at most about 40 draw calls and 400k triangles in view, near details within about 90–160 m only, nothing over 3 ms per frame, build steps under 8 ms each. Downloads of your module under 1.5 MB (JPG, PNG or WebP only, never AVIF; GLB fine). No per-frame allocation. Shadow casting only where it shows.

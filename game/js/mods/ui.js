@@ -43,6 +43,8 @@ export async function init(G){
       else if(G.mode==='map'){if(c==='Escape'||c==='KeyM'||c==='KeyE')map.close()}
       else if(G.mode==='pause'){if(c==='Escape'||c==='KeyP')wake();else if(c==='KeyM')U.openMap()}});
     let back=false,look=0;const kb=e=>{if(e.code==='KeyC'&&!e.target.closest?.('input'))back=e.type==='keydown'};addEventListener('keydown',kb);addEventListener('keyup',kb);addEventListener('blur',()=>back=false);
+    // two quick taps on the pedal key ring the bell, the second one may stay down to ride on. A long push before does not count
+    let down=-1e9,tapped=false;const ring=e=>{if(!/^(KeyW|ArrowUp)$/.test(e.code)||e.repeat||e.target.closest?.('input'))return;const t=e.timeStamp;if(e.type==='keyup'){tapped=t-down<220;return}if(tapped&&t-down<400&&G.mode==='ride'){tapped=false;down=-1e9;G.emit('bell')}else{tapped=false;down=t}};addEventListener('keydown',ring);addEventListener('keyup',ring);
     G.canvas.addEventListener('pointerdown',focus);root.addEventListener('click',e=>{if(G.mode==='ride'&&e.target.closest('button'))focus()});
     touch();
     G.late.push(()=>map.draw());

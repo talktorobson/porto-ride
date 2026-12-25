@@ -3,8 +3,8 @@ import {el,icon,fit,brief} from './shell.js';
 import {hoodAt} from './data.js';
 const cap=(k,name=k)=>`<kbd data-k="${k}">${name}</kbd>`,row=(k,t,name)=>`<li data-r="${k}">${cap(k,name)}<span>${t}</span></li>`;
 /** How to play with a keyboard: the riding keys as they lie under the left hand, the others as a list. */
-const GUIDE=`<div class="guide" role="group" aria-label="How to ride"><div class="ways4"><span class="w">Pedal</span>${cap('W')}<span class="a">Left</span>${cap('A')}${cap('S')}${cap('D')}<span class="d">Right</span><span class="s">Brake, back up</span></div>
-<ul>${row('Shift','Hold with W to go faster')}${row('B','Ring the bell')}${row('C','Look back')}</ul><ul>${row('M','Map and directions')}${row('E','Jump to a bike dock')}${row('Esc','Menu')}${row('R','Fix the bike')}</ul><p>Hold <b>W</b> to start riding. The arrow keys work too.</p></div>`;
+const GUIDE=`<div class="guide" role="group" aria-label="How to ride"><div class="ways4"><span class="w">Pedal</span>${cap('W','W / ↑')}<span class="a">Left</span>${cap('A','A / ←')}${cap('S','S / ↓')}${cap('D','D / →')}<span class="d">Right</span><span class="s">Brake, back up</span></div>
+<ul>${row('Shift','Hold with W to go faster')}${row('B','Ring the bell, or tap W twice')}${row('C','Look back')}</ul><ul>${row('M','Map and directions')}${row('E','Jump to a bike dock')}${row('Esc','Menu')}${row('R','Fix the bike')}</ul><p>Hold <b>W</b> or <b>↑</b> to start riding.</p></div>`;
 export function makeHud(G,U){const W=G.world,ride=G.ride,h=el('div','hud',`<div class="top"><button class="where"><canvas class="mini" role="img" aria-label="Open the big map"></canvas><span class="words"><b class="street"></b><span class="at"></span></span></button>
 <div class="slope"><svg viewBox="0 0 40 24" aria-hidden="true"><path d="M3 20h34" class="base"/><path d="M3 20h34" class="ramp"/></svg><span></span></div><div class="speed"><b>0</b><span>km/h</span></div><button class="men" aria-label="Menu">${icon.menu}</button></div>
 ${GUIDE}`);
