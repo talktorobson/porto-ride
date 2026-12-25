@@ -1,13 +1,31 @@
 // The bike: balance, slope, kerbs, walls, and the rider's eyes.
 import * as THREE from 'three';
 import {clamp,lerp,smooth} from './lib.js';
+const NONE={go:0,brake:0,turn:0,boost:0},STOP={...NONE,brake:1},turn=a=>Math.atan2(Math.sin(a),Math.cos(a));
 export class Ride{
-  constructor(G){this.G=G;this.pos=new THREE.Vector3;this.yaw=0;this.v=0;this.steer=0;this.lean=0;this.pitch=0;this.bob=0;this.crank=0;this.wheel=0;this.lookX=0;this.lookY=0;this.bump=0;this.shake=0;this.y0=0;this.hitT=0;this.input={go:0,brake:0,turn:0,boost:0};this.grade=0;this.dist=0;this.surface='asphalt';this.stuck=0;this.eye=1.62;this.fov=68}
-  place(x,z,yaw,y){const s=this.G.world.surfaceAt(x,z,y??1e9);this.pos.set(x,s.y,z);this.yaw=yaw;this.v=0;this.steer=this.lean=0;this.pitch=0;this.vy=0;this.dist2=0}
+  constructor(G){this.G=G;this.pos=new THREE.Vector3;this.yaw=0;this.v=0;this.steer=0;this.lean=0;this.pitch=0;this.bob=0;this.crank=0;this.wheel=0;this.lookX=0;this.lookY=0;this.bump=0;this.shake=0;this.y0=0;this.hitT=0;this.input={go:0,brake:0,turn:0,boost:0};this.grade=0;this.dist=0;this.surface='asphalt';this.stuck=0;this.eye=1.62;this.fov=68;this.fall=null;this.daze=0;this.wrench=0;this.wrenchV=0;this.view=new THREE.Vector3}
+  place(x,z,yaw,y){this.fall=null;this.daze=this.wrench=this.wrenchV=this.hitT=0;const s=this.G.world.surfaceAt(x,z,y??1e9);this.pos.set(x,s.y,z);this.yaw=yaw;this.v=0;this.steer=this.lean=0;this.pitch=0;this.vy=0;this.dist2=0}
   /** Put the rider on the nearest street, looking along it. */
   dock(x,z,y){const s=this.G.world.nearestStreet(x,z,300,{ride:true,named:true,y});if(!s)return this.place(x,z,0,y);let yaw=Math.atan2(-s.dx,-s.dz);this.place(s.x-s.dz*Math.min(1.2,s.w*.2),s.z+s.dx*Math.min(1.2,s.w*.2),yaw,s.y+.8);return s}
+  /** Something was hit. sp: how fast the two closed in, metres a second, n: from the thing to the rider. what: {kind:'wall'|'car'|'person',x,z}. Up to 10 km/h a brush, up to 25 a knock, above that over the bars. */
+  hit(sp,nx,nz,what){if(this.fall||this.hitT>0||sp<.9)return;this.hitT=.7;const hard=sp>6.9,knock=sp>2.8;if(knock||what.kind!=='wall')this.G.emit('crash',{speed:sp,hard,...what});
+    this.shake=Math.max(this.shake,Math.min(1,sp/(hard?6:9)));const side=Math.sign(Math.cos(this.yaw)*nx-Math.sin(this.yaw)*nz)||1;this.wrenchV+=side*Math.min(13,2+sp*1.7);
+    if(knock&&!hard){this.v*=what.kind==='person'?.35:.2;this.daze=.55;return}if(!hard){if(what.kind==='person')this.v*=.75;return}
+    // over the bars: the rider keeps most of the speed, less what the thing took
+    const fx=-Math.sin(this.yaw),fz=-Math.cos(this.yaw);let vx=fx*this.v,vz=fz*this.v;const into=-(vx*nx+vz*nz),keep=what.kind==='person'?.62:what.kind==='car'?.5:-.12;if(into>0){vx+=nx*into*(1-keep);vz+=nz*into*(1-keep)}else{vx+=nx*sp*.6;vz+=nz*sp*.6}
+    const w=this.view,q=this.fall={t:0,at:'fly',x:w.x,y:w.y,z:w.z,vx,vy:Math.min(3.4,1.1+sp*.16+(what.kind==='car'?.7:0)),vz,side,yaw:this.yaw+this.lookX,pitch:this.pitch,roll:0,tip:0,up:0,black:0,what};if(what.kind==='person'){q.vx-=fz*side*1.7;q.vz+=fx*side*1.7;this.v*=.2}else this.v=-2.6;q.calm=this.G.calm?.25:1;this.lookX=this.lookY=0}
+  /** The rider in the air, on the ground, and back on the bike. */
+  tumble(dt){const f=this.fall,W=this.G.world;f.t+=dt;f.tip+=((f.at==='rise'?0:1)-f.tip)*(1-Math.exp(-dt*(f.at==='rise'?3.2:6)));f.black=Math.max(0,f.black-dt*(f.black>.5?2.2:.42));
+    if(f.at==='rise'){const L=2.1,t=Math.min(1,f.t/L);f.up=t;if(t>=1&&f.tip<.03){this.fall=null;this.daze=0;this.pitch=-.13}return}
+    const n=Math.max(1,Math.ceil(dt/.012)),h=dt/n;for(let i=0;i<n;i++){f.vy-=9.81*h;let x=f.x+f.vx*h,y=f.y+f.vy*h,z=f.z+f.vz*h;const c=W.collide(x,z,y-.2,.32);if(c.hit){const k=f.vx*c.nx+f.vz*c.nz;if(k<0){f.vx-=c.nx*k*1.25;f.vz-=c.nz*k*1.25}x=c.x;z=c.z}
+      let g=W.surfaceAt(x,z,y).y;for(const o of this.G.obstacles||[]){const dx=x-o.x,dz=z-o.z,d=Math.hypot(dx,dz),r=o.r+.2;if(d>r||y<o.y-.5)continue;const tall=/bus|van|cargo|t2|tram|metro/.test(o.o?.n||'')?2.6:1.25;if(y>o.y+tall)g=Math.max(g,o.y+tall-.05);else if(y<o.y+tall-.2){const e=d>.01?1/d:0,nx=dx*e,nz=dz*e,k=f.vx*nx+f.vz*nz;x+=nx*(r-d);z+=nz*(r-d);if(k<0){f.vx-=nx*k*1.2;f.vz-=nz*k*1.2}}}
+      for(const o of this.G.walkers||[])if(o.fall||Math.hypot(x-o.x,z-o.z)<.5){const dx=x-o.x,dz=z-o.z,d=Math.hypot(dx,dz);if(d<.95&&d>.01){x+=dx/d*(.95-d)*.3;z+=dz/d*(.95-d)*.3}}   // beside people, not through them
+      if(W.surfaceAt(x,z,y).y<W.level+.4){x=f.x;z=f.z;f.vx=f.vz=0;g=W.surfaceAt(x,z,y).y}   // never into the river
+      const lie=g+.2;if(y<=lie){if(f.vy<-1.2){if(!f.down){f.down=true;f.black=.92;f.t=0}this.shake=Math.max(this.shake,Math.min(1,-f.vy/5));this.G.emit('land',{v:Math.max(4,-f.vy*1.5)});f.vy*=-.2}else f.vy=0;y=lie;const k=Math.exp(-h*4.6);f.vx*=k;f.vz*=k}f.x=x;f.y=y;f.z=z}
+    const e=1-Math.exp(-dt*(f.down?9:5.5));f.pitch+=((f.down?.02:-1.15)*f.calm-f.pitch)*e;f.roll+=((f.down?1.28:.75)*f.side*f.calm-f.roll)*e;
+    if(f.down){f.yaw+=turn(Math.atan2(-(f.what.x-f.x),-(f.what.z-f.z))-f.yaw)*(1-Math.exp(-dt*1.1));if(f.t>5||f.t>2.1&&Math.hypot(f.vx,f.vz)<.3){f.at='rise';f.t=0}}else if(f.t>4)f.down=true}
   // yaw 0 looks north (−z); forward = (−sin yaw, −cos yaw)
-  update(dt){const I=this.input,W=this.G.world,n=Math.max(1,Math.ceil(dt/.02));for(let i=0;i<n;i++)this.step(dt/n,I,W)}
+  update(dt){let I=this.input;if(this.daze>0){this.daze-=dt;I=this.v>.4?STOP:NONE}if(this.fall){this.tumble(dt);I=NONE;this.v*=Math.exp(-dt*6)}{const h=Math.min(dt,.03);this.wrenchV+=(-this.wrench*210-this.wrenchV*13)*h;this.wrench=clamp(this.wrench+this.wrenchV*h,-.75,.75)}const W=this.G.world,n=Math.max(1,Math.ceil(dt/.02));for(let i=0;i<n;i++)this.step(dt/n,I,W)}
   step(dt,I,W){
     const fx=-Math.sin(this.yaw),fz=-Math.cos(this.yaw),y=this.pos.y,ha=W.surfaceAt(this.pos.x+fx*.9,this.pos.z+fz*.9,y).y,hb=W.surfaceAt(this.pos.x-fx*.9,this.pos.z-fz*.9,y).y;
     const g=clamp((ha-hb)/1.8,-.45,.45);this.grade=lerp(this.grade,g,1-Math.exp(-dt*7));
@@ -26,7 +44,7 @@ export class Ride{
     const w=this.v*Math.tan(this.steer)/1.08;this.yaw+=w*dt;if(Math.abs(this.v)<.6&&I.turn)this.yaw+=I.turn*dt*.9;   // turning on the spot with a foot down
     this.lean=lerp(this.lean,clamp(Math.atan(this.v*w/9.81)*.85,-.5,.5),1-Math.exp(-dt*6));
     let x=this.pos.x+fx*this.v*dt,z=this.pos.z+fz*this.v*dt;const c=W.collide(x,z,y+.3,.3);
-    if(c.hit){const into=-(fx*c.nx+fz*c.nz)*Math.sign(this.v||1);if(into>0){const sp=Math.abs(this.v);if(sp>3&&into>.5&&this.hitT<=0){this.G.emit('crash',{speed:sp});this.shake=Math.min(1,sp/8);this.hitT=.6}this.v*=1-into*Math.min(1,dt*30)*.9;const side=Math.sign(fx*-c.nz+fz*c.nx)||1;const tx=-c.nz*side,tz=c.nx*side;let d=Math.atan2(-tx,-tz)-this.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));this.yaw+=d*Math.min(1,dt*3)*(1-into*.6)}x=c.x;z=c.z}
+    if(c.hit){const into=-(fx*c.nx+fz*c.nz)*Math.sign(this.v||1);if(into>0){const sp=Math.abs(this.v);if(sp*into>1.6)this.hit(sp*into,c.nx,c.nz,{kind:'wall',x:x-c.nx*.4,z:z-c.nz*.4});this.v*=1-into*Math.min(1,dt*30)*.9;const side=Math.sign(fx*-c.nz+fz*c.nx)||1;const tx=-c.nz*side,tz=c.nx*side;let d=Math.atan2(-tx,-tz)-this.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));this.yaw+=d*Math.min(1,dt*3)*(1-into*.6)}x=c.x;z=c.z}
     this.hitT-=dt;
     const s=W.surfaceAt(x,z,y);if(!s.deck&&s.y<W.level+.35||x<W.x0+20||z<W.z0+20||x>W.x0+W.w-20||z>W.z0+W.h-20){this.v*=.2;this.G.emit('edge');x=this.pos.x;z=this.pos.z} // the river stops you
     const m=Math.hypot(x-this.pos.x,z-this.pos.z);this.dist+=m;let ty=W.surfaceAt(x,z,y).y;
@@ -37,6 +55,9 @@ export class Ride{
     this.shake*=Math.exp(-dt*4);this.speed=Math.abs(this.v)}
   camera(cam,dt){const s=this.shake,t=performance.now()/1000,fx=-Math.sin(this.yaw),fz=-Math.cos(this.yaw);
     cam.position.set(this.pos.x-fx*.18+Math.cos(this.yaw)*-this.lean*.6,this.pos.y+this.eye+this.bump+Math.sin(t*31)*s*.05,this.pos.z-fz*.18-Math.sin(this.yaw)*-this.lean*.6);
-    this.pitch=lerp(this.pitch,Math.atan(this.grade)*.75-.13,1-Math.exp(-dt*5));
+    this.pitch=lerp(this.pitch,Math.atan(this.grade)*.75-.13,1-Math.exp(-dt*5));this.view.copy(cam.position);
+    if(this.fall){const q=this.fall,j=Math.sin(t*37)*s*.05;const u=smooth(0,.55,q.up),m=smooth(.3,1,q.up),far=Math.hypot(this.view.x-q.x,this.view.z-q.z),ground=q.y+(this.eye-.35)*u;   // first up on the feet, then back to the bike
+      cam.position.set(lerp(q.x,this.view.x,m),lerp(ground,this.view.y,m)+Math.sin(q.up*15)*.03*Math.sin(q.up*Math.PI)*Math.min(1,far)+j,lerp(q.z,this.view.z,m));
+      cam.rotation.set(lerp(q.pitch,this.pitch-.25*Math.sin(q.up*Math.PI),u)+j*.4,q.yaw+turn(this.yaw-q.yaw)*m,q.roll*(1-u)+Math.sin(t*29)*s*.05,'YXZ');if(Math.abs(cam.fov-this.fov)>.05){cam.fov=lerp(cam.fov,this.fov,.12);cam.updateProjectionMatrix()}return}
     cam.rotation.set(clamp(this.pitch+this.lookY,-1.3,1.3),this.yaw+this.lookX+this.steer*.25,-(-this.lean)*.55+Math.sin(t*27)*s*.04,'YXZ');const f=this.fov+Math.min(12,this.speed*.9);if(Math.abs(cam.fov-f)>.05){cam.fov=lerp(cam.fov,f,.1);cam.updateProjectionMatrix()}}
 }
