@@ -9,7 +9,7 @@ export async function serve(){
   const sv=http.createServer((r,s)=>{const f=path.join(root,decodeURIComponent(r.url.split('?')[0]).replace(/\/$/,'/index.html'));fs.readFile(f,(e,d)=>{if(e){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':T[path.extname(f)]||'application/octet-stream'});s.end(d)})});
   await new Promise(r=>sv.listen(0,r));return{url:`http://localhost:${sv.address().port}/`,close:()=>{sv.closeAllConnections();sv.close()}}
 }
-export const launch=()=>chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--no-sandbox']});
+export const launch=(more=[])=>chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--no-sandbox',...more]});
 /** Without a graphics card a picture takes seconds, so the game runs every frame but draws only one in `every` (an odd number: phones renew shadows every second frame). Call before goto. */
 export const drawLess=(page,every=9)=>page.addInitScript(every=>{let G;window.__drawn=0;Object.defineProperty(window,'G',{configurable:true,get:()=>G,set(g){G=g;let post;Object.defineProperty(g,'post',{configurable:true,enumerable:true,get:()=>post,set(p){post=p;if(!p)return;const render=p.render;let n=0;p.render=function(){if(n++%every)return;render.call(this);window.__drawn++}}})}})},every);
 /** Waits until what is on the screen has been drawn anew, twice. */

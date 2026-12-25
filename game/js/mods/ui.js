@@ -3,6 +3,7 @@ import {SKIES} from './weather.js';
 import {BIKES,kindOf} from './bikes.js';
 import {el,esc,icon,store,QUALITY,quality,setQuality} from './ui/shell.js';
 import {makeIntro} from './ui/intro.js';
+import {makeTune} from './ui/tune.js';
 import {makeHud} from './ui/hud.js';
 import {makeNav} from './ui/nav.js';
 import {makeMap} from './ui/map.js';
@@ -17,7 +18,7 @@ export async function init(G){
   await styled;document.body.append(root);if(G.touch)root.classList.add('touch');
   /** The rider's bike: kept for the next visit, and changed at once if one is already built. */
   U.bike=kindOf(store.get('bike'));U.ride=k=>{U.bike=kindOf(k);store.set('bike',U.bike);G.bike?.set(U.bike)};
-  const intro=G.still?null:makeIntro(G,U);U.introAt=t=>intro.at(t);const focus=()=>G.canvas.focus({preventScroll:true}),calm=()=>{U.letGo?.();Object.assign(G.ride.input,{go:0,brake:0,turn:0,boost:0})};
+  const intro=G.still?null:makeIntro(G,U);if(intro&&!G.back&&!G.params.has('nointro'))U.tune=makeTune(G,U);U.introAt=t=>intro.at(t);const focus=()=>G.canvas.focus({preventScroll:true}),calm=()=>{U.letGo?.();Object.assign(G.ride.input,{go:0,brake:0,turn:0,boost:0})};
   const shade=el('div','blink');root.append(shade);
   /** Close the eyes for a moment while something jumps. */
   U.blink=(fn,ready)=>{shade.classList.add('on');setTimeout(()=>{fn();const t0=performance.now(),wait=()=>{if((!ready||ready())||performance.now()-t0>5000)shade.classList.remove('on');else setTimeout(wait,80)};setTimeout(wait,ready?250:60)},260)};

@@ -138,9 +138,9 @@ export async function init(G){
     if(now>next.se){const e=ear(...SE),g=near(e.d,280);if(g>.012)V.play('se',{gain:Math.min(1,g*1.25+.05),pan:e.pan,far:clamp(e.d/1500,0,1),at:ctx.currentTime+Math.min(3,e.d/340),strikes:3+Math.floor(Math.random()*3)});next.se=now+130+Math.random()*80}
     if(now>next.gull){const w=st.waterD<999?near(st.waterD,130):.05;if(Math.random()<.25+w)V.play('gull',{gain:(.25+.75*Math.random())*(.18+w),pan:Math.random()*1.6-.8,far:Math.random()});next.gull=now+(w>.3?3.5:11)+Math.random()*9}
     if(now>next.tram){let b=null,bd=1e9;for(const t of TRAMS){const d=ear(...t).d;if(d<bd){bd=d;b=t}}const e=ear(...b),g=near(e.d,170);if(g>.02)V.play('tram',{gain:Math.min(1,g+.05),pan:e.pan,far:clamp(e.d/900,0,1)});next.tram=now+38+Math.random()*50}
-    // the guitar stays where it is while you ride past
+    // the guitar stays where it is while you ride past, and waits while the tune of the opening plays
     const e=ear(...RIBEIRA);if(gtr&&now>gT+gtr.len){gtr=null;next.guitar=now+9+Math.random()*12}
-    if(!gtr&&now>next.guitar&&e.d<330){const q=V.play('guitar',{gain:.001,pan:e.pan,far:clamp(e.d/300,0,1)});if(q&&q.d){gtr=q;gT=now}else next.guitar=now+2}
+    if(!gtr&&now>next.guitar&&e.d<330&&G.mode!=='intro'){const q=V.play('guitar',{gain:.001,pan:e.pan,far:clamp(e.d/300,0,1)});if(q&&q.d){gtr=q;gT=now}else next.guitar=now+2}
     if(gtr)gtr.d.gain.setTargetAtTime(.42*near(e.d,62)*smooth(360,240,e.d),ctx.currentTime,.25)});
 }
 // ---- the same file as a worker: compute, send, done

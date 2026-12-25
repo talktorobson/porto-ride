@@ -1,0 +1,21 @@
+// node tools/tune-test.mjs [outdir] : the music of the opening. It plays by itself where the browser allows it, otherwise from the first touch, never starts with the Start button, stops when the ride begins and keeps quiet when the sound is off.
+import fs from 'fs';import {serve,launch,drawLess} from './browser.mjs';
+const out=process.argv[2]||'/tmp/tune-test';fs.mkdirSync(out,{recursive:true});let bad=0;const sv=await serve();
+const SKIP='outer,centre,facades,names,clutter,river,riverside,foz,ribeira,green,avenida,marginal,boavista,campanha,museu,people,traffic,damage';
+const visit=async(name,may,steps,{muted,phone}={})=>{const check=(w,ok,i='')=>{console.log(ok?'ok  ':'FAIL',name+':',w,i);if(!ok)bad++};
+  const b=await launch(['--autoplay-policy=no-user-gesture-required']),c=await b.newContext(phone?{viewport:{width:390,height:780},hasTouch:true,isMobile:true}:{viewport:{width:640,height:400}}),p=await c.newPage();
+  p.on('pageerror',e=>check('page error',false,e.message));if(muted)await p.addInitScript("localStorage.setItem('porto.muted','1')");
+  // every start of the music is counted. Playwright's own questions to the page count as a visitor's touch for Chrome, so a page that must refuse is made to: until a real touch or key
+  await p.addInitScript(may=>{window.plays=0;let ok=may;for(const e of['pointerup','keydown'])addEventListener(e,()=>ok=true,true);const f=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){if(!ok)return Promise.reject(new DOMException('no touch yet','NotAllowedError'));const r=f.call(this);r.then(()=>window.plays++,()=>{});return r}},may);
+  await drawLess(p,25);await p.goto(sv.url+'?skip='+SKIP);await p.waitForFunction('window.G?.ui?.tune',null,{timeout:120000});
+  const at=()=>p.evaluate("({on:G.ui.tune.heard,t:G.ui.tune.audio.currentTime,plays,label:document.querySelector('.tune')?.textContent})"),go=()=>p.waitForFunction("document.querySelector('.go.on')&&G.mode==='intro'",null,{timeout:200000});
+  const ride=async()=>{await p.locator('.go').click({timeout:120000});await p.waitForFunction("G.mode==='ride'",null,{timeout:120000})},gone=()=>p.waitForFunction('G.ui.tune.audio.paused&&!G.ui.tune.on',null,{timeout:30000}).then(()=>true,()=>false);
+  try{await steps({p,check,at,go,ride,gone})}catch(e){check('run',false,String(e).slice(0,300))}await b.close()};
+await Promise.all([
+  visit('allowed',true,async({p,check,at,go,ride,gone})=>{await p.waitForFunction('G.ui.tune.heard&&G.ui.tune.audio.currentTime>.3',null,{timeout:60000}).catch(()=>{});let s=await at();check('plays by itself while the city loads',s.on&&s.t>0&&await p.evaluate("G.mode==='load'"),JSON.stringify(s));await go();await p.screenshot({path:out+'/computer.jpg',type:'jpeg'});check('still plays when the button shows',(await at()).on);
+    await ride();check('fades and stops when the ride begins',await gone());check('the button is gone',!(await at()).label);await p.evaluate("G.ui.pause()");await p.evaluate("G.ui.resume()");check('and stays silent',!(await at()).on)}),
+  visit('blocked',false,async({p,check,at,go,ride})=>{let s=await at();check('offers the music',!s.on&&s.label==='Play music',JSON.stringify(s));await p.locator('.bikes label').nth(1).click({timeout:60000});await p.waitForFunction('G.ui.tune.heard',null,{timeout:20000}).catch(()=>{});s=await at();check('choosing a bike starts it',s.on&&s.label==='Music on',JSON.stringify(s));
+    await p.locator('.tune').click();s=await at();check('the button stops it',!s.on&&s.label==='Play music'&&await p.evaluate('G.ui.muted'));await p.locator('.tune').click();await p.waitForFunction('G.ui.tune.heard',null,{timeout:20000}).catch(()=>{});check('and starts it again',(await at()).on&&!await p.evaluate('G.ui.muted'))}),
+  visit('phone, straight to Start',false,async({p,check,at,go,ride,gone})=>{await go();await p.screenshot({path:out+'/phone.jpg',type:'jpeg'});await ride();check('Start does not set the music off',await gone()&&(await at()).plays===0)},{phone:true}),
+  visit('sound off',true,async({p,check,at,go,ride,gone})=>{await go();await p.locator('.bikes label').nth(1).click();const s=await at();check('nothing plays or loads',!s.on&&s.plays===0&&await p.evaluate("!performance.getEntriesByType('resource').some(e=>e.name.includes('chula'))"),JSON.stringify(s))},{muted:true})]);
+sv.close();process.exit(bad?1:0);
