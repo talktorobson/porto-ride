@@ -15,7 +15,7 @@ export class Ride{
     const fx=-Math.sin(this.yaw),fz=-Math.cos(this.yaw);let vx=fx*this.v,vz=fz*this.v;const into=-(vx*nx+vz*nz),keep=what.kind==='person'?.62:what.kind==='car'?.5:-.12;if(into>0){vx+=nx*into*(1-keep);vz+=nz*into*(1-keep)}else{vx+=nx*sp*.6;vz+=nz*sp*.6}
     const w=this.view,q=this.fall={t:0,at:'fly',x:w.x,y:w.y,z:w.z,vx,vy:Math.min(3.4,1.1+sp*.16+(what.kind==='car'?.7:0)),vz,side,yaw:this.yaw+this.lookX,pitch:this.pitch,roll:0,tip:0,up:0,black:0,what};if(what.kind==='person'){q.vx-=fz*side*1.7;q.vz+=fx*side*1.7;this.v*=.2}else this.v=-2.6;q.calm=this.G.calm?.25:1;this.lookX=this.lookY=0}
   /** The rider in the air, on the ground, and back on the bike. */
-  tumble(dt){const f=this.fall,W=this.G.world;if(f.staged){f.t+=dt;f.tip+=((f.raise?0:1)-f.tip)*(1-Math.exp(-dt*(f.raise?3.6:6)));return}   // js/mods/drama.js has the rider
+  tumble(dt){const f=this.fall,W=this.G.world;if(f.staged){f.t+=dt;if(f.lift!==undefined)f.tip=1-f.lift;else f.tip+=(1-f.tip)*(1-Math.exp(-dt*6));return}   // js/mods/drama.js has the rider
     f.t+=dt;f.tip+=((f.at==='rise'?0:1)-f.tip)*(1-Math.exp(-dt*(f.at==='rise'?3.2:6)));f.black=Math.max(0,f.black-dt*(f.black>.5?2.2:.42));
     if(f.at==='rise'){const L=2.1,t=Math.min(1,f.t/L);f.up=t;if(t>=1&&f.tip<.03){this.fall=null;this.daze=0;this.pitch=-.13}return}
     const n=Math.max(1,Math.ceil(dt/.012)),h=dt/n;for(let i=0;i<n;i++){f.vy-=9.81*h;let x=f.x+f.vx*h,y=f.y+f.vy*h,z=f.z+f.vz*h;const c=W.collide(x,z,y-.2,.32);if(c.hit){const k=f.vx*c.nx+f.vz*c.nz;if(k<0){f.vx-=c.nx*k*1.25;f.vz-=c.nz*k*1.25}x=c.x;z=c.z}

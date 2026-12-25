@@ -5,9 +5,10 @@ import {clamp,lerp,smooth} from '../lib.js';
 import * as L from '../lines.js';
 import {el} from './ui/shell.js';
 const CAR=/bus|van|cargo|t2|tram|metro|cab/,bend=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
-/** How a body gets up: what it does, how long that takes, how long it stays so. The worse the fall, the longer. */
-export const UP={light:[['sit',.8,.15],['crouch',.7,.1],['up',.8,.1,'say']],mid:[['sit',1.2,1],['crouch',1.1,.7,'say'],['up',1.3,.3]],
-  bad:[['sit',1.4,.5],['back',.7,1.5],['sit',1.7,1.6,'say'],['crouch',1.4,.6],['sit',.8,.9],['crouch',1.3,.8],['up',1.9,.5]]};
+/** How the rider gets up: position (WAY in people.js), seconds to get there, seconds to stay. The worse the fall, the longer. Who lies on the back rolls over first. */
+export const UP={light:[['quad',.8,.1],['kneel',.7,.1],['push',.5,0],['up',.65,.2,'say']],mid:[['quad',1.2,.7],['heels',.9,1.1,'say'],['kneel',.9,.3],['push',.6,.05],['bow',.6,.5],['up',.8,.1]],
+  bad:[['quad',1.6,1],['heels',1.1,1.8,'say'],['quad',.9,.4],['kneel',1.1,.7],['push',.8,.1],['bow',.7,1.1],['up',1.1,.2]]};
+const HIGH={side:0,quad:.2,heels:.3,kneel:.45,push:.7,bow:.85,up:1};
 export const level=sp=>sp<8.2?'light':sp<10.8?'mid':'bad';
 export async function init(G){
   const {ride,world:W}=G,P=ride.pos,api=G.drama={on:false,phase:'',level:'',hold:!G.still},V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
@@ -20,11 +21,13 @@ export async function init(G){
     const voiced=G.sound&&!G.sound.muted&&G.sound.context?.state==='running'&&Object.values(G.voices?.list||{}).some(v=>v.rider&&(v.rider===true||v.rider===G.bike?.kind)&&v.lines[text]);if(!voiced){film(api.on);if(words){words.textContent=text;words.classList.add('on');wordsT=2.4+text.length*.05}}};
   // ---- the rider's body
   const body=()=>{if(G.me)return G.me;const C=G.crew,av=C.men[C.rider]?C.rider:C.cast.includes(12)?12:C.cast[0],k=C.men[av];return G.me={rider:true,av,w:k.woman,old:k.old,sc:k.size||.955,top:[0,0,0,0],bot:[0,0,0,0],clip:null,ct:0,wk:0,look:0,pose:0,x:0,y:0,z:0,yaw:0,v:0}};
+  /** The bike falls to the side where there is room, for itself and for whoever picks it up. */
+  const free=()=>{const c=Math.cos(ride.yaw),s=Math.sin(ride.yaw),full=k=>{let n=0;for(const l of[.45,.85,1.25])for(const a of[-.75,-.2,.35])if(G.crew.solid(P.x+c*l*k-s*a*-1,P.y+.3,P.z-s*l*k+c*a,.15).hit)n+=l>1?1.5:1;return n},f=ride.fall,a=full(-f.side),b=full(f.side);if(b<a)f.side*=-1};
   function begin(e){due=null;const f=ride.fall,me=body(),fx=-Math.sin(ride.yaw),fz=-Math.cos(ride.yaw),lv=level(e.speed);
-    Object.assign(me,{x:P.x,y:G.crew.floor(P.x,P.z,P.y),z:P.z,yaw:ride.yaw,v:0,wk:0,hurt:0,fl:0,bend:0,sway:0,act:null,lx:undefined,lz:undefined,rs:undefined,dt:0});
+    Object.assign(me,{x:P.x,y:G.crew.floor(P.x,P.z,P.y),z:P.z,yaw:ride.yaw,v:0,wk:0,hurt:0,hold:0,grab:null,over:0,fl:0,bend:0,sway:0,act:null,lx:undefined,lz:undefined,rs:undefined,dt:0});
     // head and shoulders go on, the feet stay behind; against a wall there is nowhere to go
     const wall=e.kind==='wall',vx=wall?fx*e.speed*.4:f.vx,vz=wall?fz*e.speed*.4:f.vz,up=wall?1:Math.max(1.5,f.vy),turn=(Math.random()-.5)*.5+f.side*.25;
-    G.crew.drop(me,(h,i)=>{const k=clamp(.45+h*.42,.45,1.15),t=(i>=3&&i<=5||i>=9&&i<=12?1:i>=6&&i<=8||i>=13&&i<=16?-1:0)*turn;return[vx*(k+t*.3),up*(1.15-h*.12)+(h<1?.5:0),vz*(k+t*.3)]});me.fall.rest=1e9;
+    free();G.crew.drop(me,(h,side)=>{const k=clamp(.45+h*.42,.45,1.15),t=side*turn;return[vx*(k+t*.3),up*(1.15-h*.12)+(h<1?.5:0),vz*(k+t*.3)]});me.fall.rest=1e9;
     D={t:0,e,lv,phase:'hit',shot:-1,shotT:0,cut:0,ang:0,dir:1,R:4,want:4,steer:0,taps:0,tapT:-9,step:-1,hands:0,fly:0};Object.assign(api,{on:true,phase:'hit',level:lv,said:''});G.ui?.letGo?.();ride.input.go=ride.input.boost=ride.input.turn=0}
   function end(){if(!D)return;D=null;api.on=false;api.phase='';G.pace=1;if(G.me)G.me.fall=null;film(false)}
   const go=p=>{D.phase=api.phase=p;D.pt=0};
@@ -40,7 +43,7 @@ export async function init(G){
         if(s>best){best=s;at=a;far=d;high=h}}
     o={...o,h:high};
     D.ang=at;D.o=o;D.R=Math.max(1.1,far);D.cut=0;D.dir=open(o.t,at+.4,o.h,R)>=open(o.t,at-.4,o.h,R)?1:-1;T.copy(o.t);D.fresh=true}
-  const hips=(o=V())=>{const f=G.me.fall;if(f?.rag){f.rag.at(0,o);o.y+=.12;return o}return o.set(G.me.x,G.me.y+(D.phase==='rise'?lerp(.45,1.12,D.high||0):1.12),G.me.z)};
+  const hips=(o=V())=>{const f=G.me.fall;if(f?.rag){f.rag.at(0,o);o.y+=.12;return o}return o.set(G.me.x+(f?.hx||0),G.me.y+(D.phase==='rise'?lerp(.45,1.12,D.high||0):1.12),G.me.z+(f?.hz||0))};
   const victim=()=>(G.walkers||[]).find(p=>(p.fall||p.hurt>0)&&Math.hypot(p.x-D.e.x,p.z-D.e.z)<7);
   function next(){const n=D.shot=(D.shot+1)%5,me=hips(),bike=V(P.x,P.y+.35,P.z),toBike=Math.atan2(me.x-bike.x,me.z-bike.z);D.shotT=0;
     if(n===1){const v=D.e.kind==='person'&&victim();if(v)return cut({t:V(v.x,v.y+.5,v.z),R:3.5,h:1.5,len:5.5,spin:.09,who:v});if(D.e.kind==='car'&&D.e.car&&D.e.hx!==undefined){const nx=D.e.nx,nz=D.e.nz;return cut({t:V(D.e.hx+nx*.3,P.y+.8,D.e.hz+nz*.3),R:3.4,h:1.3,from:Math.atan2(nx,nz),w:2.5,len:5.5,spin:.07})}return cut({t:bike,R:2.9,h:1.1,len:5,spin:.1})}
@@ -62,6 +65,17 @@ export async function init(G){
   for(const k of['pointerup','pointercancel'])addEventListener(k,e=>{if(held.delete(e.pointerId))e.stopPropagation()},true);
   addEventListener('keydown',e=>{if(!D||G.mode!=='ride'||e.target.closest?.('input,textarea')||e.code!=='Space'&&e.code!=='Enter')return;e.preventDefault();e.stopPropagation();if(!e.repeat&&D.ready)wake()},true);
   G.on('crash',e=>{if(e.speed<2.8)return;if(e.hard)due=e;else if(Math.random()<.6)mutter=1.1});
+  // ---- back on the bike: bend down, a hand on the bars and one on the saddle, up it comes, step in with it, a leg over
+  const beside=(l,a)=>[P.x+Math.cos(ride.yaw)*l*D.k+Math.sin(ride.yaw)*a,P.z-Math.sin(ride.yaw)*l*D.k+Math.cos(ride.yaw)*a],SLOW={light:1,mid:1.12,bad:1.4},hands=[V(),V()];
+  function mount(me,dt,rt){const s=SLOW[D.lv],t=D.pt/s,B=G.bike,f=ride.fall,k=D.k,front=k>0?1:0;   // seen from beside the bike its front is on the right hand (1) or the left (0)
+    const down=smooth(0,.75,t),up=smooth(.85,2.25,t),round=smooth(2.35,2.95,t),over=smooth(2.95,4.05,t);f.lift=up;
+    if(B?.place){B.place(over>.02?-.33:round>.5&&k<0?-.33:.13*k,hands[front]);if(round>0)B.place(k*.33,hands[front]);B.place('seat',hands[1-front]);if(over>.02){B.place(-.33,hands[0]);B.place(.33,hands[1])}for(const h of hands)h.y+=.055;me.grab=hands}
+    me.hold=Math.min(down,1)*(over>.02?1:1-.9*Math.sin(Math.PI*clamp((t-2.35)/.6,0,1)));
+    // knees and back bend as far as the hands have to go down
+    const low=(hands[0].y+hands[1].y)/2-me.y,want=clamp((1.02-low)/.8,0,.9)*down*(1-round);me.bend+=(Math.sqrt(want)*.84-me.bend)*Math.min(1,dt*8);
+    const l=lerp(lerp(1.25,.52,up),0,over),[x,z]=beside(l,lerp(-.12,.2,Math.max(round,over)));const w=down*(D.to?1:0);me.x=lerp(D.from[0],x,w);me.z=lerp(D.from[1],z,w);me.y+=(G.crew.floor(me.x,me.z,me.y)-me.y)*Math.min(1,dt*9);me.v=0;
+    const face=ride.yaw+k*Math.PI/2*(1-round);me.yaw+=bend(me.yaw,face)*Math.min(1,dt*7);me.over=Math.sin(Math.PI*over);me.overLeg=k<0?18:10;me.hurt=Math.max(0,Math.min(me.hurt,2.5)-dt*2);
+    if(t>3.7){D.fly=Math.min(1,D.fly+rt/(G.calm?.25:1.1));if(D.fly>.45)f.mounted=true;if(D.fly>=1){me.hold=me.over=me.bend=0;ride.fall=null;ride.daze=0;end()}}}
   // ---- the course of things
   G.tick.push(dt=>{if(wordsT>0&&(wordsT-=dt)<=0)words?.classList.remove('on');
     if(mutter!==null&&(mutter-=dt)<=0){mutter=null;if(!ride.fall&&G.crew?.flocks.length){const m=body();m.x=P.x;m.y=P.y;m.z=P.z;say('knock')}}
@@ -72,10 +86,10 @@ export async function init(G){
     if(D.phase==='hit'){if(D.t>.26){ride.fall.staged=true;ride.fall.black=0;go('fall');film(true);G.pace=G.calm?1:.3;cut({t:hips(),R:4.4,h:1.15,from:ride.yaw+Math.PI/2,w:.9,spin:.05,me:true})}}
     else if(D.phase==='fall'){const over=D.down&&D.t-D.down>.35||D.pt>1.9;G.pace=over?Math.min(1,(G.pace||1)+rt*1.6):G.pace;if(me.fall?.at==='lie'&&D.pt>1.6||D.pt>5){G.pace=1;go('lie');D.shot=-1;next()}}
     else if(D.phase==='lie'){if(!D.ready&&D.pt>.5){D.ready=true;ask(true)}if(D.shotT>D.o.len)next()}
-    else if(D.phase==='rise'){const s=f?.plan?.[f.i];if(f&&f.at==='rise'&&s){D.high+=((s[0]==='up'?1:s[0]==='crouch'?.45:s[0]==='sit'?.15:0)-D.high)*Math.min(1,rt*2.4);if(f.i!==D.step){D.step=f.i;if(s[3]==='say'){say(D.lv);cut({t:hips(),R:2.3,h:s[0]==='up'?1.2:1,from:me.yaw+Math.PI,w:1.6,spin:.05,me:true})}}}
-      if(!me.fall){D.high=1;me.hurt=D.lv==='light'?0:30;const s=ride.fall.side,c=Math.cos(ride.yaw),z=Math.sin(ride.yaw),spots=[1,-1].map(k=>[P.x+c*.55*k,P.z-z*.55*k]).filter(([x,y])=>!G.crew.solid(x,P.y+.3,y,.2).hit);spots.sort((a,b)=>Math.hypot(a[0]-me.x,a[1]-me.z)-Math.hypot(b[0]-me.x,b[1]-me.z));D.to=spots[0]||[P.x,P.z];D.pace=Math.max(D.lv==='bad'?.95:1.2,Math.hypot(D.to[0]-me.x,D.to[1]-me.z)/4);go('walk');cut({t:hips(),R:4.2,h:1.7,from:Math.atan2(me.x-D.to[0],me.z-D.to[1])+1.1,w:.8,spin:.05,me:true})}}
-    else if(D.phase==='walk'){const dx=D.to[0]-me.x,dz=D.to[1]-me.z,d=Math.hypot(dx,dz);if(d<.12||D.pt>5.5){me.v=0;ride.fall.raise=true;go('mount');cut({t:hips(),R:3.6,h:1.8,from:ride.yaw+Math.PI,w:.3,spin:.04,me:true})}else{const v=me.v=Math.min(D.pace,d*3+.25),s=G.crew.solid(me.x+dx/d*v*dt,me.y+.3,me.z+dz/d*v*dt,.2);me.x=s.x;me.z=s.z;me.yaw+=bend(me.yaw,Math.atan2(-dx,-dz))*Math.min(1,dt*7);me.y+=(G.crew.floor(me.x,me.z,me.y)-me.y)*Math.min(1,dt*9)}}
-    else if(D.phase==='mount'){me.v=0;me.yaw+=bend(me.yaw,ride.yaw)*Math.min(1,dt*5);me.bend=Math.max(0,.55-Math.abs(D.pt-.35)*1.2);if(D.pt>(D.lv==='bad'?1.5:.9)){D.fly=Math.min(1,D.fly+rt/(G.calm?.25:1.15));if(D.fly>.5)ride.fall.mounted=true;if(D.fly>=1){ride.fall=null;ride.daze=0;end()}}}
+    else if(D.phase==='rise'){const s=f?.plan?.[f.i];if(f&&f.at==='rise'&&s){D.high+=((HIGH[s[0]]||0)-D.high)*Math.min(1,rt*2.4);if(f.i!==D.step){D.step=f.i;if(s[3]==='say'){say(D.lv);cut({t:hips(),R:2.3,h:s[0]==='up'?1.2:1,from:me.yaw+Math.PI,w:1.6,spin:.05,me:true})}}}
+      if(!me.fall){D.high=1;me.hurt=D.lv==='bad'?30:0;D.k=-ride.fall.side;D.to=beside(1.25,-.12);if(G.crew.solid(D.to[0],P.y+.3,D.to[1],.2).hit){D.k*=-1;D.to=beside(.5,-.12)}D.pace=Math.max(D.lv==='bad'?.95:1.2,Math.hypot(D.to[0]-me.x,D.to[1]-me.z)/4);go('walk');cut({t:hips(),R:4.2,h:1.7,from:Math.atan2(me.x-D.to[0],me.z-D.to[1])+1.1,w:.8,spin:.05,me:true})}}
+    else if(D.phase==='walk'){const dx=D.to[0]-me.x,dz=D.to[1]-me.z,d=Math.hypot(dx,dz);if(d<.12||D.pt>5.5){me.v=0;D.from=[me.x,me.z];go('mount');cut({t:V((me.x+P.x)/2,me.y+.85,(me.z+P.z)/2),R:3.7,h:1.6,from:ride.yaw+Math.PI*(D.k>0?.72:1.28),w:.9,spin:.05})}else{const v=me.v=Math.min(D.pace,d*3+.25),s=G.crew.solid(me.x+dx/d*v*dt,me.y+.3,me.z+dz/d*v*dt,.2);me.x=s.x;me.z=s.z;me.yaw+=bend(me.yaw,Math.atan2(-dx,-dz))*Math.min(1,dt*7);me.y+=(G.crew.floor(me.x,me.z,me.y)-me.y)*Math.min(1,dt*9)}}
+    else if(D.phase==='mount')mount(me,dt,rt)
   });
   /** Is the body to be drawn? Not before the picture has left its eyes, nor once it is back there. */
   Object.defineProperty(api,'seen',{get:()=>!!D&&D.phase!=='hit'&&!ride.fall?.mounted});

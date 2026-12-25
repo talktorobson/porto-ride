@@ -246,7 +246,20 @@ vec3 L=directionalLights[0].direction,H=normalize(L+V);float nh=saturate(dot(nor
       const bl=[[0,0,0],[.02,0,-.006],[.05,0,-.011],[.095,0,-.018],[.135,0,-.026],[.150,0,-.030]].map(p=>V(p[0]*s,p[1],p[2])),b=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(bl),36,1,14);{const c=new THREE.CatmullRomCurve3(bl),p=b.attributes.position,q=V(0,0,0);for(let i=0;i<=36;i++){const t=i/36;c.getPointAt(t,q);const hh=lerp(.0098,.0066,smooth(0,.55,t)),w=lerp(.0052,.0036,t);for(let j=0;j<15;j++){const n=i*15+j,y=p.getY(n)-q.y,z=p.getZ(n)-q.z,x=p.getX(n)-q.x,e=Math.sign(y)*Math.abs(y)**.7;p.setXYZ(n,q.x+x*w,q.y+e*hh,q.z+z*w*(z<0?1-.45*(1-Math.abs(y)):1))}}b.computeVertexNormals()}
       put([dress(b,K.rough?BLACK:ALU),ball([s*.151,0,-.030],.0074,.0082,.0074,K.rough?BLACK:ALU,14,10),rod([0,-.012,0],[0,.0125,0],.0042,STEEL,.0042,6)],parts,piv,false);
     }
-    baked=null;api.kind=kind;G.emit('bike',kind);return kind};
+    shell();baked=null;api.kind=kind;G.emit('bike',kind);return kind};
+
+  // ---- lying down. The outermost points of the bike (the frame with its rear wheel, and what turns with the bars) are all it takes to know how it comes to rest
+  const hull=[[],[]],weight=[V(0,.50,.20),V(0,.72,-.72)],LIE={roll:1.3,pitch:0,turn:0,crank:0};let lies='';
+  const shell=()=>{lies='';const all=[[],[]];for(const m of made){const p=m.geometry.attributes.position,front=m.parent===inner||m.parent===fw||m.parent===food;if(!p||!front&&m.parent!==root&&m.parent!==rw)continue;const o=m.parent===fw||m.parent===rw?m.parent.position:V(0,0,0);for(let i=0;i<p.count;i++)all[front?1:0].push([p.getX(i)+o.x,p.getY(i)+o.y,p.getZ(i)+o.z])}
+    all.forEach((l,k)=>{const best=new Map;for(let i=0;i<420;i++){const y=1-2*(i+.5)/420,r=Math.sqrt(1-y*y),a=i*2.39996,x=Math.cos(a)*r,z=Math.sin(a)*r;let m=-1e9,w=0;for(let j=0;j<l.length;j++){const q=l[j],d=q[0]*x+q[1]*y+q[2]*z;if(d>m){m=d;w=j}}best.set(w,l[w])}hull[k]=[...best.values()]})};
+  /** How far the lowest point of the bike is under the line its wheels stand on, when it is rolled, pitched and its bars turned this way. */
+  const H=V(0,0,0),lowAt=(roll,pt,tn,cr)=>{const s=Math.sin(roll),c=Math.cos(roll),S=Math.sin(pt),C=Math.cos(pt);let l=1e9;const see=(x,y,z)=>{l=Math.min(l,(x*s+y*c)*C-z*S)};for(const q of hull[0])see(...q);qs.setFromAxisAngle(axis,tn);for(const q of hull[1]){H.set(...q).sub(HEAD).applyQuaternion(qs).add(HEAD);see(H.x,H.y,H.z)}for(const s of[-1,1])for(const k of[.08,.17])for(const m of[-.036,.036])see(s*k,BB.y+Math.cos(cr)*s*.165,BB.z+Math.sin(cr)*s*.165+m);return l};
+  /** The bike comes to rest where its weight is lowest: on tyre, pedal and the end of the bars. side: 1 falls to its left. */
+  const settle=side=>{const c0=-G.ride.crank%TAU,E=v=>{const s=Math.sin(v[0]*side),c=Math.cos(v[0]*side),S=Math.sin(v[1]),C=Math.cos(v[1]),l=lowAt(v[0]*side,v[1],v[2],v[3]);let e=0;weight.forEach((w,k)=>{H.copy(w);if(k)H.sub(HEAD).applyQuaternion(qs.setFromAxisAngle(axis,v[2])).add(HEAD);e+=((H.x*s+H.y*c)*C-H.z*S-l)*(k?6:15)});return e+v[2]*v[2]*.25+(v[3]-c0)**2*.05};
+    let v=[1.1,0,.2*side,c0],e=E(v),st=[.2,.06,.3,.8];for(let i=0;i<60&&st[0]>.002;i++){let any=false;for(let k=0;k<4;k++)for(const d of[1,-1]){const u=v.slice();u[k]=clamp(u[k]+d*st[k],...[[.8,1.9],[-.2,.2],[-.75,.75],[-9,9]][k]);const x=E(u);if(x<e-1e-6){e=x;v=u;any=true}}if(!any)st=st.map(x=>x*.5)}
+    LIE.roll=v[0]*side;LIE.pitch=v[1];LIE.turn=v[2];LIE.crank=v[3]-c0};
+  /** A place on the bike, in the world: 'seat', or the bars so far from the middle (minus is left). */
+  const place=(what,out)=>{if(what==='seat')out.set(0,.955,.20);else{const x=Math.abs(what),s=Math.sign(what)||1;if(x>.2)out.copy(arms[s>0?0:1].g.position).lerp(H.set(0,1.15,-.5),.1);else out.set(what,1.13,-.545);out.sub(HEAD).applyQuaternion(steer.quaternion).add(HEAD)}root.updateMatrix();return out.applyMatrix4(root.matrix)};
 
   // ---- motion
   const A=V(0,0,0),B=V(0,0,0),C=V(0,0,0),D=V(0,0,0),X=V(0,0,0),Y=V(0,0,0),Z=V(0,0,0),mx=new THREE.Matrix4,qs=new THREE.Quaternion;
@@ -261,15 +274,15 @@ vec3 L=directionalLights[0].direction,H=normalize(L+V);float nh=saturate(dot(nor
     uSun.value=G.sunDir;brake+=((r.input.brake||r.input.ease&&r.v>.3?1:0)-brake)*(1-Math.exp(-dt*13));turn=clamp(r.steer*1.25,-.6,.6);pitch=Math.atan(r.grade);
     // the bike hangs from the wheels, but slides along the slope so the bars stay where the arms can reach them
     const sl=pitch*EYE_BAR*.85,sy=Math.sin(r.yaw),cy=Math.cos(r.yaw),wob=r.shake*Math.sin(G.time*41)*.05;vib=lerp(vib,r.bump,.6);
-    root.position.set(r.pos.x-sy*sl,r.pos.y+sl*r.grade+r.bump*.35+vib*.9,r.pos.z-cy*sl);const down=r.fall?r.fall.tip:0,self=r.fall?.staged?!!r.fall.mounted:down<.35;root.rotation.set(pitch*(1-down)+vib*.35,r.yaw,r.lean*.62+wob+r.bump*.4+down*1.24*(r.fall?.side||1),'YXZ');for(const o of rider)o.visible=self;   // after a fall the bike lies on its side, without its rider
+    root.position.set(r.pos.x-sy*sl,r.pos.y+sl*r.grade+r.bump*.35+vib*.9,r.pos.z-cy*sl);const down=r.fall?r.fall.tip:0,self=r.fall?.staged?!!r.fall.mounted:down<.35;if(r.fall){const k=kind+r.fall.side+r.crank;if(lies!==k){lies=k;settle(r.fall.side||1)}}root.rotation.set(pitch+LIE.pitch*down+vib*.35,r.yaw,r.lean*.62+wob+r.bump*.4+down*LIE.roll,'YXZ');if(down>.002)root.position.y-=lowAt(down*LIE.roll,LIE.pitch*down,LIE.turn*down,-r.crank%TAU+LIE.crank*down)-.004*down;for(const o of rider)o.visible=self;   // after a fall the bike lies on its side, without its rider
     // loose things follow late: springs driven by the jolts of the road, stronger at speed
     const h=Math.min(dt,.033),fast=Math.min(1,r.speed/12.5),jolt=clamp((r.bump-lastY)/Math.max(h,.004),-1.2,1.2);lastY=r.bump;jv+=(-jy*2600-jv*26-jolt*22)*h;jy=clamp(jy+jv*h,-.006,.006);jw+=(-jr*1900-jw*20+jolt*(Math.sin(G.time*7.3)*90)+r.steer*6)*h;jr=clamp(jr+jw*h,-.035,.035);
     const hum=Math.sin(G.time*97)*fast*.0007;uJolt.value.set(jr,jy+hum,jr*.5,jy*1.2+hum*2.5+Math.sin(G.time*31)*fast*.0012);food.position.y=jy*1.5+Math.max(0,hum)*1.5;food.rotation.z=jr;
     sv+=(-sh*190-sv*17-jolt*2.6)*h;sh=clamp(sh+sv*h,-.03,.03);
-    steer.quaternion.setFromAxisAngle(axis,turn+r.wrench+r.harm.basket*.05+Math.sin(r.wheel)*r.harm.wheel*Math.min(1,r.speed/6)*.022+down*.5+vib*.9+Math.sin(G.time*23)*fast*.0025);uBar.value.copy(G.sunDir).applyQuaternion(inv.copy(root.quaternion).invert());
+    steer.quaternion.setFromAxisAngle(axis,turn+r.wrench+r.harm.basket*.05+Math.sin(r.wheel)*r.harm.wheel*Math.min(1,r.speed/6)*.022+down*LIE.turn+vib*.9+Math.sin(G.time*23)*fast*.0025);uBar.value.copy(G.sunDir).applyQuaternion(inv.copy(root.quaternion).invert());
     if((gripT-=dt)<0){grip=1;gripT=2.5+Math.random()*5}grip=Math.max(0,grip-dt*1.6);steer.updateMatrix();inner.updateMatrix();
     rw.visible=Math.abs(r.lookX)>.8||!!r.fall;fw.rotation.x=-r.wheel%TAU;rw.rotation.x=fw.rotation.x;fw.rotation.y=r.harm.wheel*.10;uHarm.value.set(r.harm.basket,r.harm.scratch,r.harm.wheel);   // a bent rim wobbles as it turns
-    const ca=-r.crank%TAU;crank.rotation.x=ca;ring=Math.max(0,ring-dt*4);thumb.rotation.y=Math.sin(Math.min(1,ring*1.3)*Math.PI)*.7;
+    const ca=-r.crank%TAU+LIE.crank*down;crank.rotation.x=ca;ring=Math.max(0,ring-dt*4);thumb.rotation.y=Math.sin(Math.min(1,ring*1.3)*Math.PI)*.7;
     for(let i=0;i<2;i++){const a=arms[i],s=a.s;a.h.morphTargetInfluences[0]=Math.max(smooth(0,.55,brake),.13*Math.sin(Math.PI*grip)*(i?1:.4)+Math.abs(jolt)*.03);a.g.rotation.x=a.roll+brake*.05+sh*1.2;a.piv.rotation.y=s*lerp(.13,-.02,brake);
       // wrist in bike coordinates, then shoulder and elbow
       a.g.updateMatrix();B.copy(a.wrist).applyMatrix4(a.g.matrix).applyMatrix4(inner.matrix).applyMatrix4(steer.matrix);A.set(s*.185,1.37+sh+Math.sin(G.time*1.7)*.003,.235);D.copy(B).sub(A);const far=D.length()-(UA+FA-.03);if(far>0)A.addScaledVector(D,far/(far+UA+FA-.03));bend(A,B,UA,FA-.012,poleA[i],C);
@@ -279,7 +292,7 @@ vec3 L=directionalLights[0].direction,H=normalize(L+V);float nh=saturate(dot(nor
       B.set(s*.115,B.y+.10,B.z+.10);A.set(s*.095,.965,.30);bend(A,B,TH,SH-.02,poleK[i],C);aim(a.leg[0],A,C,fwdUp);aim(a.leg[1],C,B,fwdUp)}
     if((tick+=dt)>.16){tick=0;draw()}
   });
-  Object.assign(api,{root,steer:inner,front:fw,load:food,screen:cv,bakes,set:fit,parts:()=>made});G.bike=api;
+  Object.assign(api,{place,low:lowAt,lie:LIE,hull,root,steer:inner,front:fw,rear:rw,load:food,screen:cv,bakes,set:fit,parts:()=>made});G.bike=api;
   await fit(G.params.get('bike')||stored());
 }
 /** Waxed cotton or denim: a woven bump and a little wear. */

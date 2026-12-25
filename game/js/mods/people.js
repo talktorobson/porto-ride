@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import {sees} from './kit.js';
 import {loadPack,rng,hash2,clamp,once} from '../lib.js';
-import {Rag} from '../fall.js';
+import {Rag,LIMIT} from '../fall.js';
 import {line} from '../lines.js';
 const CLOTH=[[238,236,230],[225,220,208],[40,44,54],[28,28,31],[104,34,36],[52,74,116],[92,122,150],[176,156,118],[70,88,64],[142,88,62],[204,178,182],[110,110,114],[150,66,54],[24,60,72],[206,174,98],[140,150,130]],LEGS=[[38,48,72],[48,60,88],[30,30,34],[60,60,64],[92,82,66],[150,134,108],[24,28,44],[70,88,120],[196,188,170]];
 const BN=22,PAR=[-1,0,1,2,3,4,3,6,7,8,0,10,11,12,3,14,15,16,0,18,19,20],TW=72,FAR=400;
@@ -94,7 +94,7 @@ if(kT.a>0.&&kM>0.)kC.rgb=mix(kC.rgb,kT.rgb*dot(kC.rgb,vec3(.2126,.7152,.0722)),k
   const POSE=[['idle','look'],['talk','listen'],['look','idle'],['idle'],['photo','text','look'],['listen','talk']];
   /** What the body does by itself: standing, walking, sitting. */
   const moves=(p,dt)=>{const k=men[p.av],L=CL[k.woman?'f':'m'],wc=p.v0&&p.v0*(k.old?1:1)<1.12?L.stroll:L.walk,s=p.sc;let first=true;
-    p.wk+=clamp((p.rs>(p.stand?.18:.12)?1:0)-p.wk,-dt*3.5,dt*3.5);if(p.stand===undefined&&p.clip===null&&p.v>.1)p.wk=1;
+    p.wk+=clamp((p.rs>(p.stand?.18:.12)?1:0)-p.wk,-dt*3.5,dt*3.5);if(p.hold>0)p.wk=Math.min(p.wk,.4);if(p.stand===undefined&&p.clip===null&&p.v>.1)p.wk=1;   // small steps with a bicycle in the hands
     // standing
     if(p.clip===null){p.seq=p.pose&1;const l=POSE[p.pose||0];p.ci=0;p.clip=L[l[0]]||L.text;p.ct%=p.clip.len}
     if(p.act?.k==='film'&&p.clip.name!=='photo'&&L.photo){p.pc=p.clip;p.pt=p.ct;p.fd=1;p.clip=L.photo;p.ct=0}
@@ -107,6 +107,8 @@ if(kT.a>0.&&kM>0.)kC.rgb=mix(kC.rgb,kT.rgb*dot(kC.rgb,vec3(.2126,.7152,.0722)),k
     if(p.sway>0){const a=Math.sin(Math.min(1,p.sway*1.5)*Math.PI*.5)*Math.min(1,p.sway*2)*p.swK,fx=-Math.sin(p.yaw),fz=-Math.cos(p.yaw),f=(p.swX*fx+p.swZ*fz)*a,r=(p.swX*-fz+p.swZ*fx)*a;for(let b=1;b<10;b++){tip(b,-f*(b<4?.3+b*.2:1));roll(b,-r*(b<4?.3+b*.2:1))}for(let b=14;b<18;b++){tip(b,-f);roll(b,-r)}for(const b of[7,8,15,16])tip(b,a*.9);tip(10,a*.5)}
     if(p.fl>0){const a=Math.sin(Math.min(1,p.fl*1.4)*Math.PI*.5);for(let b=1;b<6;b++)tip(b,.13*a);for(const[b,t]of[[7,.5],[15,.6],[8,1.9],[16,2],[9,2],[17,2.1]])tip(b,t*a)}
     if(p.bend>0){const a=p.bend*p.bend*(3-2*p.bend);for(const[b,t]of CROUCH)tip(b,t*a)}
+    // one leg over the bicycle: lifted out to the side with a bent knee, and down again
+    if(p.over>0){const a=p.over,b=p.overLeg,s=b===10?1:-1;tip(b,.95*a);tip(b+1,-.75*a);tip(b+2,-.55*a);tip(b+3,-.55*a);for(let k=0;k<4;k++)roll(b+k,-s*.42*a);for(let k=0;k<6;k++){tip(k,-.16*a);roll(k,-s*.10*a)}}
     if(p.hurt>0){const h=Math.min(1,p.hurt*.4),l=Math.sin((p.ph||0)*6.283)*w*h;for(let b=1;b<4;b++){tip(b,-.13*h);roll(b,.07*l)}tip(15,.25*h);tip(16,1.35*h);tip(17,1.35*h)}
   };
   /** Turn the bones into the world: every joint, and how low the soles are. */
@@ -125,35 +127,59 @@ if(kT.a>0.&&kM>0.)kC.rgb=mix(kC.rgb,kT.rgb*dot(kC.rgb,vec3(.2126,.7152,.0722)),k
       const a=(1-2*(y*y+z*z))*s,c=2*(x*y-z*w)*s,d=2*(x*z+y*w)*s,e=2*(x*y+z*w)*s,f=(1-2*(x*x+z*z))*s,g=2*(y*z-x*w)*s,h=2*(x*z-y*w)*s,i=2*(y*z+x*w)*s,l=(1-2*(x*x+y*y))*s;
       data[o]=a;data[o+1]=c;data[o+2]=d;data[o+3]=wp[q]*s+p.x-a*jx-c*jy-d*jz;data[o+4]=e;data[o+5]=f;data[o+6]=g;data[o+7]=(wp[q+1]-lo)*s+p.y-e*jx-f*jy-g*jz;data[o+8]=h;data[o+9]=i;data[o+10]=l;data[o+11]=wp[q+2]*s+p.z-h*jx-i*jy-l*jz}
     data[T]=p.x;data[T+1]=p.y;data[T+2]=p.z;data[T+3]=p.sx||0;for(let i=0;i<4;i++){data[T+4+i]=p.top[i];data[T+8+i]=p.bot[i]}data[T+12]=p.sz||0};
-  const pose=(p,row,dt)=>{if(p.fall){fallen(p);write(p,row,0);return}moves(p,dt);world(p);write(p,row,lo)};
+  /** Hands on something: p.grab holds a place in the world for the left and the right wrist, p.hold how firmly. Elbows hang down and back. */
+  const G1=new THREE.Vector3,G2=new THREE.Vector3,G3=new THREE.Vector3,G4=new THREE.Vector3,gq=new THREE.Quaternion,g0=new THREE.Quaternion,ARM=[[7,8,9],[15,16,17]];
+  const grab=p=>{const s=p.sc,off=men[p.av].off;ARM.forEach(([a,b,h],i)=>{const to=p.grab[i];if(!to)return;const l1=Math.hypot(off[b*3],off[b*3+1],off[b*3+2]),l2=Math.hypot(off[h*3],off[h*3+1],off[h*3+2]);
+    G1.fromArray(wp,a*3);G2.set((to.x-p.x)/s,(to.y-p.y)/s+lo,(to.z-p.z)/s).sub(G1);const d=clamp(G2.length(),.24,(l1+l2)*.985);G2.normalize();const k=(l1*l1-l2*l2+d*d)/(2*d),e=Math.sqrt(Math.max(0,l1*l1-k*k));
+    const out=i?1:-1;G3.set(Math.sin(p.yaw)*.5+Math.cos(p.yaw)*.35*out,-1,Math.cos(p.yaw)*.5-Math.sin(p.yaw)*.35*out);G3.addScaledVector(G2,-G3.dot(G2)).normalize();G3.multiplyScalar(e).addScaledVector(G2,k);   // from the shoulder to the elbow
+    const turn=(from,to,want,...bones)=>{G4.fromArray(wp,to*3).sub(X1.fromArray(wp,from*3)).normalize();gq.setFromUnitVectors(G4,want).slerp(g0.identity(),1-p.hold);for(const q of bones)g0.fromArray(wq,q*4).premultiply(gq).toArray(wq,q*4);for(const q of[b,h])if(q!==from){G4.fromArray(wp,q*3).sub(X1).applyQuaternion(gq).add(X1).toArray(wp,q*3)}};
+    const el=G3.clone();turn(a,b,G3.clone().normalize(),a,b,h);turn(b,h,G2.clone().multiplyScalar(d).sub(el).normalize(),b,h)})};
+  const pose=(p,row,dt)=>{if(p.fall){fallen(p);write(p,row,0);return}moves(p,dt);world(p);if(p.hold>0&&p.grab)grab(p);write(p,row,lo)};
   // ---- falling and getting up
-  const rq=new Float32Array(88),BODY=[0,3,5,7,8,9,15,16,17,10,11,18,19],THICK=[.1,.12,.1,.07,.045,.035,.07,.045,.035,.09,.055,.09,.055];
-  /** Knock somebody down. v(height,point)→speed of that part of the body. */
-  const drop=(p,v)=>{if(p.clip===undefined||p.clip===null&&p.pose===undefined)p.pose=0;p.look=0;moves(p,0);world(p);for(let b=0;b<BN;b++)wp[b*3+1]-=lo;p.fall={rag:new Rag(wp,wq,p.x,p.y,p.z,p.sc,v),at:'fall',t:0,rest:2,q:null,h:0};p.sit=false;p.aw=0;p.sway=0};
-  /** One of the positions on the way up, as turns of all bones. */
-  const stance=(p,n,out)=>{const L=CL[men[p.av].woman?'f':'m'];add(L.idle,1,1,true);
-    if(n===1){for(const[b,t]of[[0,.22],[1,.2],[2,.12],[3,.05],[10,1.95],[18,1.7],[11,.45],[19,.7],[12,.5],[13,.5],[20,.5],[21,.5],[7,-.55],[8,-.5],[15,-.55],[16,-.5],[4,-.15],[5,-.25]])tip(b,t)}   // sitting, propped on both hands
-    else if(n===2){for(const[b,t]of[[0,-1.25],[1,-1.3],[2,-1.3],[3,-1.25],[4,-.9],[5,-.5],[10,.1],[18,.25],[11,-1.45],[19,-1.4],[12,-1.7],[13,-1.7],[20,-1.7],[21,-1.7],[7,.05],[15,.15]])tip(b,t)}   // on hands and knees
-    else if(n===3){for(const[b,t]of CROUCH)tip(b,t)}   // crouched, a hand on the knee
+  const X1=new THREE.Vector3;
+  const BODY=[0,3,5,7,8,9,15,16,17,10,11,18,19],THICK=[.1,.12,.1,.07,.045,.035,.07,.045,.035,.09,.055,.09,.055];
+  /** Knock somebody down. v(height,side)→speed there: side 1 and -1 for the two arms and legs, 0 for the trunk. */
+  const drop=(p,v)=>{if(p.clip===undefined||p.clip===null&&p.pose===undefined)p.pose=0;p.look=0;moves(p,0);world(p);for(let b=0;b<BN;b++)wp[b*3+1]-=lo;p.fall={rag:new Rag(wp,wq,p.x,p.y,p.z,p.sc,v,men[p.av].J),at:'fall',t:0,rest:2,q:null,h:0};p.sit=false;p.aw=0;p.sway=0};
+  // The way up, as people do it: over one side onto hands and knees, one foot forward, a push off that leg, and upright. All angles from upright, bent forward is minus for the trunk, plus for arms and legs.
+  const WAY={side:[[0,-1.45],[1,-1.5],[2,-1.55],[3,-1.6],[4,-1.7],[5,-1.6],[10,-.35],[11,-1.75],[12,-1.95],[13,-1.95],[18,-.75],[19,-1.95],[20,-2.1],[21,-2.1],[7,-.15],[8,.5],[9,.55],[15,-.25],[16,.6],[17,.65]],
+    quad:[[0,-1.25],[1,-1.32],[2,-1.35],[3,-1.3],[4,-1.05],[5,-.8],[10,.1],[18,.2],[11,-1.5],[19,-1.5],[12,-1.9],[13,-1.9],[20,-1.9],[21,-1.9],[7,.12],[15,.2],[8,.18],[16,.26],[9,.3],[17,.38]],
+    heels:[[0,-.12],[1,-.25],[2,-.38],[3,-.42],[4,-.6],[5,-.75],[10,.85],[18,.8],[11,-1.14],[19,-1.18],[12,-1.6],[13,-1.6],[20,-1.66],[21,-1.66],[7,-.02],[15,.04],[8,.62],[16,.7],[9,.85],[17,.95]],
+    kneel:[[0,-.14],[1,-.26],[2,-.38],[3,-.4],[4,-.35],[5,-.25],[10,1.4],[11,-.12],[12,0],[13,0],[18,-.05],[19,-1.5],[20,-1.15],[21,-.45],[7,.38],[8,.98],[9,1.0],[15,.05],[16,.4],[17,.45]],
+    push:[[0,-.6],[1,-.72],[2,-.8],[3,-.78],[4,-.5],[5,-.3],[10,1.0],[11,-.42],[12,-.05],[13,0],[18,.12],[19,-.85],[20,-.7],[21,-.15],[7,.18],[8,.62],[9,.7],[15,0],[16,.35],[17,.4]],
+    bow:[[0,-.3],[1,-.45],[2,-.6],[3,-.65],[4,-.6],[5,-.55],[10,.55],[18,.45],[11,-.35],[19,-.45],[7,.02],[15,0],[8,.42],[16,.38],[9,.5],[17,.46]]};
+  // what stays where it is on the ground while the body goes over into each position
+  const STAYS={side:[0],quad:[11,19],heels:[11,19],kneel:[19],push:[12],bow:[12],up:[12]};
+  /** How somebody gets up when nothing else is asked for: position, seconds to get there, seconds to stay. */
+  const RISE={light:[['quad',.75,.1],['kneel',.65,.1],['push',.45,0],['up',.6,0]],hard:[['quad',1.1,.5],['kneel',.9,.4],['push',.6,.05],['bow',.6,.5],['up',.8,0]]};
+  const stance=(p,n,out,near)=>{const L=CL[men[p.av].woman?'f':'m'];add(L.idle,1,1,true);for(const[b,t]of WAY[n]||[])tip(b,t);
+    // over the side that is already nearer to the ground
+    if(n==='side'){const keep=oq.slice();let best=-1;for(const k of[1.35,-1.35]){oq.set(keep);for(let b=0;b<BN;b++)roll(b,k);p.look=0;world(p);let d=0;if(near)for(let c=0;c<4;c++)d+=wq[c]*near[c]+wq[12+c]*near[12+c];if(Math.abs(d)>best){best=Math.abs(d);out.set(wq)}}return}
     p.look=0;world(p);out.set(wq)};
-  const mixq=(A,B,t,o)=>{for(let j=0;j<88;j+=4){const k=A[j]*B[j]+A[j+1]*B[j+1]+A[j+2]*B[j+2]+A[j+3]*B[j+3]<0?-1:1;let n=0;for(let c=0;c<4;c++){o[j+c]=A[j+c]*(1-t)+B[j+c]*k*t;n+=o[j+c]**2}n=1/Math.sqrt(n);for(let c=0;c<4;c++)o[j+c]*=n}};
+  /** Halfway between two positions, joint by joint: every bone turns against the one it hangs on, so nothing is stretched or bent on the way that was not before or after. */
+  const qa=new THREE.Quaternion,qb=new THREE.Quaternion,qc=new THREE.Quaternion,mixj=(A,B,t,o)=>{for(let b=0;b<BN;b++){qa.fromArray(A,b*4);qb.fromArray(B,b*4);if(b){const r=PAR[b]*4;qa.premultiply(qc.fromArray(A,r).invert());qb.premultiply(qc.fromArray(B,r).invert())}qa.slerp(qb,t);if(b)qa.premultiply(qc.fromArray(o,PAR[b]*4));qa.normalize().toArray(o,b*4)}};
   /** Joints from the turns, hips at the middle. */
   const joints=k=>{wp[0]=wp[1]=wp[2]=0;for(let b=1;b<BN;b++){const o=b*3,r=PAR[b],m=r*4,t=r*3,ux=k.off[o],uy=k.off[o+1],uz=k.off[o+2],b0=wq[m],b1=wq[m+1],b2=wq[m+2],b3=wq[m+3],tx=2*(b1*uz-b2*uy),ty=2*(b2*ux-b0*uz),tz=2*(b0*uy-b1*ux);wp[o]=wp[t]+ux+b3*tx+b1*tz-b2*ty;wp[o+1]=wp[t+1]+uy+b3*ty+b2*tx-b0*tz;wp[o+2]=wp[t+2]+uz+b3*tz+b0*ty-b1*tx}};
   const lowest=k=>{let l=1e9;for(let i=0;i<BODY.length;i++)l=Math.min(l,wp[BODY[i]*3+1]-THICK[i]);for(let i=0;i<4;i++){const b=SB[i],m=b*4,ux=k.so[i*3],uy=k.so[i*3+1],uz=k.so[i*3+2],b0=wq[m],b1=wq[m+1],b2=wq[m+2],b3=wq[m+3],tx=2*(b1*uz-b2*uy),ty=2*(b2*ux-b0*uz),tz=2*(b0*uy-b1*ux);l=Math.min(l,wp[b*3+1]+uy+b3*ty+b2*tx-b0*tz)}return l};
-  const ease=t=>t*t*(3-2*t),LAST=[0,.95,.8,.75];
+  const ease=t=>t*t*(3-2*t),middle=(l,c)=>{let v=0;for(const b of l)v+=wp[b*3+c];return v/l.length};
   /** The body on its way down, lying, or getting up. Leaves joints and turns ready to be written. */
-  const fallen=p=>{const f=p.fall,k=men[p.av],r=f.rag;if(f.at!=='rise'){r.turns(wq);joints(k);r.at(0,X1);for(let b=0;b<BN;b++){wp[b*3]+=(X1.x-p.x)/p.sc;wp[b*3+1]+=(X1.y-p.y)/p.sc;wp[b*3+2]+=(X1.z-p.z)/p.sc}return}
-    const s=f.plan?.[f.i],n=s?(s[0]==='up'?3:0):f.leg,t=ease(clamp(f.t/(s?s[1]:LAST[n]),0,1));if(n===3){moves(p,0);world(p);f.to.set(wq)}mixq(f.q,f.to,t,wq);joints(k);const l=lowest(k);for(let b=0;b<BN;b++)wp[b*3+1]-=l-f.h*(s?(s[0]==='back'?t:f.i===0||f.plan[f.i-1][0]==='back'?1-t:0):n===1?1-t:0)};
+  const fallen=p=>{const f=p.fall,k=men[p.av],r=f.rag;if(f.at!=='rise'){r.turns(wq);joints(k);const[x,y,z]=r.hip;for(let b=0;b<BN;b++){wp[b*3]+=(x-p.x)/p.sc;wp[b*3+1]+=(y-p.y)/p.sc;wp[b*3+2]+=(z-p.z)/p.sc}return}
+    const[n,s]=f.plan[f.i],t=ease(clamp(f.t/s,0,1)),stay=STAYS[n];if(n==='up'){const keep=p.bend;p.bend=0;moves(p,0);world(p);p.bend=keep;f.to.set(wq)}
+    // where the knee or foot that carries the body stood when this began
+    if(f.pin!==f.i){f.pin=f.i;wq.set(f.q);joints(k);f.px=(f.hx??0)+middle(stay,0)*p.sc;f.pz=(f.hz??0)+middle(stay,2)*p.sc}
+    mixj(f.q,f.to,t,wq);joints(k);const l=lowest(k),up=f.i?0:f.h*(1-t);f.hx=f.px-middle(stay,0)*p.sc;f.hz=f.pz-middle(stay,2)*p.sc;for(let b=0;b<BN;b++){wp[b*3]+=f.hx/p.sc;wp[b*3+1]-=l-up;wp[b*3+2]+=f.hz/p.sc}};
   const fallStep=(p,dt,ground,solid)=>{const f=p.fall,r=f.rag;f.t+=dt;p.v=0;
-    if(f.at==='fall'){r.step(dt,ground,solid);r.at(0,X1);p.x=X1.x;p.z=X1.z;p.y=ground(p.x,p.z,X1.y);if(r.quiet>.25||r.t>4){f.at='lie';f.t=0}}
-    else if(f.at==='lie'){if(f.t>f.rest){const l=r.lying();p.yaw=l.back?Math.atan2(-l.x,-l.z):Math.atan2(l.x,l.z);r.turns(wq);joints(men[p.av]);f.h=(r.at(0,X1).y-p.y)/p.sc+lowest(men[p.av]);f.q=wq.slice();f.to=new Float32Array(88);stance(p,l.back?1:2,f.to);f.leg=1;f.at='rise';f.t=0;f.rag=null;if(f.plan){f.i=0;f.back=l.back;f.lay=f.q}}}
-    else if(f.plan){const s=f.plan[f.i];if(f.t>=s[1]+s[2]){f.t=0;if(++f.i>=f.plan.length){p.fall=null;p.wk=0;return true}f.q=f.to;f.to=new Float32Array(88);const n=f.plan[f.i][0];if(n==='back')f.to.set(f.lay);else if(n!=='up')stance(p,n==='crouch'?3:f.back?1:2,f.to)}}
-    else if(f.t>=LAST[f.leg]){f.t=0;if(++f.leg>3){p.fall=null;p.wk=0;return true}f.q=f.to;f.to=new Float32Array(88);if(f.leg===2)stance(p,3,f.to)}
+    if(f.at==='fall'){r.step(dt,ground,solid);r.at(0,X1);p.x=X1.x;p.z=X1.z;p.y=ground(p.x,p.z,X1.y);if(r.quiet>.2||r.t>4.5){f.at='lie';f.t=0}}
+    else if(f.at==='lie'){if(f.t>f.rest){const l=r.lying();p.yaw=Math.atan2(-l.x,-l.z);r.turns(wq);joints(men[p.av]);f.h=Math.max(0,(r.hip[1]-p.y)/p.sc+lowest(men[p.av]));f.q=wq.slice();f.plan=(l.back?[['side',f.hard||f.plan?1.1:.7,f.plan?.35:.05]]:[]).concat(f.plan||RISE[f.hard?'hard':'light']);f.i=0;f.to=new Float32Array(88);stance(p,f.plan[0][0],f.to,f.q);f.at='rise';f.t=0;f.rag=null}}
+    else{const s=f.plan[f.i];if(f.t>=s[1]+s[2]){f.t=0;fallen(p);
+        // the body has moved over its knees and feet: carry on from there
+        if(++f.i>=f.plan.length){p.x+=f.hx-wp0(p,0);p.z+=f.hz-wp0(p,2);p.fall=null;p.wk=0;p.lx=undefined;return true}f.q=f.to;f.to=new Float32Array(88);const n=f.plan[f.i][0];if(n!=='up')stance(p,n,f.to)}}
     return false};
+  /** Where the hips of a standing person are, sideways from their place. */
+  const wp0=(p,c)=>{moves(p,0);world(p);return wp[c]*p.sc};
   const R0=G.touch?8:12,R1=G.touch?26:38,put=(f,row,a)=>{if(!f||f.n>=f.max)return false;f.a.array[f.n*2]=row;f.a.array[f.n*2+1]=a;f.n++;return true},P0=G.ride.pos;
   /** Draw those in view, dt seconds later. */
   // a telephone in the hand: to read, or held up with both hands for a picture
-  const tel=new THREE.InstancedMesh(new THREE.BoxGeometry(.073,.0085,.148),new THREE.MeshStandardMaterial({color:0x15161a,roughness:.22,metalness:.2}),16),X1=new THREE.Vector3,Y1=new THREE.Vector3,Z1=new THREE.Vector3,MT=new THREE.Matrix4;tel.frustumCulled=false;tel.count=0;tel.castShadow=false;scene.add(tel);
+  const tel=new THREE.InstancedMesh(new THREE.BoxGeometry(.073,.0085,.148),new THREE.MeshStandardMaterial({color:0x15161a,roughness:.22,metalness:.2}),16),Y1=new THREE.Vector3,Z1=new THREE.Vector3,MT=new THREE.Matrix4;tel.frustumCulled=false;tel.count=0;tel.castShadow=false;scene.add(tel);
   const phone=(p,row)=>{if(tel.count>=16)return;const s=p.sc,k=men[p.av],lift=(b)=>wp[b*3+1];
     if(p.clip.name==='photo'){if(Math.min(lift(9),lift(17))<lift(3)-.02)return;Z1.set(-Math.cos(p.yaw),0,Math.sin(p.yaw));Y1.set(-Math.sin(p.yaw),0,-Math.cos(p.yaw));X1.set(0,1,0);MT.makeBasis(X1,Y1,Z1);
       MT.setPosition(p.x+(wp[27]+wp[51])/2*s+Y1.x*.05,p.y+Math.max(lift(9),lift(17))*s+.045,p.z+(wp[29]+wp[53])/2*s+Y1.z*.05)}
@@ -238,7 +264,7 @@ export async function init(G){
     const down=into>2.8&&all.reduce((n,q)=>n+(q.fall?1:0),0)<MOST;ride.hit(into,-nx,-nz,{kind:'person',x:p.x,z:p.z});
     if(down){const hard=into>6.9,wx=(p.wx||0)*(p.v>.1),wz=(p.wz||0)*(p.v>.1),sp=into*(hard?.68:.6),up=Math.min(2.1,into*.17),low=rnd()*.35+.1,turn=(rnd()-.5)*.5+side*.6;
       // hit at the height of the bars: the legs lag or lead, one shoulder goes first
-      C.drop(p,(h,i)=>{const k=1+(1-h)*(h>1?.35:low),t=(i>=3&&i<=5||i>=9&&i<=12?1:i>=6&&i<=8||i>=13&&i<=16?-1:0)*turn;return[nx*sp*(k+t*.35)+wx,up*(.6+h*.4)+rnd()*.3,nz*sp*(k+t*.35)+wz]});p.fall.rest=hard?2.6+rnd()*1.4:.9+rnd()*.8;p.fall.hard=hard;p.push=0;p.act=null;p.fl=p.bend=0;cry(p,'hurt')}
+      C.drop(p,(h,side)=>{const k=1+(1-h)*(h>1?.35:low),t=side*turn;return[nx*sp*(k+t*.35)+wx,up*(.6+h*.4)+rnd()*.3,nz*sp*(k+t*.35)+wz]});p.fall.rest=hard?2.6+rnd()*1.4:.9+rnd()*.8;p.fall.hard=hard;p.push=0;p.act=null;p.fl=p.bend=0;cry(p,'hurt')}
     else{p.sway=1;p.swX=nx;p.swZ=nz;p.swK=clamp(into*.3,.3,1);p.alarm=2;cry(p,'brush')}
     for(const q of all)if(q!==p&&Math.hypot(q.x-p.x,q.z-p.z)<15)q.alarm=Math.max(q.alarm||0,5);return true};
   // ---- the street reacts: startled, then some stare, some film and somebody comes to help. p.act={k: help, film or stare, at: where they look, t: seconds, end}
