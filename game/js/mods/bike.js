@@ -27,13 +27,13 @@ else if(k==6.){diffuseColor.rgb*=.7+.5*n2*n1+.2*n1;coat=.25;roughnessFactor+=.2*
 else if(k==9.){diffuseColor.rgb*=.86+.24*n1;fuzz=.4;}
 else if(k==8.){roughnessFactor+=.16*n1;normal=normalize(normal+(n2-.5)*.05*fine*upV);}
 float dust=smoothstep(.25,1.,up)*(.2+.8*n1)*(k==9.?.03:k==4.||k==5.?.12:k==2.?.10:k==8.||k==7.?.09:k==3.?.14:.24);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.33,.28,.22),dust);roughnessFactor=mix(roughnessFactor,.95,dust);metalnessFactor*=1.-dust;coat*=1.-dust*1.4;}`,
-    cloth:'fuzz=1.;',glove:'{float l=dot(diffuseColor.rgb,vec3(.4,.5,.1));roughnessFactor=mix(.74,.42,smoothstep(.02,.16,l))+.22*(cloudy(vO*300.)-.5);fuzz=.25;}',plain:''};
-  const shade=(m,kind='plain')=>{const full=kind!=='plain';m.onBeforeCompile=s=>{s.uniforms.uSun=uSun;s.uniforms.uBar=uBar;s.uniforms.uJolt=uJolt;s.uniforms.uHarm=uHarm;
+    cloth:'fuzz=uFuzz;diffuseColor.rgb+=uPin.x*(1.-smoothstep(.02,.05,abs(fract(vMapUv.x*uPin.y)-.5)));',glove:'{float l=dot(diffuseColor.rgb,vec3(.4,.5,.1));roughnessFactor=mix(.74,.42,smoothstep(.02,.16,l))+.22*(cloudy(vO*300.)-.5);fuzz=.25;}',plain:''};
+  const shade=(m,kind='plain')=>{const full=kind!=='plain';m.onBeforeCompile=s=>{s.uniforms.uSun=uSun;s.uniforms.uBar=uBar;s.uniforms.uJolt=uJolt;s.uniforms.uHarm=uHarm;s.uniforms.uPin=m.userData.pin||={value:new THREE.Vector2};s.uniforms.uFuzz=m.userData.fuzz||={value:1};
       s.vertexShader='uniform vec3 uSun;'+(full?'uniform vec4 uJolt;uniform vec3 uHarm;attribute vec4 rm;attribute vec4 aS;varying vec4 vRm;varying vec4 vS;varying vec3 vO;':'')+'\n'+s.vertexShader.replace('#include <shadowmap_vertex>','\n#ifdef USE_SHADOWMAP\nworldPosition.xyz+=uSun*2.3;\n#endif\n#include <shadowmap_vertex>');
       if(!full)return;
       s.vertexShader=s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
 vRm=rm;vS=aS;vO=position;${kind==='parts'?`if(rm.z>.35&&rm.z<.45){float kf=smoothstep(-.80,-.96,position.z),kh=clamp((position.y-.83)/.165,0.,1.);transformed+=uHarm.x*vec3(.045*kh+.02*sin(position.y*60.)*kf,-.05*kf*kh,(.085*kf-.03)*kh);transformed.y+=uJolt.y+uJolt.x*position.x;transformed.z+=uJolt.z*(position.y-.83);}else if(rm.z>.65&&rm.z<.75){float w=smoothstep(-.50,-.58,position.z)*smoothstep(.80,1.0,position.y);transformed+=vec3(uJolt.w*sign(position.x),uJolt.w*.6,uJolt.y*1.5)*w;}`:''}`);
-      s.fragmentShader='varying vec4 vRm;varying vec4 vS;varying vec3 vO;uniform vec3 uBar,uHarm;float coat,fuzz;'+NOISE+'\n'+s.fragmentShader.replace('#include <lights_physical_pars_fragment>','#include <lights_physical_pars_fragment>\n'+STREET)
+      s.fragmentShader='varying vec4 vRm;varying vec4 vS;varying vec3 vO;uniform vec3 uBar,uHarm;uniform vec2 uPin;uniform float uFuzz;float coat,fuzz;'+NOISE+'\n'+s.fragmentShader.replace('#include <lights_physical_pars_fragment>','#include <lights_physical_pars_fragment>\n'+STREET)
         .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 coat=0.;fuzz=0.;vec3 upV=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);${FINISH[kind]}`)
         .replace('#include <aomap_fragment>',`{float open=vS.w,nv=saturate(dot(normal,normalize(vViewPosition)));vec3 V=normalize(vViewPosition),mid=vS.xyz*2.-1.;
@@ -48,7 +48,7 @@ vec3 L=directionalLights[0].direction,H=normalize(L+V);float nh=saturate(dot(nor
 }`:''}}`)};m.customProgramCacheKey=()=>'bike3'+kind;return m};
   const TL=new THREE.TextureLoader,pic=(f,srgb,rep)=>TL.loadAsync('assets/bike/'+f).then(t=>{t.flipY=false;t.anisotropy=8;if(srgb)t.colorSpace=THREE.SRGBColorSpace;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;return t});
   const [clothMap,clothN]=await Promise.all([pic('cloth.webp',1,1),pic('cloth_n.webp',0,1)]);
-  const parts=shade(new THREE.MeshStandardMaterial({vertexColors:true,envMapIntensity:1.1}),'parts'),petals=shade(new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide}),'parts'),jacket=shade(new THREE.MeshStandardMaterial({color:new THREE.Color(0x3d4a40).multiplyScalar(2.2),map:clothMap,normalMap:clothN,normalScale:new THREE.Vector2(1.15,1.15),roughness:.9,side:THREE.DoubleSide}),'cloth'),denim=shade(cloth(0x46546e,1),'cloth');
+  const parts=shade(new THREE.MeshStandardMaterial({vertexColors:true,envMapIntensity:1.1}),'parts'),petals=shade(new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide}),'parts'),jacket=shade(new THREE.MeshStandardMaterial({map:clothMap,normalMap:clothN,normalScale:new THREE.Vector2(1.15,1.15),roughness:.9,side:THREE.DoubleSide}),'cloth'),denim=shade(cloth(1),'cloth');for(const m of[jacket,denim]){m.userData.pin={value:new THREE.Vector2(0,m===jacket?12:2)};m.userData.fuzz={value:1}}
   const bare=g=>{const n=g.attributes.position.count,b=new Float32Array(n*4).fill(1),a=new Uint8Array(n*4);for(let i=0;i<n;i++){a[i*4]=a[i*4+1]=a[i*4+2]=128;a[i*4+3]=255}if(!g.attributes.rm)g.setAttribute('rm',new THREE.BufferAttribute(b,4));g.setAttribute('aS',new THREE.BufferAttribute(a,4,true));return g};
   let baked=null;const bakes=[],unseen=(g,a)=>{const I=g.index.array,o=[];for(let i=0;i<I.length;i+=3)if(Math.max(a[I[i]*4+3],a[I[i+1]*4+3],a[I[i+2]*4+3])>11)o.push(I[i],I[i+1],I[i+2]);g.setIndex(o)},bake=(m,name,whole)=>{bakes.push([name,m]);const a=baked?.[name];if(a&&a.length===m.geometry.attributes.aS.array.length){m.geometry.attributes.aS.array.set(a);if(!whole&&!G.params.has('whole'))unseen(m.geometry,a)}else if(baked)console.warn('bike: shade of '+name+' is out of date, run pipeline/bike_ao.mjs');return m};
   // ---- small workshop
@@ -149,12 +149,17 @@ vec3 L=directionalLights[0].direction,H=normalize(L+V);float nh=saturate(dot(nor
   for(const a of arms){a.fore=limb(FA,cuff,jacket,root,a.s*2,.0026,.0462,28,20,.0052);a.upper=limb(UA,[[0,0,0],[.015,.030,0],[.05,.049,.1],[.14,.060,.6],[.6,.052],[1,.045,.4]],jacket,root,3+a.s,.0035,0,20,18,.004);
     a.leg=[limb(TH,[[0,.075,.3],[.25,.082,.6],[.8,.062],[1,.060,.4]],denim,root,5+a.s,.003,0,12,12),limb(SH,[[0,.060,.4],[.2,.058],[.75,.050],[.93,.049,.5],[.94,.052,0],[1,.050,0],[1,.030,0]],denim,root,8+a.s,.003,.0615,12,12)];
     
-    const sh=new THREE.SphereGeometry(1,14,9),p=sh.attributes.position;for(let i=0;i<p.count;i++){const z=p.getZ(i),y=p.getY(i);p.setXYZ(i,p.getX(i)*lerp(.036,.046,smooth(-1,.2,-z)),y<0?Math.max(y,-.55)*.03:y*lerp(.075,.032,smooth(-.5,.45,-z)),z*.142)}sh.computeVertexNormals();const sole=slab(.086,.018,.275,.04,[0xe9e2d2,.7,0]);sole.translate(0,-.02,0);a.shoe=add([dress(sh,[0x7b4a28,.6,0]),sole],parts,root,false)}
+    const sh=new THREE.SphereGeometry(1,14,9),p=sh.attributes.position;for(let i=0;i<p.count;i++){const z=p.getZ(i),y=p.getY(i);p.setXYZ(i,p.getX(i)*lerp(.036,.046,smooth(-1,.2,-z)),y<0?Math.max(y,-.55)*.03:y*lerp(.075,.032,smooth(-.5,.45,-z)),z*.142)}sh.computeVertexNormals();const sole=slab(.086,.018,.275,.04,[0xe9e2d2,.7,0]);sole.translate(0,-.02,0);a.shoe=add([dress(sh,[0xffffff,.6,0]),sole],parts,root,false);a.toe=sh.attributes.position.count;
+    a.cuff=add(lathe([[.0325,0],[.0365,.001],[.0368,.026],[.0350,.027]],[0,0,-FA+.004],[0,0,-1],[0xf1efea,.8,0],24),parts,a.fore,false)}
   const rider=[];
   { const g=new THREE.SphereGeometry(1,20,14),p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i),x=p.getX(i),z=p.getZ(i),w=lerp(.165,.215,smooth(-.6,.6,y));p.setXYZ(i,x*w,1.165+y*.275,.345+z*.115-y*.095)}g.computeVertexNormals();const yo=new THREE.CapsuleGeometry(.066,.27,5,14);yo.rotateZ(Math.PI/2);yo.scale(1,.95,1.15);yo.translate(0,1.375,.262);rider.push(add(mergeGeometries([g,yo]),jacket,root));const hip=new THREE.SphereGeometry(1,18,12);hip.scale(.165,.115,.135);hip.translate(0,.965,.33);rider.push(add(hip,denim,root))
     const head=new THREE.SphereGeometry(.115,14,10);head.scale(.85,1.15,1.1);head.translate(0,1.66,.30);rider.push(add(head,new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}),root)) }
 
   for(const a of arms)rider.push(a.g,a.fore,a.upper,...a.leg,a.shoe);   // a.g holds the glove, which fit() changes
+
+  /** What the rider of this bike has on. */
+  const wear=w=>{jacket.color.set(w.sleeve[0]).multiplyScalar(2.2);jacket.roughness=w.sleeve[1];jacket.userData.fuzz.value=denim.userData.fuzz.value=1;if(w.sleeve[1]<.7)jacket.userData.fuzz.value=.15;denim.color.set(w.trousers[0]).multiplyScalar(2.6);denim.roughness=w.trousers[1];jacket.userData.pin.value.x=denim.userData.pin.value.x=w.pin||0;leather.color.setRGB(...w.glove);
+    const k=w.slim||1;for(const a of arms){a.cuff.visible=!!w.cuff;a.fore.scale.set(k,k,1);a.upper.scale.set(k,k,1);for(const l of a.leg)l.scale.set(k,k,1);a.shoe.scale.set(k*k,1,k);const c=a.shoe.geometry.attributes.color,r=a.shoe.geometry.attributes.rm;for(let i=0;i<c.count;i++){col.set(i<a.toe?w.shoe[0]:w.sole);c.setXYZ(i,col.r,col.g,col.b);r.setX(i,i<a.toe?w.shoe[1]:.8)}c.needsUpdate=r.needsUpdate=true}};
 
   // ---- one bike at a time. What moves (wheels, bars, basket goods, arms, levers) stays; fit() takes the old parts off it and hangs the new ones on
   const Bk={x:0,z:-.845,y:.835,w:.158,d:.118,h:.165};
@@ -162,7 +167,7 @@ vec3 L=directionalLights[0].direction,H=normalize(L+V);float nh=saturate(dot(nor
   const fit=async next=>{next=kindOf(next);const turn=++want;if(next===kind)return kind;
     const shades=G.params.has('bake')?null:await loadPack('assets/bike/'+BIKES[next].shade).catch(()=>null);if(turn!==want)return kind;   // someone chose another one meanwhile
     for(const m of made){m.removeFromParent();m.geometry.dispose();if(m.userData.own){m.material.map.dispose();m.material.dispose()}}made=[];bakes.length=0;baked=shades;kind=next;
-    const K=BIKES[kind],paint=K.paint||PAINT,bar=K.bar||ALU,RW=K.wheel||.34,AX_F=V(0,RW,K.axle||-.80),AX_R=V(0,RW,.42);
+    const K=BIKES[kind];wear(K.wear);const paint=K.paint||PAINT,bar=K.bar||ALU,RW=K.wheel||.34,AX_F=V(0,RW,K.axle||-.80),AX_R=V(0,RW,.42);
     const GR=K.rough?{at:V(.366,1.160,-.448),dir:V(.985,-.03,.16).normalize(),roll:.20}:{at:V(.335,1.168,-.425),dir:V(.972,-.045,.23).normalize(),roll:.20};
     // wheels
     const wheel=()=>{const l=[],tr=K.rough?.047:.024,N=48,M=8,g=new THREE.TorusGeometry(RW-tr,tr,M,N),p=g.attributes.position,shadeT=(x,y,z)=>{const r=Math.hypot(x,y),a=Math.atan2(y,x);return r>RW-.006?(Math.abs(z)<.004?.55:(Math.sin(a*70+(z>0?1.6:0))>0?1.5:.6)):1};
@@ -241,7 +246,7 @@ vec3 L=directionalLights[0].direction,H=normalize(L+V);float nh=saturate(dot(nor
       const bl=[[0,0,0],[.02,0,-.006],[.05,0,-.011],[.095,0,-.018],[.135,0,-.026],[.150,0,-.030]].map(p=>V(p[0]*s,p[1],p[2])),b=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(bl),36,1,14);{const c=new THREE.CatmullRomCurve3(bl),p=b.attributes.position,q=V(0,0,0);for(let i=0;i<=36;i++){const t=i/36;c.getPointAt(t,q);const hh=lerp(.0098,.0066,smooth(0,.55,t)),w=lerp(.0052,.0036,t);for(let j=0;j<15;j++){const n=i*15+j,y=p.getY(n)-q.y,z=p.getZ(n)-q.z,x=p.getX(n)-q.x,e=Math.sign(y)*Math.abs(y)**.7;p.setXYZ(n,q.x+x*w,q.y+e*hh,q.z+z*w*(z<0?1-.45*(1-Math.abs(y)):1))}}b.computeVertexNormals()}
       put([dress(b,K.rough?BLACK:ALU),ball([s*.151,0,-.030],.0074,.0082,.0074,K.rough?BLACK:ALU,14,10),rod([0,-.012,0],[0,.0125,0],.0042,STEEL,.0042,6)],parts,piv,false);
     }
-    baked=null;api.kind=kind;return kind};
+    baked=null;api.kind=kind;G.emit('bike',kind);return kind};
 
   // ---- motion
   const A=V(0,0,0),B=V(0,0,0),C=V(0,0,0),D=V(0,0,0),X=V(0,0,0),Y=V(0,0,0),Z=V(0,0,0),mx=new THREE.Matrix4,qs=new THREE.Quaternion;
@@ -278,5 +283,5 @@ vec3 L=directionalLights[0].direction,H=normalize(L+V);float nh=saturate(dot(nor
   await fit(G.params.get('bike')||stored());
 }
 /** Waxed cotton or denim: a woven bump and a little wear. */
-function cloth(color,twill){const S=128,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),d=x.createImageData(S,S),R=rng(twill+3);for(let j=0;j<S;j++)for(let i=0;i<S;i++){const w=twill?Math.sin((i+j)*TAU/8)*.5+Math.sin(i*TAU/4)*.2:(Math.sin(i*TAU/4)*(j&2?1:-1))*.4,v=150+w*50+(R()-.5)*50,k=(j*S+i)*4;d.data[k]=d.data[k+1]=d.data[k+2]=v;d.data[k+3]=255}x.putImageData(d,0,0);
-  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(4,4);t.anisotropy=8;const m=t.clone();m.colorSpace=THREE.SRGBColorSpace;return new THREE.MeshStandardMaterial({color:new THREE.Color(color).multiplyScalar(2.6),map:m,bumpMap:t,bumpScale:.6,roughness:.88,metalness:0,side:THREE.DoubleSide})}
+function cloth(twill){const S=128,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),d=x.createImageData(S,S),R=rng(twill+3);for(let j=0;j<S;j++)for(let i=0;i<S;i++){const w=twill?Math.sin((i+j)*TAU/8)*.5+Math.sin(i*TAU/4)*.2:(Math.sin(i*TAU/4)*(j&2?1:-1))*.4,v=150+w*50+(R()-.5)*50,k=(j*S+i)*4;d.data[k]=d.data[k+1]=d.data[k+2]=v;d.data[k+3]=255}x.putImageData(d,0,0);
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(4,4);t.anisotropy=8;const m=t.clone();m.colorSpace=THREE.SRGBColorSpace;return new THREE.MeshStandardMaterial({map:m,bumpMap:t,bumpScale:.6,roughness:.88,metalness:0,side:THREE.DoubleSide})}

@@ -1,0 +1,12 @@
+// node tools/rider-look.mjs out.jpg [classic flower offroad] : each rider in the game's own light, whole from the front and the back, and the face.
+import {serve,launch} from './browser.mjs';import {createRequire} from 'module';import fs from 'fs';
+const [out,...w]=process.argv.slice(2),kinds=w.length?w:['classic','flower','offroad'],sv=await serve(),b=await launch(),W=330,H=620;
+const row=await Promise.all(kinds.map(async kind=>{const p=await b.newPage({viewport:{width:W*3,height:H},...(process.env.TOUCH?{hasTouch:true,isMobile:true}:{})});p.on('pageerror',e=>console.log(kind,e.message));p.on('console',m=>{if(m.type()==='error'&&!/404/.test(m.text()))console.log(kind,m.text().slice(0,500))});
+  await p.goto(`${sv.url}?still=1&only=bike,people,ground&bike=${kind}&at=-150,545`);await p.waitForFunction('window.__ready',null,{timeout:200000});
+  return p.evaluate(([W,H])=>{const {THREE,renderer,scene,crew:C}=G,k=C.men[C.rider],me={rider:true,av:C.rider,w:k.woman,sc:k.size,top:[0,0,0,0],bot:[0,0,0,0],clip:null,ct:0,wk:0,look:0,pose:3,x:0,y:0,z:0,yaw:0,v:0,row:-1},S=new THREE.Scene,own=[];
+    G.camera.position.set(0,1.5,-3);G.camera.lookAt(0,1,0);G.camera.updateMatrixWorld();G.camera.updateProjectionMatrix();G.time+=1;C.draw([me],.1);
+    for(const f of C.flocks){if(f.n){f.m.frustumCulled=false;S.add(f.m)}}S.environment=scene.environment;S.environmentIntensity=1.6;S.background=new THREE.Color(0x8d96a0);const L=new THREE.DirectionalLight(0xffe6c8,4);L.position.set(-2,3,-3);S.add(L);const L2=new THREE.DirectionalLight(0xffffff,1.6);L2.position.set(2,2,3);S.add(L2);
+    renderer.shadowMap.enabled=false;renderer.setRenderTarget(null);renderer.setPixelRatio(1);renderer.setSize(W*3,H,false);renderer.setScissorTest(true);renderer.autoClear=true;
+    for(const[i,x,y,z,ty,f]of[[0,-.9,1.35,-4.6,.95,24],[1,1.6,1.4,4.4,.95,24],[2,-.45,1.78,-1.7,1.62,17]]){const c=new THREE.PerspectiveCamera(f,W/H,.1,30);c.position.set(x,y,z);c.lookAt(0,ty,i===2?-.05:0);renderer.setViewport(i*W,0,W,H);renderer.setScissor(i*W,0,W,H);renderer.render(S,c)}
+    return renderer.domElement.toDataURL('image/jpeg',.92)},[W,H])}));
+const p=await b.newPage({viewport:{width:W*3,height:H*row.length}});await p.setContent('<body style="margin:0">'+row.map(u=>`<img src="${u}" style="display:block">`).join(''));await p.waitForTimeout(300);await p.screenshot({path:out,type:'jpeg',quality:90});await b.close();sv.close();

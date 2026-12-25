@@ -51,7 +51,7 @@ async function Crew(G,MAX){
 #ifdef FARAWAY
 vMapUv=kU;
 #endif`).replace('#include <beginnormal_vertex>','vec3 objectNormal=kN;').replace('#include <begin_vertex>','vec3 transformed=kP;');
-      s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nflat varying float kG;varying vec4 kT;')
+      s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nflat varying float kG;varying vec4 kT;\n#ifdef OWN\n#define HAIR .95\n#define SCALP mix(.95,.56,smoothstep(.03,.14,dot(kC.rgb,vec3(.3333))))\n#else\n#define HAIR .62\n#define SCALP .56\n#endif')
       .replace('#include <map_fragment>',`vec4 kC=texture2D(map,vMapUv);float kM;
 #ifdef FARAWAY
 kM=kC.a*2.-1.;kC.a=1.;
@@ -59,7 +59,7 @@ kM=kC.a*2.-1.;kC.a=1.;
 vec3 kNT=texture2D(normalMap,vNormalMapUv).xyz;kM=kNT.z;if(kG!=4.)kC.a=1.;
 #endif
 if(kT.a>0.&&kM>0.)kC.rgb=mix(kC.rgb,kT.rgb*dot(kC.rgb,vec3(.2126,.7152,.0722)),kT.a*clamp(kM,0.,1.));if(kG==3.)kC.rgb*=.78;diffuseColor=kC;`)
-      .replace('#include <roughnessmap_fragment>','float roughnessFactor=kG==3.?.12:kG==4.?.62:kG==5.?.56:mix(.6,.92,clamp(kM,0.,1.));')
+      .replace('#include <roughnessmap_fragment>','float roughnessFactor=kG==3.?.12:kG==4.?HAIR:kG==5.?SCALP:mix(.6,.92,clamp(kM,0.,1.));')
       .replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nif(kG==4.)normal*=faceDirection;')
       .replace('#include <normal_fragment_maps>',nor?'if(kG!=4.&&kG!=3.){vec3 mapN=vec3(kNT.xy*2.-1.,0.)*vec3(1.,-1.,1.);mapN.z=sqrt(max(.05,1.-dot(mapN.xy,mapN.xy)));normal=normalize(tbn*mapN);}':'')};
     m.customProgramCacheKey=()=>'folk'+Object.keys(def).join();return m};
@@ -73,10 +73,14 @@ if(kT.a>0.&&kM>0.)kC.rgb=mix(kC.rgb,kT.rgb*dot(kC.rgb,vec3(.2126,.7152,.0722)),k
     for(const a of cast){const[c,n]=await Promise.all([pic(a,true,G.touch?.6:1),pic(a+'n',false)]);renderer.initTexture(c);renderer.initTexture(n);near[a]=flock(geo(a,'a'),kind({FINE:1},c,n),10,dep[0],true);mid[a]=flock(geo(a,'b'),kind({},c,n),24,dep[1],true);if(!G.still)await new Promise(r=>setTimeout(r,30))}};
   const done=load().catch(e=>console.error('people',e));if(G.still)await done;
   // ---- who they are
-  const men=D.people.map((k,a)=>{const J=D[a+'J'],q=D[a+'Q'],off=new Float32Array(66),inv=new Float32Array(88),S=D[a+'S'],so=new Float32Array(12);for(let b=0;b<BN;b++){for(let i=0;i<3;i++)off[b*3+i]=J[b*3+i]-(b?J[PAR[b]*3+i]:0);inv[b*4]=-q[b*4];inv[b*4+1]=-q[b*4+1];inv[b*4+2]=-q[b*4+2];inv[b*4+3]=q[b*4+3]}for(let i=0;i<4;i++)for(let c=0;c<3;c++)so[i*3+c]=S[i*3+c]-J[SB[i]*3+c];return{...k,ball:[1,3].map(i=>[S[i*3],S[i*3+1],S[i*3+2]]),old:old.includes(a),J,off,inv,so,hip:J[1]}});
+  const man=(k,a)=>{const J=D[a+'J'],q=D[a+'Q'],off=new Float32Array(66),inv=new Float32Array(88),S=D[a+'S'],so=new Float32Array(12);for(let b=0;b<BN;b++){for(let i=0;i<3;i++)off[b*3+i]=J[b*3+i]-(b?J[PAR[b]*3+i]:0);inv[b*4]=-q[b*4];inv[b*4+1]=-q[b*4+1];inv[b*4+2]=-q[b*4+2];inv[b*4+3]=q[b*4+3]}for(let i=0;i<4;i++)for(let c=0;c<3;c++)so[i*3+c]=S[i*3+c]-J[SB[i]*3+c];return{...k,ball:[1,3].map(i=>[S[i*3],S[i*3+1],S[i*3+2]]),old:old.includes(a),J,off,inv,so,hip:J[1]}},men=D.people.map(man);
   const CL={f:{},m:{}};for(const c of D.clips){c.len=(c.n-1)/c.fps;CL[c.sex][c.name]=c}
   const lum=(r,g,b)=>.2126*r+.7152*g+.0722*b,pal=[CLOTH,LEGS].map(l=>l.map(c=>c.map(v=>(v/255)**2.2)));
   const tint=(k,i,r)=>{const m=k.mean[i];if(r()<.3)return[0,0,0,0];const l=pal[i].filter(c=>{const q=lum(...c)/m;return q>.22&&q<3.6});if(!l.length)return[0,0,0,0];const c=l[Math.floor(r()*l.length)],v=(.85+r()*.3)/m;return[c[0]*v,c[1]*v,c[2]*v,.86]};
+  // ---- the rider seen from outside: one body of their own for each bike (pipeline/riders.py), only the chosen one in memory, always in full detail
+  let rides='';const hire=async who=>{if(rides===who)return;rides=who;const U='assets/riders/'+who,A=NM,[R,c,n]=await Promise.all([loadPack(U+'.json'),pic('../riders/'+who,true,G.touch?.5:1),pic('../riders/'+who+'n',false,G.touch?.5:1)]);if(rides!==who)return;
+    const f=near[A];if(f){flocks.splice(flocks.indexOf(f),1);scene.remove(f.m);f.g.dispose();f.m.material.map.dispose();f.m.material.normalMap.dispose();f.m.material.dispose()}
+    for(const k in R)if(R[k]?.length!==undefined)D[A+k]=R[k];men[A]=man({woman:R.woman,mean:[1,1],size:R.size},A);near[A]=mid[A]=flock(geo(A,'a'),kind({FINE:1,OWN:1},c,n),1,dep[0],true);if(G.me)Object.assign(G.me,{av:A,w:R.woman,sc:R.size})};
   // ---- movement
   const Q=D.Q,P=D.P,oq=new Float32Array(88),op=new Float32Array(3),wp=new Float32Array(66),wq=new Float32Array(88);
   /** Add a movement at time t with weight w. */
@@ -167,7 +171,8 @@ if(kT.a>0.&&kM>0.)kC.rgb=mix(kC.rgb,kT.rgb*dot(kC.rgb,vec3(.2126,.7152,.0722)),k
       // far off: people at rest move ten times a second, those who walk every other frame
       const every=G.still||p.fall||d<R1||p.talk>0?1:p.v>.1?(d>55?2:1):d>60?9:5;if(fresh||(beat+row)%every===0){pose(p,row,Math.min(p.dt,.3));p.dt=0;moved++}if(!p.fall&&d<R1&&p.wk<.5&&(p.clip.name==='photo'||p.clip.name==='text'))phone(p,row);if(!(d<R0&&put(near[p.av],row,p.av)||d<R1&&put(mid[p.av],row,p.av)))put(far,row,p.av);n++}
     bones.needsUpdate=moved>0;tel.instanceMatrix.needsUpdate=tel.count>0;for(const f of flocks){f.g.instanceCount=f.n;f.m.visible=f.n>0;if(f.n){f.a.clearUpdateRanges();f.a.addUpdateRange(0,f.n*2);f.a.needsUpdate=true}}};
-  return G.crew={drop,fallStep,men,cast,often,tint,draw,flocks,bones};
+  const hired=k=>hire(k).catch(e=>{rides='';console.error('rider',e)});G.on('bike',hired);if(G.still)await hired(G.bike?.kind||'classic');else done.then(()=>hired(G.bike?.kind||'classic'));
+  return G.crew={rider:NM,drop,fallStep,men,cast,often,tint,draw,flocks,bones};
 }
 const SB=[12,13,20,21];   // bones under heel and ball of both feet
 export async function init(G){
