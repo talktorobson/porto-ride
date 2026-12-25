@@ -1,17 +1,17 @@
-// The shapes of everything on wheels. Cars, vans, bus and scooter are meshes (assets/vehicles/models.json, made by pipeline/vehicles.py) with wheels, plates and lamps from here. Tram and metro are built from curves. Front looks to −z, right is +x, ground is y=0.
+// The shapes of everything on wheels. Cars, vans, bus and scooter are meshes (assets/vehicles/models.json, made by pipeline/vehicles.py) with wheels, plates and lamps from here. The rider of the scooter is rider.json (pipeline/rider.py), the helmet is built here. Tram and metro are built from curves. Front looks to −z, right is +x, ground is y=0.
 import * as THREE from 'three';
 import {Kit,fin,curve,drawn,KIND} from './kit.js';
 import {rng,loadPack} from '../lib.js';
+import {drawPlates,COLS,PLW,PLH} from './plates.js';
 const K={...KIND,lens:9,glass:11,round:12,amber:13,signtext:14},GLASS=fin(0x12181b,.05,.0),BLACK=fin(0x17181a,.6),RUB=fin(0x19191a,.9),DARK=fin(0x070708,.95),CHROME=fin(0xc9cccf,.22,.9),ALLOY=fin(0x86898d,.34,.85),SILVER=fin(0x84878b,.45,.55),STEEL=fin(0x2b2d30,.5,.5),CREAM=fin(0xdcd6c4,.35,.1),LENS=fin(0xe9eef0,.08,.25,0,.12),BULB=fin(0xfff3d8,.15,0,0,.75),RED=fin(0xb3100c,.22,0,K.brake),PLATE=fin(0xffffff,.5,0,K.plate),TEXT=fin(0xffffff,.6,0,K.text);
-const AH=1024,PW=1/8,PH=28/AH;export const CELL=[8,PW,PH];
+const OFF=16*PLH-224,AH=1024+OFF,PW=PLW/1024,PH=PLH/AH;export const CELL=[COLS,PW,PH];   // OFF: how far the plates push the rest down
 // atlas: 64 number plates, boards for buses, trams and metro, then the insides of lamps
 export const BOARDS=['FOZ','BOAVISTA','TRINDADE','CAMPANHÃ','MASSARELOS','INFANTE','MATOSINHOS','S. BENTO'];
-const rect=(x,y,w,h)=>[(x+2)/1024,1-(y+h-2)/AH,(x+w-2)/1024,1-(y+2)/AH];
+const rect=(x,y,w,h)=>[(x+2)/1024,1-(y+OFF+h-2)/AH,(x+w-2)/1024,1-(y+OFF+2)/AH];
 export const boardUV=i=>rect(i%4*256,232+Math.floor(i/4)*40,256,40);
 const taxiUV=rect(0,312,256,40),numUV=i=>rect(256+i*128,312,128,40),HEAD=i=>rect(i%3*340,360+Math.floor(i/3)*200,340,200),TAILT=i=>rect(i%4*256,764,256,256);
 const corners=u=>[[u[0],u[1]],[u[2],u[1]],[u[2],u[3]],[u[0],u[3]]];
-export function atlas(){const r=rng(77),L='ABCDEFGHIJLMNOPQRSTUVXZ';return drawn(1024,AH,(x,w,h)=>{x.fillStyle='#888';x.fillRect(0,0,w,h);x.textAlign='center';x.textBaseline='middle';
-  for(let i=0;i<64;i++){const X=i%8*128,Y=(i>>3)*28,l=()=>L[Math.floor(r()*L.length)],d=()=>Math.floor(r()*10);x.fillStyle='#f3f3ee';x.fillRect(X,Y,128,28);x.fillStyle='#1c3f94';x.fillRect(X,Y,12,28);x.fillStyle='#fff';x.font='bold 11px sans-serif';x.fillText('P',X+6,Y+20);x.fillStyle='#111';x.font='bold 21px sans-serif';x.fillText(r()<.5?`${l()}${l()} ${d()}${d()} ${l()}${l()}`:`${d()}${d()} ${l()}${l()} ${d()}${d()}`,X+70,Y+15.5);x.strokeStyle='#222';x.lineWidth=1.5;x.strokeRect(X+.8,Y+.8,126.4,26.4)}
+export function atlas(){return drawn(1024,AH,(x,w,h)=>{x.fillStyle='#888';x.fillRect(0,0,w,h);drawPlates(x,rng(77));x.textAlign='center';x.textBaseline='middle';x.translate(0,OFF);
   BOARDS.forEach((t,i)=>{const X=i%4*256,Y=232+(i>>2)*40;x.fillStyle='#0c0d0c';x.fillRect(X,Y,256,40);x.fillStyle='#ffb52e';x.font='bold 27px sans-serif';x.fillText(t,X+128,Y+21)});
   x.fillStyle='#f6f3e6';x.fillRect(0,312,256,40);x.fillStyle='#14493a';x.font='bold 32px sans-serif';x.fillText('TÁXI',128,333);
   for(let i=0;i<4;i++){x.fillStyle='#efe3bd';x.fillRect(256+i*128,312,128,40);x.fillStyle='#5a2a14';x.font='bold 34px serif';x.fillText(['131','205','22','147'][i],320+i*128,334)}
@@ -59,7 +59,7 @@ function unpack(m,c,L){ // differences back to numbers
   const d=m[`${c}.${L}I`],I=new Uint16Array(d.length);let v=0;for(let i=0;i<d.length;i++)I[i]=v=v+d[i]&65535;o.I=I;o.n=n;return o}
 /** One geometry out of a packed mesh and the parts built here (a finished Kit geometry), in the layout of the vehicle material. */
 function weave(o,H,dress,kit,squash,far){const base=o?o.n:0,kn=kit?kit.attributes.position.count:0,n=base+kn,pos=new Float32Array(n*3),nor=new Int8Array(n*3),aC=new Uint8Array(n*4),aM=new Uint8Array(n*4),uv=new Float32Array(n*2),aW=new Float32Array(n*4),s=H.s/32767,[sx,sy,sz]=squash||[1,1,1];
-  const hd=HEAD(dress[0]),tl=TAILT(dress[1]),rd=HEAD(5),pl=[0,1-PH,PW,1],top=H.h*sy*.865,q=new THREE.Vector3;
+  const hd=HEAD(dress[0]),tl=TAILT(dress[1]),rd=HEAD(5),pl=[.7/1024,1-PH+.7/AH,PW-.7/1024,1-.7/AH],top=H.h*sy*.865,q=new THREE.Vector3;
   for(let i=0;i<base;i++){const y=o.P[i*3+1]*s*sy;pos[i*3]=o.P[i*3]*s*sx;pos[i*3+1]=y;pos[i*3+2]=o.P[i*3+2]*s*sz;q.set(o.N[i*3]/sx,o.N[i*3+1]/sy,o.N[i*3+2]/sz).normalize();nor[i*3]=q.x*127;nor[i*3+1]=q.y*127;nor[i*3+2]=q.z*127;const f=H.fin[o.K[i]];let k=f[0];if(k===1&&dress[4]===1&&y>top)k=5;if(k===1&&dress[4]>2)k=dress[4];
     aC.set([f[1],f[2],f[3],k],i*4);aM.set([f[4]*255,f[5]*255,k===9||k===12?20:0,Math.max(1,o.A[i])],i*4);const t=k===9?hd:k===2?tl:k===12?rd:k===4?pl:null;if(t){const u=o.U[i*2]/255,v=o.U[i*2+1]/255;uv[i*2]=t[0]+(t[2]-t[0])*u;uv[i*2+1]=t[1]+(t[3]-t[1])*v}}
   if(kit){const a=kit.attributes;pos.set(a.position.array,base*3);nor.set(a.normal.array,base*3);aC.set(a.aC.array,base*4);aM.set(a.aM.array,base*4);uv.set(a.uv.array,base*2);aW.set(a.aW.array,base*4);for(let i=base;i<n;i++)if(!aM[i*4+3])aM[i*4+3]=255}
@@ -75,7 +75,8 @@ export async function models(url,pause=()=>0){const[m,body]=await Promise.all([l
       if(n==='bus'&&lod<2)k.quad(...[[.56,2.4],[-.56,2.4],[-.56,2.6],[.56,2.6]].map(([a,b])=>[a,b,H.ends[0]+.24+(b-1.75)*.552]),fin(0xffffff,.5,0,K.text,.3),corners(boardUV(1)));if(n==='bus'&&lod<2)k.quad(...[[-.6,2.36],[.6,2.36],[.6,2.64],[-.6,2.64]].map(([a,b])=>[a,b,H.ends[0]+.25+(b-1.75)*.552]),BLACK);
       // someone at the wheel, there only while the car is driven
       if(!two&&lod<2){const a=k.M.length,zf=Math.min(...W.map(w=>w[2])),seat=SEAT[n];sitter(k,seat[0],seat[1],zf+seat[2],0,n.length+n.charCodeAt(1),lod,3);const own=new Map;for(let i=a;i<k.M.length;i++){let q=own.get(k.M[i]);if(!q)own.set(k.M[i],q={...k.M[i],k:19});k.M[i]=q}}
-      if(two){helmet(k,body.head,lod);if(lod<2)k.quad([-.1,.32,.925],[.1,.32,.925],[.1,.365,.905],[-.1,.365,.905],PLATE,corners([0,1-PH,PW,1]))}
+      if(two){helmet(k,body.head,lod);if(lod<2)for(const[a,b,za,zb,u]of[[.345,.4125,.935,.905,0],[.2775,.345,.965,.935,PW/2]])k.quad([-.085,a,za],[.085,a,za],[.085,b,zb],[-.085,b,zb],PLATE,corners([u,1-PH,u+PW/2,1]))}
+      if(n==='bmw'&&lod<2)k.quad([.25,.36,-2.245],[-.25,.36,-2.245],[-.25,.47,-2.245],[.25,.47,-2.245],PLATE,corners([0,1-PH,PW,1]));   // its mesh has a plate at the back only
       G[L]=weave(unpack(m,c,L),H,dr,two?seated(k.done(50),body,L):k.done(),sq,lod===2)}
     if(two){const k=new Kit;visor(k,body.head);G.g=weave(null,H,dr,k.done(60))}
     if(m[c+'.gK'])G.g=weave(unpack(m,c,'g'),H,dr,null,sq);
@@ -127,7 +128,7 @@ if(kind==20.){int h=int(mod(pic,8.));kC=h<2?vec3(.78,.75,.68):h==2?vec3(.012,.01
 else if(kind==21.){float j=mod(floor(pic/8.),4.);kC*=j<1.?vec3(1.):j<2.?vec3(1.1,1.9,4.2):j<3.?vec3(5.2,3.1,1.9):vec3(3.2,3.5,2.3);}   // jackets
 if(kind==4.)kU+=vec2(mod(pic,cell.x)*cell.y,-floor(pic/cell.x)*cell.z);else if((kind==6.||kind==14.)&&taxi<.5||kind==19.&&iA.w<1.9)p=vec3(0.,.4,0.);
 if(aW.w>.5){float a=iA.x,c=cos(a),s=sin(a);vec2 r=p.yz-aW.xy;p.yz=aW.xy+vec2(r.x*c-r.y*s,r.x*s+r.y*c);q.yz=vec2(q.y*c-q.z*s,q.y*s+q.z*c);if(aW.w>1.5){a=iA.y;c=cos(a);s=sin(a);r=p.xz-vec2(aW.z,aW.y);p.xz=vec2(aW.z,aW.y)+vec2(r.x*c+r.y*s,-r.x*s+r.y*c);q.xz=vec2(q.x*c+q.z*s,-q.x*s+q.z*c);}}
-kD=0.;kF=abs(iD1.w)<.9&&abs(iD1.w)>abs(iD0.w)?iD1:iD0;if(aW.w<.5){vec3 at=p;dent(iD0,p,q);dent(iD1,p,q);}
+kD=0.;kF=abs(iD1.w)<.9&&abs(iD1.w)>abs(iD0.w)?iD1:iD0;if(aW.w<.5){vec3 at=p;dent(iD0,p,q);dent(iD1,p,q);if(kind==4.)p.z+=sign(p.z)*.05*min(1.,kD*2.);}   // the plate stays on top of the folds
 vec3 objectNormal=q;`).replace('#include <begin_vertex>','vec3 transformed=p;');
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
 flat varying vec4 kF;varying float kD;

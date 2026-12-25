@@ -1,6 +1,7 @@
 // Cars that drive the street graph, cars that are parked, the wooden tram and the metro.
 import {Flock,sees} from './kit.js';
 import {models,vehicleMaterial,contact,tram,metro,atlas} from './vehicles.js';
+import {plateFor} from './plates.js';
 import {rng,hash2,clamp} from '../lib.js';
 import {housesAt} from './site.js';
 // what the Portuguese drive: white, greys, black, some blue and red
@@ -53,7 +54,7 @@ export async function init(G){
   const parked=new Map(),Q=100,types=k=>{let t=0;for(const n in MIX)t+=MIX[n][k];return r=>{let q=r*t;for(const n in MIX)if((q-=MIX[n][k])<0)return n;return'leon'}},pickD=types(0),pickP=types(1);
   function park(a,b){const l=cells.get(a*4096+b),out=[];
     // cars on known squares: [x,z,compass heading]
-    for(const[x,z,h]of W.index.parked||[])if(Math.floor(x/Q)===a&&Math.floor(z/Q)===b){const r=rng(Math.round(x*7+z*13)>>>0),n=['leon','c3','a2','prius','bmw','mini'].filter(n=>D[n])[Math.floor(r()*6)]||'leon',P={n,d:D[n],x,z,yaw:-h*Math.PI/180,parked:true,c:PAINT[Math.floor(r()*PAINT.length)],pic:Math.floor(r()*64),spin:r()*6,st:0,v:0,vx:0,vz:0,brake:0};pose(P);out.push(P)}
+    for(const[x,z,h]of W.index.parked||[])if(Math.floor(x/Q)===a&&Math.floor(z/Q)===b){const r=rng(Math.round(x*7+z*13)>>>0),n=['leon','c3','a2','prius','bmw','mini'].filter(n=>D[n])[Math.floor(r()*6)]||'leon',P={n,d:D[n],x,z,yaw:-h*Math.PI/180,parked:true,c:PAINT[Math.floor(r()*PAINT.length)],pic:plateFor(n,r()),spin:r()*6,st:0,v:0,vx:0,vz:0,brake:0};pose(P);out.push(P)}
     if(!l)return out;
     for(const e of l){const o=share(e);if(!o.R&&!o.L)continue;const w=N.w[e.s]/10,r=rng(e.id*31+5);
       for(const sd of[1,-1]){if(!(sd>0?o.R:o.L))continue;const full=.55+r()*.4;let next=e.n0.deg>2?7.5:3,at=0;const stop=e.L-(e.n1.deg>2?7.5:3);
@@ -65,7 +66,7 @@ export async function init(G){
             if(bad||W.collide(x,z,y+.4,d.hw+.1).hit)continue;
             const ns=W.nearestStreet(x+uz*sd*.2,z-ux*sd*.2,6);if(ns&&ns.seg!==e.s&&(ns.dist<Math.abs(off)-.6||N.cls[ns.seg]<=7&&ns.dist<2.7)||crosses(x,z,ux,uz,d.hl,e.s))continue;
             if(out.some(p=>Math.hypot(p.x-x,p.z-z)<p.d.hl+d.hl-.4&&Math.abs((p.x-x)*uz-(p.z-z)*ux)<1.9))continue;
-            const dir=e.ow===2||!e.ow&&sd<0?-1:1,yaw=Math.atan2(-ux*dir,-uz*dir)+(jit-.5)*.03,P={n,d,x,z,yaw,parked:true,c:PAINT[Math.floor(r()*PAINT.length)],pic:Math.floor(r()*64),spin:r()*6,st:(r()-.5)*.3,v:0,vx:0,vz:0,brake:0};
+            const dir=e.ow===2||!e.ow&&sd<0?-1:1,yaw=Math.atan2(-ux*dir,-uz*dir)+(jit-.5)*.03,P={n,d,x,z,yaw,parked:true,c:PAINT[Math.floor(r()*PAINT.length)],pic:plateFor(n,r()),spin:r()*6,st:(r()-.5)*.3,v:0,vx:0,vz:0,brake:0};
             if(n==='van'||n==='cargo')P.c=r()<.7?PAINT[Math.floor(r()*3)]:P.c;pose(P);out.push(P)}
           at+=L}}}
     return out}
@@ -100,7 +101,7 @@ export async function init(G){
   let serial=0;const cars=[];const near=(x,z,r,y)=>cars.some(o=>Math.abs(o.y-y)<4&&Math.hypot(o.x-x,o.z-z)<r+o.d.hl);
   function spawn(first){const a=rnd()*6.283,d=first?18+rnd()*200:120+rnd()*110,px=ride.pos.x+Math.cos(a)*d,pz=ride.pos.z+Math.sin(a)*d,l=cells.get(Math.floor(px/100)*4096+Math.floor(pz/100));if(!l)return;
     let e=null,b=0;for(let i=0;i<5;i++){const q=l[Math.floor(rnd()*l.length)],w=rnd()*[0,0,5,5,4,2,.5,1.5][N.cls[q.s]];if(q.L>14&&w>b){b=w;e=q}}if(!e||!open(e))return;let n=pickD(rnd());if(n==='bus'&&(N.cls[e.s]>4||N.w[e.s]<62))n='leon';if(N.w[e.s]<34&&n!=='scooter')n=rnd()<.6?'c3':'mini';
-    const c={n,d:D[n],c:PAINT[Math.floor(rnd()*PAINT.length)],pic:Math.floor(rnd()*64),mood:.8+rnd()*.3,spin:0,v:0,brake:0,wait:0,lat:0,room:0,id:++serial,ph:rnd()*6};if(n==='prius'&&rnd()<.85){c.pic+=1000;c.c=[19,19,21]}if((n==='van'||n==='cargo')&&rnd()<.6)c.c=PAINT[0];
+    const c={n,d:D[n],c:PAINT[Math.floor(rnd()*PAINT.length)],pic:plateFor(n,rnd()),mood:.8+rnd()*.3,spin:0,v:0,brake:0,wait:0,lat:0,room:0,id:++serial,ph:rnd()*6};if(n==='prius'&&rnd()<.85){c.pic+=1000;c.c=[19,19,21]}if((n==='van'||n==='cargo')&&rnd()<.6)c.c=PAINT[0];
     const dir=e.ow===2?-1:e.ow===1?1:share(e).nar||(rnd()<.5?1:-1);if(!start(c,e,dir,.1+rnd()*.8))return;const g=Math.hypot(c.x-ride.pos.x,c.z-ride.pos.z);if(near(c.x,c.z,c.d.hl+4,c.y)||g<(first?11:90)||!first&&g<170&&sees(G,c.x,1+c.y,c.z,4))return;c.v=c.vmax*.8;cars.push(c)}
   // ---- the bodies that others must not run into: circles, two to a car
   const obs=G.obstacles=[],pool=[];let oc=0;const ob=(x,z,y,r,vx,vz,o)=>{const p=pool[oc]||(pool[oc]={x:0,z:0,y:0,r:0,vx:0,vz:0,o:null});oc++;p.x=x;p.z=z;p.y=y;p.r=r;p.vx=vx;p.vz=vz;p.o=o;obs.push(p)};
