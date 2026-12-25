@@ -43,7 +43,7 @@ export class World{
     if(l)for(const d of l){const dx=d.bx-d.ax,dz=d.bz-d.az,L=dx*dx+dz*dz||1,t=((x-d.ax)*dx+(z-d.az)*dz)/L,m=.6/Math.sqrt(L);if(t<-m||t>1+m)continue;const c=clamp(t,0,1);if(Math.hypot(d.ax+dx*c-x,d.az+dz*c-z)>d.half+.05)continue;const h=d.ay+(d.by-d.ay)*c;if(h<=y+1.3&&(h>best||best>y+1.3)){best=h;deck=d}}
     return{y:best,deck}}
   /** Distances in metres to layer edges at a point, positive inside: {road,paved,green,cobble,bike,sand}. */
-  maskAt(x,z){const tx=Math.floor((x-this.x0)/1000),tz=Math.floor((z-this.z0)/1000),m=this.masks.get(tx+'_'+tz);if(!m)return null;const u=Math.floor(x-this.x0-tx*1000)+1,v=Math.floor(z-this.z0-tz*1000)+1,o=(v*1002+u)*4,o2=o+1002*1002*4,f=k=>(m[k]-128)*6/127;return{road:f(o),paved:f(o+1),green:f(o+2),cobble:f(o2),bike:f(o2+1),sand:f(o2+2)}}
+  maskAt(x,z){const tx=Math.floor((x-this.x0)/1000),tz=Math.floor((z-this.z0)/1000),m=this.masks.get(tx+'_'+tz);if(!m)return null;const u=Math.floor(x-this.x0-tx*1000)+1,v=Math.floor(z-this.z0-tz*1000)+1,o=(v*1002+u)*4,o2=o+1002*1002*4,f=k=>(m[k]-128)*6/127;return{road:this.flat?.has((Math.floor((z-this.z0)/2))*6000+Math.floor((x-this.x0)/2))?Math.min(f(o),-3):f(o),paved:f(o+1),green:f(o+2),cobble:f(o2),bike:f(o2+1),sand:f(o2+2)}}
   // ---- things to bump into: line pieces in 8 m cells
   addWall(ax,az,bx,bz,y0,y1){const w=[ax,az,bx,bz,y0,y1],s=this.solid;const n=Math.max(1,Math.ceil(Math.hypot(bx-ax,bz-az)/4));let last=-1;for(let i=0;i<=n;i++){const k=Math.floor((ax+(bx-ax)*i/n)/8)*16384+Math.floor((az+(bz-az)*i/n)/8);if(k===last)continue;last=k;let l=s.get(k);if(!l)s.set(k,l=[]);l.push(w)}}
   /** A round post, trunk or lamp. */
