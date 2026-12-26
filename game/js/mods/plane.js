@@ -70,6 +70,8 @@ export async function init(G){
     // the edge of the map: the wind turns it round
     if(S.x<W.x0+80||S.x>W.x0+W.w-80||S.z<W.z0+80||S.z>W.z0+W.h-80){const a=Math.atan2(S.x-(W.x0+W.w/2),S.z-(W.z0+W.h/2))-S.yaw;S.yaw+=Math.atan2(Math.sin(a),Math.cos(a))*(1-Math.exp(-h*1.6))}
     const hit=W.collide(S.x,S.z,S.y,.2),roof=roofAt(S.x,S.z);
+    // on a slope the walls of world.js reach higher than the eaves: above the roof the way is free
+    if(hit.hit){const r=Math.max(roof,roofAt(hit.x-hit.nx*.7,hit.z-hit.nz*.7));if(r>-1e8&&S.y>r)hit.hit=false}
     if(roof>-1e8&&S.y<roof&&oy>=roof-.6){S.y=roof+.03;return land('roof')}
     if(hit.hit){const fx=-Math.sin(S.yaw),fz=-Math.cos(S.yaw),k=fx*hit.nx+fz*hit.nz;if(k<0){const rx=fx-2*k*hit.nx,rz=fz-2*k*hit.nz;S.yaw=Math.atan2(-rx,-rz);S.v*=1+k*.6;S.pitch=Math.min(S.pitch,-.15);if(k<-.25){D.hits++;G.sound?.play?.('paper')}}S.x=hit.x;S.z=hit.z}
     const g=W.surfaceAt(S.x,S.z,S.y-1.1),wet=!g.deck&&g.y<W.level+.35,floor=wet?W.level:g.y;if(S.y<floor+.04){S.y=floor+.04;land(wet?'water':g.deck?'deck':'ground')}}
