@@ -200,9 +200,11 @@ export async function init(G){
   const vehicle=s=>{const c=N.cls[s];return c>=1&&c<=8&&!(N.fl[s]&(32|64))},walk=s=>{const c=N.cls[s];return(c===9||c===6||c===14||c===11&&N.name[s])&&!(N.fl[s]&(8|16))};
   /** Long work is cut in pieces: when 3 ms are gone, wait for the next frame. */
   function breath(){let t=performance.now();const f=async()=>{await new Promise(r=>setTimeout(r,G.still?0:14));t=performance.now()};f.due=()=>performance.now()-t>3;return f}
-  /** The post of a traffic light: beside the lane, on the right of those who drive up to it, else on the left, never on a lane, a square, a crossing or a cycle way. Without such a spot there is no light. */
+  /** The post of a traffic light: beside the lane, on the right of those who drive up to it, else on the left, never on a lane, a strip between lanes, a square, a crossing or a cycle way. Without such a spot there is no light. */
   function lightPost(C,l){const w=N.w[l.s]/20,key='s'+Math.round(l.x*5)+','+Math.round(l.z*5)+','+Math.round(Math.atan2(l.dx,l.dz)*4);
-    for(const g of[1,-1])for(const[x,z,dx,dz]of l.back)for(let e=.45;e<2.3;e+=.3){const X=x-dz*g*(w+e),Z=z+dx*g*(w+e),m=W.maskAt(X,Z);if(!m||m.road>-.3||m.road<-1.9||offLane(W,X,Z)<.35||!free(X,Z,.3)||onZebra(X,Z)||!claim(X,Z,.7,key))continue;C.put('signal',X,Z,Math.atan2(-dx,-dz),{post:.12,high:3.4,phase:l.phase});return true}return false}
+    for(const g of[1,-1])for(const[x,z,dx,dz]of l.back)for(let e=.45;e<2.3;e+=.3){const X=x-dz*g*(w+e),Z=z+dx*g*(w+e),m=W.maskAt(X,Z);if(!m||m.road>-.3||m.road<-1.9||offLane(W,X,Z)<.35||island(X,Z,-dz*g,dx*g)||!free(X,Z,.3)||onZebra(X,Z)||!claim(X,Z,.7,key))continue;C.put('signal',X,Z,Math.atan2(-dx,-dz),{post:.12,high:3.4,phase:l.phase});return true}return false}
+  /** Is there another roadway within 5 m behind the post? Then this is a strip or a tip between lanes, no sidewalk. nx,nz points away from the lane. */
+  const island=(x,z,nx,nz)=>{for(let d=1;d<=5;d++)for(const s of[-.6,0,.6]){const X=x+(nx-nz*s)*d,Z=z+(nz+nx*s)*d,m=W.maskAt(X,Z);if(m&&m.road>-.1||offLane(W,X,Z)<0)return true}return false};
   /** On a pedestrian crossing or right beside it. */
   const onZebra=(x,z)=>{const l=W.segCells.get(Math.floor(x/Q)*4096+Math.floor(z/Q));if(l)for(let q=0;q<l.length;q+=2){if(!(N.fl[l[q]]&8))continue;const i=l[q+1],dx=N.px[i+1]-N.px[i],dz=N.pz[i+1]-N.pz[i],t=clamp(((x-N.px[i])*dx+(z-N.pz[i])*dz)/(dx*dx+dz*dz||1),0,1);if(Math.hypot(N.px[i]+dx*t-x,N.pz[i]+dz*t-z)<1.7)return true}return false};
   async function tall(C,a,b){const rest=breath();

@@ -12,6 +12,7 @@ const part=async i=>{const p=await b.newPage({viewport:{width:200,height:120}});
       const ok=await ready(G,o.x,o.z);for(const l of near){left.delete(l);const at=[+l.x.toFixed(0),+l.z.toFixed(0),W.net.names[W.net.name[l.s]]];if(!ok){lost.push(at);continue}
         let q=null;const C={put:(m,x,z,yaw)=>q={x,z,yaw}};S.lightPost(C,l);if(!q){lost.push(at);continue}put.push([q.x,q.z,q.yaw]);
         const m=W.maskAt(q.x,q.z),why=[];if(offLane(W,q.x,q.z)<.3)why.push('on a lane');if(m.road>-.25||m.road<-2)why.push('not at the edge of a street');if(inside(G,q.x,q.z))why.push('in a house');
+        const sx=q.x-l.x,sz=q.z-l.z,side=Math.sign(sx*-l.dz+sz*l.dx)||1;for(const d of[2,4])if((W.maskAt(q.x-l.dz*side*d,q.z+l.dx*side*d)?.road??-1)>.5){why.push('between two roadways');break}
         if(Math.sin(q.yaw)*l.dx+Math.cos(q.yaw)*l.dz>-.6)why.push('turned away');if(Math.hypot(q.x-l.x,q.z-l.z)>30)why.push('far from its place');if(why.length)wrong.push([...at,why.join(', ')])}}}
     return{put,lost,wrong}},[i,n])};
 const r=await Promise.all(Array.from({length:n},(_,i)=>part(i)));await b.close();sv.close();const all=k=>r.flatMap(q=>q[k]),put=all('put'),lost=all('lost'),wrong=all('wrong'),total=put.length+lost.length;
