@@ -44,7 +44,7 @@ export class Ride{
     if(I.go&&this.v>0&&A.share)this.charge=Math.max(0,this.charge-(push+Math.max(0,this.grade)*9.81*(.62-A.hill)*2)*A.share*7.6e-5*this.v*dt);
     let a=push-9.81*this.grade*(I.go>0&&this.grade>0?A.hill:.62)-drag*this.v-.006*this.v*Math.abs(this.v)-(I.go?0:.12*Math.sign(this.v));
     if(I.brake){if(this.v>.15)a-=7.5;else if(!I.go)a=(this.v>-1.4?-1.6:0)}       // brake, then walk it backwards
-    else if(I.ease&&!I.go&&this.v>.3)a-=4.5;       // a thumb let go: slows to a stop, softer than the brake
+    else if(I.ease&&!I.go){if(Math.abs(this.v)>.3)a-=4.5*Math.sign(this.v);else{a=0;this.v*=Math.exp(-dt*8)}}       // a thumb let go, or a look around: slows to a stop, softer than the brake, then a foot holds the bike on any slope
     else if(!I.go&&Math.abs(this.v)<.35&&Math.abs(this.grade)<.35){a=0;this.v*=Math.exp(-dt*8)}
     this.v=clamp(this.v+a*dt,-1.5,17);
     const lim=Math.min(lerp(.62,.16,smooth(0,9,Math.abs(this.v))),Math.atan(1.08*7.2/Math.max(1,this.v*this.v)));   // never more than a leaning rider can hold

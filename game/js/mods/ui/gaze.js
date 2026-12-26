@@ -6,7 +6,7 @@ export function makeGaze(G,U){const ride=G.ride,I=ride.input,say=el('p','gaze');
   V.begin=()=>{if(V.on||ride.fall||G.mode!=='ride')return;V.on=G.gaze=true;home=false;U.root.classList.add('gazing');say.textContent=G.touch||U.root.classList.contains('touch')?'Swipe to look, hold still to ride on':'Drag to look, hold W to ride on';say.classList.add('on');shown=4};
   /** Eyes back on the street, at once if something else comes up. */
   V.end=now=>{if(!V.on)return;V.on=G.gaze=false;I.ease=0;U.root.classList.remove('gazing');say.classList.remove('on');ride.lookX=Math.atan2(Math.sin(ride.lookX),Math.cos(ride.lookX));if(now)ride.lookX=ride.lookY=0;else home=true};
-  V.tick=dt=>{if(V.on){if(I.go||ride.fall)return V.end(!!ride.fall);if(ride.v>.3)I.ease=1;else I.ease=0;if(shown>0&&(shown-=dt)<=0)say.classList.remove('on')}
+  V.tick=dt=>{if(V.on){if(I.go||ride.fall)return V.end(!!ride.fall);I.ease=1;if(shown>0&&(shown-=dt)<=0)say.classList.remove('on')}
     else if(home){const k=Math.exp(-dt*7);ride.lookX*=k;ride.lookY*=k;if(Math.abs(ride.lookX)+Math.abs(ride.lookY)<.01){ride.lookX=ride.lookY=0;home=false}}};
   G.on('crash',()=>V.end(true));
   // a mouse that drags while the bike stands wants to look, not to read the keys

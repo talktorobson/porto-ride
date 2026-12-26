@@ -32,7 +32,8 @@ await wait('side()>.45');check('whoever is in the way steps aside',true,(await p
 check('a standing bike stays where it is',await p.evaluate('Math.hypot(G.ride.pos.x-p0.x,G.ride.pos.z-p0.z)')<.6,(await p.evaluate('Math.hypot(G.ride.pos.x-p0.x,G.ride.pos.z-p0.z)')).toFixed(2)+' m');
 await p.evaluate("said.length=0;G.emit('bell')");await wait('said.length');check('they answer again',true,(await p.evaluate('said')).join(' '));
 // riding: hold, let go, three taps, hold again
-await p.evaluate("G.ride.dock(...G.start)");await send('touchStart',250,450,2);await wait('G.ride.v>4');await p.evaluate('rung=0;most=0;low=99');await send('touchEnd');await send('touchStart',250,450,.12);await send('touchEnd');for(let k=0;k<2;k++){await send('touchStart',250,450,.12);await send('touchEnd')}await send('touchStart',250,450,.12);await p.waitForTimeout(600);
+await p.evaluate("G.ride.dock(...G.start)");await send('touchStart',250,450,2);await wait('G.ride.v>4');await p.evaluate('rung=0;most=0;low=99');await send('touchEnd',undefined,undefined,1);   // a long hold, not a tap
+await send('touchStart',250,450,.12);await send('touchEnd');for(let k=0;k<2;k++){await send('touchStart',250,450,.12);await send('touchEnd')}await send('touchStart',250,450,.12);await p.evaluate('window.t4=G.time');await wait('G.time>t4+.6');
 const e=await p.evaluate('({rung,most,low,v:G.ride.v,...G.ride.input})');check('rings while riding, no jerk, no brake, no fast',e.rung===1&&!e.most&&e.low>3&&e.go===1,JSON.stringify(e));await send('touchEnd');await wait('Math.abs(G.ride.v)<.3');
 }else{
 await run('upright',290,480);
