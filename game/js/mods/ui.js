@@ -1,7 +1,6 @@
 // The interface: opening, riding display, map and way finding, finds, menu, touch.
-import {SKIES} from './weather.js';
-import {BIKES,kindOf} from './bikes.js';
-import {el,esc,icon,store,QUALITY,quality,setQuality} from './ui/shell.js';
+import {kindOf} from './bikes.js';
+import {el,esc,store,quality,setQuality} from './ui/shell.js';
 import {makeIntro} from './ui/intro.js';
 import {makeTune} from './ui/tune.js';
 import {makeHud} from './ui/hud.js';
@@ -11,7 +10,7 @@ import {makeFinds} from './ui/finds.js';
 import {makePower} from './ui/power.js';
 import {makeGaze} from './ui/gaze.js';
 import {makePostcard} from './ui/postcard.js';
-import {ASSIST} from '../ride.js';
+import {menuHtml} from './ui/menu.js';
 import {Atlas} from './ui/atlas.js';
 export async function init(G){
   const css=el('link');css.rel='stylesheet';css.href=new URL('../../ui.css',import.meta.url);const styled=new Promise(r=>{css.onload=css.onerror=r;setTimeout(r,4000)});document.head.append(css);
@@ -38,9 +37,11 @@ export async function init(G){
     U.openMap=o=>{if(G.mode==='intro'){if(o?.start)map.show(o);return}if(menu.classList.contains('on'))menu.classList.remove('on');busy('map');map.show(o)};
     U.jump=d=>{if(G.mode==='intro')return U.begin(d);nav.clear();U.blink(()=>{calm();G.ride.dock(d.x,d.z,d.y);G.ride.lookX=G.ride.lookY=0;if(d.kind==='dock')G.ride.charge=1;U.toast(d.name,'Here is your bike. Mind the hills.','',5)},()=>G.streams.idle)};
     // menu
-    const menu=el('div','menu');root.append(menu);U.dress=()=>{const q=(k,t,on,extra='')=>`<button data-do="${k}" aria-pressed="${!!on}" ${extra}>${t}</button>`;menu.innerHTML=`<button class="x" data-do="resume" aria-label="Close the menu and ride on">${icon.close}</button><div><h2>Paused</h2><button class="go" data-do="resume">Back to the ride</button>${hud.harmed?q('fix','Fix bike'):''}${G.plane?q('fly','Paper airplane'):''}${G.race?G.race.on?q('race','Start the race again')+q('norace','Stop the race'):q('race','Downhill race'):''}${q('card','Postcard')}${q('map','Map')}${q('start','Start somewhere else')}${q('dock','Bike docks')}<p class="row"><span>Sound</span><span class="opts">${q('on','On',!U.muted)}${q('off','Off',U.muted)}</span></p><p class="row"><span>E-bike</span><span class="opts">${Object.entries(ASSIST).map(([k,v])=>q('a-'+k,v.name,G.ride.assist===k)).join('')}</span></p><p class="row"><span>Picture</span><span class="opts">${Object.entries(QUALITY).map(([k,v])=>q('q-'+k,v.name,G.quality===k)).join('')}</span></p><p class="row"><span>Sky</span><span class="opts">${Object.entries(SKIES).map(([k,v])=>q('s-'+k,v.name,(G.sky||'evening')===k)).join('')}</span></p><p class="row"><span>Bike</span><span class="opts">${Object.entries(BIKES).map(([k,v])=>q('b-'+k,v.name,U.bike===k)).join('')}</span></p><p class="foot">${finds.got.size} of ${finds.total} small stories found. <a href="credits.html">Credits</a></p></div>`};
-    U.pause=()=>{if(G.mode!=='ride')return;busy('pause');U.dress();menu.classList.add('on');menu.querySelector('.go').focus({preventScroll:true})};const wake=U.resume;
-    menu.onclick=e=>{const d=e.target.closest('button')?.dataset.do;if(!d){if(!e.target.closest('.row,.foot'))wake();return}if(d==='resume')wake();else if(d==='fix'){wake();G.damage?.fix()}else if(d==='map')U.openMap();else if(d==='fly'){menu.classList.remove('on');G.plane.open()}else if(d==='race'){menu.classList.remove('on');G.race.start()}else if(d==='norace'){G.race.stop();wake()}else if(d==='card'){wake();card.take()}else if(d==='dock')U.openMap({docks:true});else if(d==='start')U.openMap({start:true});else if(d==='on'||d==='off')U.mute(d==='off');else if(d.startsWith('s-')){G.setSky?.(d.slice(2));store.set('sky',d.slice(2));U.dress()}else if(d.startsWith('a-')){power.set(d.slice(2));U.dress()}else if(d.startsWith('b-')){U.ride(d.slice(2));U.dress()}else if(d.startsWith('q-')){if(d!=='q-low'&&G.lite){store.set('quality',d.slice(2));G.light?.better?.();location.reload();return}setQuality(G,d.slice(2));store.set('quality',d.slice(2));U.dress()}};
+    const menu=el('div','menu');root.append(menu);
+    /** Draws the menu anew. It keeps its place and the chosen button, so that a setting can be changed twice. */
+    U.dress=()=>{const y=menu.querySelector('.sheet')?.scrollTop||0,at=menu.contains(document.activeElement)&&document.activeElement.dataset.do;menu.innerHTML=menuHtml(G,U);menu.querySelector('.sheet').scrollTop=y;if(at)menu.querySelector(`.sheet [data-do="${at}"]`)?.focus({preventScroll:true})};
+    U.pause=()=>{if(G.mode!=='ride')return;busy('pause');U.dress();menu.querySelector('.sheet').scrollTop=0;menu.classList.add('on');menu.querySelector('.go').focus({preventScroll:true})};const wake=U.resume;
+    menu.onclick=e=>{const d=e.target.closest('button')?.dataset.do;if(!d){if(!e.target.closest('.sheet'))wake();return}if(d==='resume')wake();else if(d==='fix'){wake();G.damage?.fix()}else if(d==='map')U.openMap();else if(d==='fly'){menu.classList.remove('on');G.plane.open()}else if(d==='race'){menu.classList.remove('on');G.race.start()}else if(d==='norace'){G.race.stop();wake()}else if(d==='card'){wake();card.take()}else if(d==='dock')U.openMap({docks:true});else if(d==='start')U.openMap({start:true});else if(d==='on'||d==='off')U.mute(d==='off');else if(d.startsWith('s-')){G.setSky?.(d.slice(2));store.set('sky',d.slice(2));U.dress()}else if(d.startsWith('a-')){power.set(d.slice(2));U.dress()}else if(d.startsWith('b-')){U.ride(d.slice(2));U.dress()}else if(d.startsWith('q-')){if(d!=='q-low'&&G.lite){store.set('quality',d.slice(2));G.light?.better?.();location.reload();return}setQuality(G,d.slice(2));store.set('quality',d.slice(2));U.dress()}};
     // keys
     G.on('key',c=>{if(G.mode==='intro'){if(map.open){if(c==='Escape')map.close();return}if(!/^(Alt|Control|Meta|Tab|F\d)/.test(c)&&document.activeElement?.tagName!=='BUTTON')intro?.key?.();return}
       if(c==='KeyN')U.mute(!U.muted);
