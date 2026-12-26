@@ -62,7 +62,7 @@ export class Voices{
     T(L.hum.g,on*mv*(hard?bare?.25:.13:bare?.2:.05)*Math.pow(q,.8));T(L.hum.f[0].frequency,240+q*330);T(L.hiss.g,on*mv*(sf==='asphalt'?.085:sf==='paving'?.05:.02)*q);this._rolling(sf,v,on*mv,T);
     const rid=s.riding?1:0,coast=s.pedal?0:1;T(L.tick.g,rid*coast*mv*(.12+.08*clamp(1.3-q,0,1)),.05);T(L.tick.r,Math.max(.08,r),.05);
     const cad=clamp(v,1.2,7)/7;T(L.chain.g,rid*s.pedal*mv*.055);T(L.chain.r,.35+cad*.8);T(L.motor.g,rid*s.pedal*smooth(.3,2,v)*({off:0,eco:.008,tour:.012,turbo:.021}[s.help]??.012));T(L.motor.o1,95+v*46);T(L.motor.o2,190.7+v*92.6);
-    const w=Math.pow(clamp(v/12,0,1.3),1.9)*.55*(s.riding?1:0)+.010;T(L.windL.g,w*(1+.25*Math.sin(s.time*.9)),.25);T(L.windR.g,w*(1+.25*Math.sin(s.time*1.13+2)),.25);T(L.windL.f[0].frequency,330+v*42,.3);T(L.windR.f[0].frequency,370+v*45,.3);
+    const w=Math.pow(clamp(v/12,0,1.3),1.9)*.55*(s.riding||s.fly?1:0)+.010;T(L.windL.g,w*(1+.25*Math.sin(s.time*.9)),.25);T(L.windR.g,w*(1+.25*Math.sin(s.time*1.13+2)),.25);T(L.windL.f[0].frequency,330+v*42,.3);T(L.windR.f[0].frequency,370+v*45,.3);
     const br=rid*s.brake*smooth(.8,3,v);T(L.scrub.g,br*.075,.06);T(L.squeal.g,br*smooth(6.8,2.2,v)*.034+br*.003,.08);T(L.squeal.o,2090+140*smooth(5,1,v),.1);
     T(L.talk.g,.02+.15*s.town,.8);T(L.city.g,.10+.20*s.town,.8);T(L.lap.g,.30*s.water,.6);T(L.lap.f[1].pan,(s.waterPan||0)*.6,.3)}
   fade(v,t=.4){for(const m of[this.master,this.mouths])m.gain.setTargetAtTime(v,this.c.currentTime,t/3)}
@@ -90,6 +90,8 @@ export class Voices{
     else if(name==='fix'){const d=this.out(.3*g,0,.05,0,this.wheels);for(let i=0;i<11;i++)this.partial(d,t+i*.055,1700+R()*300,.35,.03,.001);this.partial(d,t+.85,620,.6,.12,.001);this.partial(d,t+1.12,1240,.5,.35,.001)}
     else if(name==='body'){const k=clamp((o.speed||3)/6,.25,1.1),d=this.out(.9*k*g,pan,.12,620,this.wheels);this.partial(d,t,88,.9,.13,.003);this.partial(d,t+.01,54,.7,.2,.004);this.shot(d,t,'pink',.55,.9,.1);const c2=this.out(.22*k*g,pan,.05,2600,this.wheels);this.shot(c2,t+.02,'pink',1.1,1.3,.22)}
     else if(name==='land'){const k=clamp((o.v||4)/7,.3,1),d=this.out(.95*k*g,0,.05,900,this.wheels);this.partial(d,t,74,.9,.2,.004);this.shot(d,t,'pink',.8,.4,.09);this.shot(this.out(.4*k*g,0,0,0,this.wheels),t+.02,'cobble',1.2,1,.2)}
+    else if(name==='paper'){this.shot(this.out(.22*g,0,.05,0,this.wheels),t,'white',1.6,R(),.05);this.shot(this.out(.14*g,0,.05,0,this.wheels),t+.05,'white',1.2,R(),.06)}
+    else if(name==='splash'){this.shot(this.out(.20*g,0,.2,1400,this.wheels),t,'pink',1.1,R(),.22);this.partial(this.out(.12*g,0,.2,0,this.wheels),t+.05,520,.5,.12,.004)}
     else if(name==='click'){const d=this.out(.3*g,0,0,0,this.wheels);this.partial(d,t,1500,.6,.05,.001);this.partial(d,t+.05,2000,.4,.07,.001)}
     else if(name==='find'||name==='arrive'){const d=this.out(.30*g,0,.7),up=name==='find'?[69,76,81]:[64,69,72,76];up.forEach((m,i)=>{const f=440*Math.pow(2,(m-69)/12);for(const[k,a,l]of[[1,.45,1.5],[2.003,.22,.9],[3.01,.10,.5],[4.02,.05,.3]])this.partial(d,t+i*.11,f*k,a*.55,l,.003)})}
     else if(name==='horn'){const d=this.out(.16*g,pan,.35,lerp(3200,1500,far)),b=o.big?.72:1;for(const[a0,l]of[[0,.16],[.24,.34]])for(const f of[415*b,523*b]){const q=c.createOscillator(),a=c.createGain();q.type='sawtooth';q.frequency.value=f;a.gain.setValueAtTime(0,t+a0);a.gain.linearRampToValueAtTime(.45,t+a0+.012);a.gain.setValueAtTime(.45,t+a0+l);a.gain.linearRampToValueAtTime(0,t+a0+l+.05);q.connect(a).connect(d);q.start(t+a0);q.stop(t+a0+l+.06)}}
@@ -139,7 +141,7 @@ export async function init(G){
   /** Nearest water: look around in rings. */
   const water=()=>{const W=G.world,p=G.ride.pos;if(!W.H)return;for(const r of[6,14,26,45,75,120,200]){let n=0,sx=0,sz=0;for(let i=0;i<10;i++){const a=i/10*TAU+r,x=p.x+Math.cos(a)*r,z=p.z+Math.sin(a)*r;if(W.heightAt(x,z)<W.level+.2){n++;sx+=x;sz+=z}}if(n){const h=Math.max(0,p.y-W.level);st.water=near(Math.hypot(r,h),26);st.waterD=r;st.waterPan=ear(sx/n,sz/n).pan;return}}st.water=0;st.waterD=999};
   G.tick.push(dt=>{if(!V||!V.ready||ctx.state!=='running')return;const l=level();if(l!==lv){lv=l;V.fade(l*.95,.5)}
-    now+=dt;if((step+=dt)<.05)return;step=0;const r=G.ride,I=r.input,play=G.mode==='ride';st.riding=play;st.speed=r.speed||0;st.surface=r.surface;st.pedal=I.go?1:0;st.boost=I.boost;st.help=r.help;st.brake=I.brake||(I.ease&&!I.go?.5:0);st.air=r.air;st.time=now;
+    now+=dt;if((step+=dt)<.05)return;step=0;const r=G.ride,I=r.input,play=G.mode==='ride';st.riding=play;st.fly=G.mode==='fly';st.speed=st.fly?G.plane.s.v*.8:r.speed||0;st.surface=r.surface;st.pedal=I.go?1:0;st.boost=I.boost;st.help=r.help;st.brake=I.brake||(I.ease&&!I.go?.5:0);st.air=r.air;st.time=now;
     if((slow-=.05)<=0){slow=.8;water();const d=Math.hypot(r.pos.x-60,r.pos.z+20);st.town=clamp(Math.exp(-d*d/(900*900))+.55*near(ear(...RIBEIRA).d,150),0,1)}
     V.set(st);if(muted||G.mode==='pause')return;
     if(now>next.bell){const e=ear(...CLERIGOS),g=near(e.d,260);if(g>.012)V.play('clerigos',{gain:Math.min(1,g*1.25+.05),pan:e.pan,far:clamp(e.d/1500,0,1),at:ctx.currentTime+Math.min(3,e.d/340),strikes:1+Math.floor(Math.random()*3)});next.bell=now+110+Math.random()*70}

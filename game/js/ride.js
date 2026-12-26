@@ -12,7 +12,7 @@ export class Ride{
   /** Put the rider on the nearest street, looking along it. */
   dock(x,z,y){const s=this.G.world.nearestStreet(x,z,300,{ride:true,named:true,y});if(!s)return this.place(x,z,0,y);let yaw=Math.atan2(-s.dx,-s.dz);this.place(s.x-s.dz*Math.min(1.2,s.w*.2),s.z+s.dx*Math.min(1.2,s.w*.2),yaw,s.y+.8);return s}
   /** Something was hit. sp: how fast the two closed in, metres a second, n: from the thing to the rider. what: {kind:'wall'|'car'|'person',x,z}. Up to 10 km/h a brush, up to 25 a knock, above that over the bars. */
-  hit(sp,nx,nz,what){if(this.fall||this.hitT>0||sp<.9)return;this.hitT=.7;const hard=sp>6.9,knock=sp>2.8;if(knock||what.kind!=='wall')this.G.emit('crash',{speed:sp,hard,nx,nz,...what});
+  hit(sp,nx,nz,what){if(this.fall||this.hitT>0||sp<.9||this.G.mode==='fly')return;this.hitT=.7;const hard=sp>6.9,knock=sp>2.8;if(knock||what.kind!=='wall')this.G.emit('crash',{speed:sp,hard,nx,nz,...what});
     this.shake=Math.max(this.shake,Math.min(1,sp/(hard?6:9)));const side=Math.sign(Math.cos(this.yaw)*nx-Math.sin(this.yaw)*nz)||1;this.wrenchV+=side*Math.min(13,2+sp*1.7);
     if(knock&&!hard){this.v*=what.kind==='person'?.35:.2;this.daze=.55;return}if(!hard){if(what.kind==='person')this.v*=.75;return}
     // over the bars: the rider keeps most of the speed, less what the thing took
