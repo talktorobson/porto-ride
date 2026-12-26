@@ -1,0 +1,14 @@
+{
+ "about": "Ground set by hand where the satellite heights are wrong: they include roofs, so a dense hillside comes out metres too high and spills over the streets below. Heights in metres are estimates by eye, fitted to the heights of the bridge and the water in our model. x east, z south, as in the page. strip: the ground within left (north) and right (south) metres of the line. ring: the ground inside the ring. Both take the height of the nearest points of their lines, so they are level from side to side. Later entries lie over earlier ones. bank: how steeply the old hill may rise behind the edge.",
+ "areas": [
+  {"name": "Cais da Ribeira, from the square to the bridge", "left": 8, "right": 9, "strip": [[-161.8,576.6,7.0],[-145.8,574,7.0],[-109.2,566.8,7.15],[-78.6,561.4,7.3],[-35.2,553.4,7.5],[-8.2,548,7.65],[19.6,542.4,7.85],[43,537.4,8.3]]},
+  {"name": "Junction at the Ponte Luiz I and the road from the tunnel", "bank": 1.1,
+   "ring": [[12,546],[30,545],[44,541],[50,539.7],[47,545],[52,544],[54,550],[71,550.6],[74.5,549.5],[76,547.5],[88,545],[97,542.5],[99.5,541.5],[100,534.5],[99.5,521.5],[88,519.5],[75,515.5],[67,511.5],[61,506.5],[54,500],[45,492],[34,485],[24,480.5],[14.5,478],[14.5,494],[12.5,505],[12,540]],
+   "lines": [[[14.5,484.5,15],[29,490,14.2],[43,497,13.2],[57,510,11.8],[67,519,10.7],[74.2,523,10.1],[83,526,9.7],[99,529,9.5]],[[12,544,7.8],[43,537.4,8.3],[60.2,533.6,8.9],[70,531,9.3]],[[54,547,9.1],[72,542.8,9.3],[88,540,9.2],[97,542,8.8]]]},
+  {"name": "Lower quay by the river", "ring": [[-20,552.6],[-8.7,550.6],[33,542.6],[44,541.6],[47,545],[52,544],[54,550.6],[71,551.3],[72,563],[58,563],[54,557.5],[5,558],[-12,561],[-20,561.5]],
+   "lines": [[[-20,557,7.4],[0,553,7.2],[25,550,7.0],[40,550,6.7],[60,556,5.4],[70,558,5.1]],[[52.5,547,8.9],[43.5,547.6,6.8]]]},
+  {"name": "Largo Miguel Bombarda before Sandeman, flat with a low terrace along the front", "bank": 0.16, "ring": [[-178,866],[-122,849],[-110,877],[-113,884],[-146,896],[-166,900],[-170,890]],
+   "lines": [[[-178,866,6.2],[-150,858,6.0],[-122,850,5.9]],[[-172,874,6.2],[-150,867,6.1],[-122,859,6.0]],[[-166,897,6.9],[-146,890,6.7],[-117,880,6.6]]]},
+  {"name": "WOW square", "bank": 0.3, "ring": [[-263,1138],[-240,1138],[-223,1152],[-219,1163],[-216,1172],[-213,1184],[-228,1195],[-240,1187],[-263,1162]], "lines": [[[-250,1140,28.0],[-226,1192,29.0]]]}
+ ]
+}

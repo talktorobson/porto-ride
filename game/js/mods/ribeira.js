@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {Kit,M,mk,stoneMaterial} from './centre/kit.js';
 import {MURO as WALL,overMuro} from '../style.js';
 const OX=-60,OZ=560,STEEL=mk(4,0x2c3236,.45,.4),DECK=mk(4,0x8f8a82,.8),DOORS=[M.green,M.red,M.wood,mk(4,0x23405a,.5)];
-const top=x=>13.7+(x+153)/185*1.6; // the walk on the wall climbs gently towards the bridge
+const top=x=>12.4+(x+153)/185*1.6; // the walk on the wall climbs gently towards the bridge
 // west side of the square, south to north, and the corner house on the river
 const ARCADE=[[[-185.3,573.9],[-188.2,558]],[[-188.2,551.3],[-190.1,542.6]],[[-190.1,542.6],[-194.7,524.1]],[[-196.6,575.4],[-186.5,574.2]]];
 const CAFE=[[-235.4,592.6],[-269.1,597.5],[-266.4,606],[-235.4,601.6]],KIOSK=[[-205.5,856],[-230.6,863.5],[-228.6,870],[-203.6,862.5]],RIO=[[-322.3,889.3],[-357.1,899.8],[-354.5,908.5],[-319.7,898]];
@@ -22,6 +22,8 @@ export async function init(G){
   for(const p of[[-150,560],[-145,562],[-137,560.5],[-100,557],[-252,595],[-252,600.5],[-338.4,898.9],[-227.3,866.1],[-214.7,862.3]])G.hideAt(...p);
   // the houses behind the wall look out over it (the mesh worker does the same)
   const open=v=>{for(const b of v.list){const R=b.ring,n=R.length;for(let i=0;i<n;i++)if(b.ef[i]===0&&overMuro(R[i],R[(i+1)%n]))b.ef[i]=2}return v},set=G.houses.set;for(const v of G.houses.values())open(v);G.houses.set=function(k,v){return set.call(this,k,open(v))};
+  // the map's garden walls on the climb to the bridge: there is a rail there, below
+  const nw=G.noWall;G.noWall=(x,z)=>x>-12&&x<72&&z>534.5&&z<553||x>5&&x<14&&z>474&&z<497||nw(x,z);
   const names=[],pic=(art,x0,x1,y0,y1,z,k)=>{const[u,v,w,h]=art[k],sx=(x1-x0)/w,sy=(y1-y0)/h;K.plate([[x0,y0],[x1,y0],[x1,y1],[x0,y1]],[],z-.02,z,{edge:false,art:['s',x0-u*sx,y0-v*sy,x0-u*sx+sx,y0-v*sy+sy]})};
   // ---- streets that pass under the wall, and the walk on top of it
   const pass=[];for(let s=0;s<N.count;s++){const nm=N.names[N.name[s]];for(let i=N.off[s];i<N.off[s+1]-1;i++){const x=(N.px[i]+N.px[i+1])/2,z=(N.pz[i]+N.pz[i+1])/2,riba=x>-300&&x<40&&z>530&&z<612,gaia=x>-480&&x<0&&z>790&&z<950;if(!riba&&!gaia)continue;
@@ -53,6 +55,11 @@ export async function init(G){
   // ---- low pavilions of glass and steel on the quays
   for(const[R,h]of[[CAFE,3.5],[RIO,3.6],[KIOSK,3.4]]){let g=-1e9;for(const p of R)g=Math.max(g,H(...p));for(let i=0;i<4;i++){const a=R[i],b=R[(i+1)%4],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(L/3.4)),w=L/n;K.root(...a,...b,g,()=>{K.use(M.graniteW,()=>K.box(0,L,-2.5,.12,-.4,.06,'bd'));K.use(M.glassB,()=>K.box(0,L,.12,h,-.16,-.12,'bd'));K.use(STEEL,()=>{for(let k=0;k<=n;k++)K.box(k*w-.05,k*w+.05,.1,h,-.12,.02,'bd');K.box(0,L,2.35,2.43,-.12,0,'b')})});W.addWall(...a,...b,g-2,g+h)}
     const c=R.reduce((s,p)=>[s[0]+p[0]/4,s[1]+p[1]/4],[0,0]),e=R.map(p=>{const d=Math.hypot(p[0]-c[0],p[1]-c[1]);return[p[0]+(p[0]-c[0])/d*1.5-OX,p[1]+(p[1]-c[1])/d*1.5-OZ]});K.use(mk(4,0xd9d6cd,.7),()=>{K.prism(e,g+h,g+h+.32);K.face(...e.slice().reverse().map(p=>[p[0],g+h,p[1]]))})}
+  // ---- where the quay climbs to the bridge: granite face and iron rail above the lower quay, and the mouth of the tunnel in the hill
+  const EDGE=[[[-8.7,550.4],[33,542.3]],[[43.5,541.4],[51.5,539.6]],[[53.6,550.7],[71,551]]];
+  for(const[a,b]of EDGE){const L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.ceil(L/2.5),ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L;for(let k=0;k<n;k++){const f=t=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],p=f(k/n),q=f((k+1)/n),w=L/n,hi=P=>H(P[0]+uz*2.6,P[1]-ux*2.6),lo=Math.min(H(p[0]-uz*2.6,p[1]+ux*2.6),H(q[0]-uz*2.6,q[1]+ux*2.6)),y=(hi(p)+hi(q))/2+.1;
+    K.root(...p,...q,y,()=>{K.use(M.granite,()=>K.box(0,w,Math.min(-.4,lo-y-.6),-.02,-.75,.3,'blrdu'));K.use(M.carved,()=>K.box(0,w,-.02,.08,-.75,.36,'b'));K.railing(0,w,.08,.12,1.02,.16)});W.addWall(...p,...q,lo-1,y+1.1)}}
+  {const a=[14.6,495.5],b=[14.6,475.5],y=Math.min(H(17,484),H(17,488))-.2,h=Math.max(H(8,478),H(8,484),H(8,492))-y+1.1;K.root(...a,...b,y,()=>{K.use(M.granite,()=>K.facade(20,h,[{x:11,y:0,w:11.4,h:6.4,top:'round',kind:'void',frame:.6,p:.12}],{y0:-1,depth:1.1}));K.use(M.carved,()=>K.box(0,20,h-.3,h,-.6,.2,'b'));K.use(mk(4,0x0b0b0c,.95),()=>K.box(4.6,17.4,-1,7,-3,-2.6,'blrdu'))});W.addWall(...a,...b,y-1,y+h)}
   // ---- one mesh for the shell, one for what is only worth drawing nearby, one for the painted sheet
   const m=stoneMaterial(G.tex),grp=new THREE.Group;grp.position.set(OX,0,OZ);grp.name='ribeira';let fine=null;
   for(const[g,t,d]of[[K.shell.geometry(),m],[K.det.geometry(),m,1],[K.arts.get('s').artGeometry(),S.mat]]){const q=new THREE.Mesh(g,t);q.castShadow=!d;q.receiveShadow=true;grp.add(q);if(d)fine=q}

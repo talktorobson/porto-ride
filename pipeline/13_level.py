@@ -28,10 +28,29 @@ pri=PRI[cls]*np.where(n['fl']&(8|16|32|64),.3,1)
 def height(a,x,z,c=C):
     fx=np.clip((x-x0)/c,0,a.shape[1]-1.001); fz=np.clip((z-z0)/c,0,a.shape[0]-1.001); i=fx.astype(int); j=fz.astype(int); u=fx-i; v=fz-j; p,q,r_,s=a[j,i],a[j,i+1],a[j+1,i],a[j+1,i+1]
     return np.where(u+v<=1,p+(q-p)*u+(r_-p)*v,s+(r_-s)*(1-u)+(q-s)*(1-v))
+# ---- ground set by hand, known_ground.json
+def by_hand(a):
+    """a with the areas of known_ground.json laid into it. Houses outside an area keep the ground they stand on."""
+    from scipy.spatial import cKDTree
+    a=a.copy(); done=np.zeros(a.shape,bool); K=json.load(open('pipeline/known_ground.json'))['areas']; built=ndimage.binary_dilation(house,iterations=3)
+    for k in K:
+        ls=k.get('lines')or[k['strip']]; q=np.vstack([np.vstack([np.linspace(u,v,max(2,int(np.hypot(v[0]-u[0],v[1]-u[1])*2)))for u,v in zip(l[:-1],l[1:])])for l in ls]); T=cKDTree(q[:,:2]); e=np.array(k.get('ring')or k['strip']); lo=e[:,:2].min(0)-20; hi=e[:,:2].max(0)+20
+        i=np.arange(max(0,int((lo[0]-x0)/C)),min(W,int((hi[0]-x0)/C)+1)); j=np.arange(max(0,int((lo[1]-z0)/C)),min(H,int((hi[1]-z0)/C)+1)); px,pz=[m.ravel() for m in np.meshgrid(x0+C*i,z0+C*j)]; at_=np.ix_(j,i); dd,ii=T.query(np.c_[px,pz],k=40); ww=1/(dd+.3)**4; y=(q[ii,2]*ww).sum(1)/ww.sum(1)
+        if 'ring' in k:
+            inn=np.zeros(len(px),bool); near=np.full(len(px),1e9)
+            for u,v in zip(e,np.roll(e,-1,0)):
+                inn^=((u[1]>pz)!=(v[1]>pz))&(px<(v[0]-u[0])*(pz-u[1])/((v[1]-u[1])or 1e-9)+u[0]); d_=v-u; t_=np.clip(((px-u[0])*d_[0]+(pz-u[1])*d_[1])/(d_@d_),0,1); near=np.minimum(near,np.hypot(px-u[0]-d_[0]*t_,pz-u[1]-d_[1]*t_))
+        else:
+            b=dd[:,0]; l=ii[:,0]; g_=np.gradient(q[:,:2],axis=0)[l]; side=g_[:,0]*(pz-q[l,1])-g_[:,1]*(px-q[l,0]); inn=(b<np.where(side>0,k['right'],k['left']))&(l>0)&(l<len(q)-1); near=np.full(len(px),1e9)
+        sh=(len(j),len(i)); inn=inn.reshape(sh); y=y.reshape(sh); near=near.reshape(sh); o=a[at_]
+        if 'bank' in k: hs=built[np.clip((pz+5000).astype(int),0,6999),np.clip((px+8000).astype(int),0,11999)].reshape(sh); o=np.where(~inn&~hs&~done[at_]&(near<16),np.minimum(o,y+k['bank']*near),o)
+        a[at_]=np.where(inn,y,o); done[at_]|=inn
+    return a,done
 # ---- where the pavement lies: hard ground from the pictures of 03_pack.py, up to the houses and a corner further, so that no slab hangs on a corner in the hill. Under the houses the ground may slope as it likes
 sys.path.insert(0,'tools'); from tilt import layers
 hard,house,_=layers(); hard&=~house; walk=np.zeros((H,W),bool)
 r_=ndimage.distance_transform_edt(~hard); jj=np.clip((np.arange(H)*C).astype(int),0,6999); ii=np.clip((np.arange(W)*C).astype(int),0,11999); walk=(r_[jj][:,ii]<3.6); REACH=9.
+g,hand=by_hand(g); m=hand[np.clip(((Z-z0)/C).round().astype(int),0,H-1),np.clip(((X-x0)/C).round().astype(int),0,W-1)]; m&=lv==0; Y[m]=height(g,X[m],Z[m]); Y0=Y.copy()
 pieces=np.flatnonzero(seg[:-1]==seg[1:]); L=np.hypot(X[pieces+1]-X[pieces],Z[pieces+1]-Z[pieces]); pieces=pieces[(L>.05)&(lv[pieces]==0)&(lv[pieces+1]==0)]
 key=np.round(X*5).astype(np.int64)*1000003+np.round(Z*5).astype(np.int64)
 tied=np.isin(key,key[lv>0])                       # the ends of bridges and tunnels stay where they are
@@ -58,16 +77,27 @@ def together():
         D=sparse.coo_matrix((np.r_[1-fa,fa,fb-1,-fb],(np.r_[j,j,j,j],np.r_[node[ia],node[ia+1],node[ib],node[ib+1]])),shape=(len(A),N)).tocsr(); y0=y(Y); W_=sparse.diags(g)
         K=M+D.T@W_@D; c,info=cg(K,-D.T@(g*(y0[A]-y0[B])),x0=c,rtol=1e-6,maxiter=4000,M=sparse.diags(1/K.diagonal())); Y1=Y+c[node]; print('streets side by side: pairs',int((g>0).sum()),'apart before',np.percentile(abs(dh[g>0]),[50,90]).round(2),'after',np.percentile(abs((y(Y1)[A]-y(Y1)[B])[g>0]),[50,90]).round(2),'most moved',abs(c).max().round(2),info)
     Y[:]=Y1
+def calm():
+    """Streets climb evenly. The satellite heights include roofs, so streets between houses go up and down in waves of 30 to 60 m that Porto does not have: such waves are taken out, long climbs stay."""
+    from scipy import sparse
+    from scipy.sparse.linalg import cg
+    u,node=np.unique(key,return_inverse=True); N=len(u); use=(cls<=11)&(cls!=0); i=np.arange(1,len(X)-1); i=i[(seg[i-1]==seg[i])&(seg[i+1]==seg[i])&use[seg[i]]&(lv[i-1]==0)&(lv[i]==0)&(lv[i+1]==0)]; T_=[np.c_[i-1,i,i+1]]
+    # where one piece of street goes straight on as another, the climb goes on too
+    a=np.flatnonzero((seg[1:]==seg[:-1])&np.r_[True,seg[1:-1]!=seg[:-2]]); b=np.flatnonzero((seg[1:]==seg[:-1])&np.r_[seg[2:]!=seg[1:-1],True])+1; ends=np.r_[a,b]; inner=np.r_[a+1,b-1]; k=use[seg[ends]]&(lv[ends]==0)&(lv[inner]==0); ends,inner=ends[k],inner[k]; o=np.argsort(node[ends],kind='stable'); ends,inner=ends[o],inner[o]; st=np.flatnonzero(np.r_[True,np.diff(node[ends])!=0]); on=[]
+    dx,dz=X[inner]-X[ends],Z[inner]-Z[ends]; l=np.hypot(dx,dz)+1e-9; dx/=l; dz/=l
+    for p,q in zip(st,np.r_[st[1:],len(ends)]):
+        free=list(range(p,q))
+        while len(free)>1:
+            c,v,w=min((dx[v]*dx[w]+dz[v]*dz[w],v,w) for n_,v in enumerate(free) for w in free[n_+1:])
+            if c>-.82: break
+            on.append((inner[v],ends[v],inner[w])); free.remove(v); free.remove(w)
+    T_=np.vstack(T_+[np.array(on)]); p,i,q=T_.T; a=np.maximum(np.hypot(X[i]-X[p],Z[i]-Z[p]),1); b=np.maximum(np.hypot(X[q]-X[i],Z[q]-Z[i]),1); m_=(a+b)/2; j=np.arange(len(i)); lam=np.where(CAR[seg[i]],30000.,60000.)
+    D=sparse.coo_matrix((np.r_[1/a/m_,-(1/a+1/b)/m_,1/b/m_],(np.r_[j,j,j],np.r_[node[p],node[i],node[q]])),shape=(len(i),N)).tocsr(); own_=np.zeros(N); np.add.at(own_,node[i],m_); own_=np.maximum(own_,.5); fix=np.zeros(N); fix[node[tied|(lv>0)|m]]=1; y=np.zeros(N); y[node]=Y
+    from scipy.sparse.linalg import spsolve
+    w_=m_*lam; c=spsolve((D.T@sparse.diags(w_)@D+sparse.diags(own_+fix*1e6)).tocsc(),-D.T@(w_*(D@y))); print('streets made even, moved p50/95/99/max',np.percentile(abs(c),[50,95,99,100]).round(2)); c=c.clip(-4,4); Y[:]=Y+np.where(use[seg]&(lv==0),c[node],0)
+calm()
 together()
 # ---- a foot or bike way beside a street lies on its pavement, at its height, and leaves it gently
-def calm():
-    """Pedestrian streets climb evenly: waves shorter than about 60 m come from the coarse ground, not from Porto."""
-    from scipy import sparse
-    from scipy.sparse.linalg import spsolve
-    u,node=np.unique(key,return_inverse=True); N=len(u); i=np.arange(1,len(X)-1); i=i[(seg[i-1]==seg[i])&(seg[i+1]==seg[i])&(cls[seg[i]]==9)&(lv[i-1]==0)&(lv[i]==0)&(lv[i+1]==0)]
-    a=np.maximum(np.hypot(X[i]-X[i-1],Z[i]-Z[i-1]),1); b=np.maximum(np.hypot(X[i+1]-X[i],Z[i+1]-Z[i]),1); m=(a+b)/2; j=np.arange(len(i)); D=sparse.coo_matrix((np.r_[1/a/m,-(1/a+1/b)/m,1/b/m],(np.r_[j,j,j],np.r_[node[i-1],node[i],node[i+1]])),shape=(len(i),N)).tocsr()
-    own_=np.zeros(N); np.add.at(own_,node[i],m); own_=np.maximum(own_,1); fix=np.zeros(N); fix[node[tied|(lv>0)|CAR[seg]]]=1; K=(D.T@sparse.diags(m*8000)@D+sparse.diags(own_+fix*1e6)).tocsc(); y=np.zeros(N); y[node]=Y; c=spsolve(K,-D.T@(m*8000*(D@y))); c=c.clip(-1.5,1.5); Y[:]=Y+c[node]; print('pedestrian streets made even, moved p50/95/max',np.percentile(abs(c[node[i]]),[50,95,100]).round(2))
-calm()
 def beside(host,guest,near):
     from scipy.spatial import cKDTree
     q=[];qh=[];qw=[]
@@ -104,12 +134,26 @@ f=np.clip((road-2.4)/3,0,1); num=nums[1]+nums[0]*f; den=dens[1]+dens[0]*f     # 
 to=num/np.maximum(den,1e-30); wet=g<1
 amt=np.where(wet&(edge>C*1.42+.6),0,amt)          # a street may hold up its own edge over the water, not more
 new=np.where(den>0,g*(1-amt)+to*amt,g)
+# ---- squares and other paved ground lie between their streets like a sheet, not on the bumps of the hill data; 30 m away from any street the old ground has its say again
+def sheet():
+    from scipy import sparse
+    from scipy.sparse.linalg import cg
+    pv=hard[jj][:,ii]&~hand&(new>1); free=pv&(amt<.9); lab,_n=ndimage.label(pv); has=np.zeros(_n+1,bool); has[np.unique(lab[pv&~free])]=True; free&=has[lab]; idx=np.full(new.shape,-1); idx[free]=np.arange(free.sum()); N=int(free.sum()); R_=[];C_=[];V_=[]; tie=(C/30)**2; dg=np.full(N,tie); b=tie*new[free]
+    for ax_,s_ in((0,1),(0,-1),(1,1),(1,-1)):
+        o=np.roll(new,s_,ax_)[free]; k=np.roll(idx,s_,ax_)[free]; p_=np.roll(pv,s_,ax_)[free]; dg+=p_; f_=p_&(k<0); b=b+np.where(f_,o,0); e=np.flatnonzero(k>=0); R_.append(e); C_.append(k[e]); V_.append(np.full(len(e),-1.))
+    M=sparse.coo_matrix((np.concatenate(V_),(np.concatenate(R_),np.concatenate(C_))),shape=(N,N)).tocsr()+sparse.diags(dg); v,info=cg(M,b,x0=new[free].astype(float),rtol=1e-7,maxiter=3000,M=sparse.diags(1/dg)); print('paved ground between streets:',N,'corners, moved p50/95/max',np.percentile(abs(v-new[free]),[50,95,100]).round(2),info); new[free]=v
+    # where two streets lie at unlike heights the paved ground between them is no ramp: each street keeps its level halfway, and a wall stands between (materials.js draws steep paved ground as masonry)
+    gz_,gx_=np.gradient(new,C); sl=ndimage.uniform_filter(np.where(pv,np.minimum(np.hypot(gx_,gz_),2),0),5)/np.maximum(ndimage.uniform_filter(pv.astype(float),5),.2); near=lambda ok:new[tuple(ndimage.distance_transform_edt(~ok,return_distances=False,return_indices=True))]
+    was=new.copy(); nr=near(pv&~free); up=ndimage.gaussian_filter(np.where(free,np.clip(nr-was,-1,1),0),2)>0; keep=pv&~free; far=ndimage.distance_transform_edt(~keep,return_distances=False,return_indices=True); hi_=np.where(nr>=was,nr,np.nan); lo_=np.where(nr<was,nr,np.nan); full=lambda a_:a_[tuple(ndimage.distance_transform_edt(np.isnan(a_)|~free,return_distances=False,return_indices=True))]; hi_,lo_=full(hi_),full(lo_)
+    T_=np.clip((sl-.16)/.06,0,1)*free*(hi_-lo_>2.2); new[:]=was*(1-T_)+np.where(up,hi_,lo_)*T_; print('paved corners set on two levels with a wall between:',int((T_>.5).sum()))
+sheet()
 # ---- the ground never comes through a bridge where it did not before
 for i in np.flatnonzero((seg[:-1]==seg[1:])&((lv[:-1]&1)|(lv[1:]&1)>0)):
     s=seg[i]; R=wd[s]+(.9 if cls[s]<8 else .3)+C; ax,az,bx,bz=X[i],Z[i],X[i+1],Z[i+1]; i0=max(0,int((min(ax,bx)-R-x0)/C)); i1=min(W,int((max(ax,bx)+R-x0)/C)+2); j0=max(0,int((min(az,bz)-R-z0)/C)); j1=min(H,int((max(az,bz)+R-z0)/C)+2); dx,dz=bx-ax,bz-az; l=np.hypot(dx,dz); car=CAR[s]
     if l<.05 or i0>=i1 or j0>=j1: continue
     px=(x0+C*np.arange(i0,i1))[None]-ax; pz=(z0+C*np.arange(j0,j1))[:,None]-az; f=(px*dx+pz*dz)/l; m_=(f>0)&(f<l)&(np.abs(px*dz-pz*dx)/l<R); q=(slice(j0,j1),slice(i0,i1)); m_&=car|(road[q]>3.6); y=Y0[i]+(Y0[i+1]-Y0[i])*np.clip(f/l,0,1)-.04
     new[q]=np.where(m_&(new[q]>y),np.maximum(y,np.minimum(new[q],g[q])),new[q])
+new,_=by_hand(new)
 # ---- half centimetres; where a 5 m square is as good as flat it is stored exactly flat, so the page can draw it with two triangles
 q=np.round((new+10)*100).astype(np.int32)*2; a=q[::2,::2]; lin=np.empty_like(q); lin[::2,::2]=a; lin[::2,1::2]=(a[:,1:]+a[:,:-1])//2; lin[1::2,::2]=(a[1:]+a[:-1])//2; lin[1::2,1::2]=(a[:-1,1:]+a[1:,:-1])//2
 q=np.where(abs(q-lin)<=8,lin,q); rest=q-lin
@@ -124,7 +168,7 @@ dl=np.diff(a,axis=1,prepend=0).astype(np.int16).view(np.uint16)
 odd=np.ones_like(rest,bool); odd[::2,::2]=False; v=rest[odd]; z=np.flatnonzero(v); assert abs(v).max()<32767
 out('terrain',dict(x0=x0,z0=z0,cell=C,w=W,h=H,scale=.005,offset=-10),dict(lo=(dl&255).astype(np.uint8),hi=(dl>>8).astype(np.uint8),gap=np.diff(z,prepend=0).astype(np.uint32),fine=v[z].astype(np.int16)))
 # ---- streets and rails lie on the new ground
-k=(lv==0)&~tied; Y[k]=at(X[k],Z[k]); Y=Y[own]; meta=lambda p:{a_:b for a_,b in p.items() if not isinstance(b,np.ndarray)}
+k=(lv==0)&(~tied|m); Y[k]=at(X[k],Z[k]); Y=Y[own]; meta=lambda p:{a_:b for a_,b in p.items() if not isinstance(b,np.ndarray)}
 out('net',meta(n),{**{a_:b for a_,b in n.items() if isinstance(b,np.ndarray)},'h':np.round((Y+10)*100).clip(0,65535).astype(np.uint16)})
 rp=r['p'].reshape(-1,2); rs=np.repeat(np.arange(len(r['cls'])),np.diff(r['off'].astype(int))); rk=np.round(rp*5).astype(np.int64); rk=rk[:,0]*1000003+rk[:,1]
 k=(r['lv']==0)&np.isin(r['cls'][rs],[1,2])&~np.isin(rk,rk[r['lv']>0]); rh=r['h'].copy(); rh[k]=at(rp[k,0],rp[k,1])
