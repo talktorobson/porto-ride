@@ -34,6 +34,8 @@ try{
   const png=(await p.screenshot({style:'#ui{display:none!important}',timeout:MOST})).toString('base64');
   const colours=await p.evaluate(async s=>{const i=new Image;i.src='data:image/png;base64,'+s;await i.decode();const k=new OffscreenCanvas(i.width,i.height),q=k.getContext('2d');q.drawImage(i,0,0);const d=q.getImageData(0,0,i.width,i.height).data,n=new Set;for(let a=0;a<d.length;a+=4)n.add(d[a]>>4<<8|d[a+1]>>4<<4|d[a+2]>>4);return n.size},png);
   check('picture of a city',colours>150,colours+' colours');
-}catch(e){check('run',false,String(e).slice(0,300));await p.screenshot({path:`${out}/${name}.jpg`,type:'jpeg',timeout:20000}).catch(()=>{})}
+}catch(e){check('run',false,String(e).slice(0,300));
+  // what the ride was doing, for a failure that only happens on another machine
+  console.log('state',await p.evaluate(()=>{const q=document.querySelector('.pedal')?.getBoundingClientRect(),at=q&&document.elementFromPoint(q.x+q.width/2,q.y+q.height/2),r=G.ride,on=[...document.querySelectorAll('#ui .on,#ui .wait')].map(e=>e.className);return JSON.stringify({mode:G.mode,input:r.input,v:r.v,dist:r.dist,fall:!!r.fall,gaze:!!G.gaze,pos:[r.pos.x,r.pos.y,r.pos.z],pedal:q&&[q.x,q.y,q.width,q.height],at:at?.outerHTML.slice(0,120),on,drawn:window.__drawn})}).catch(x=>String(x)));await p.screenshot({path:`${out}/${name}.jpg`,type:'jpeg',timeout:20000}).catch(()=>{})}
 check('no errors or missing files',!errors.size,'\n'+[...errors].slice(0,8).join('\n'));console.log(`${name}: ${(got/1e6).toFixed(0)} MB loaded, ${secs()}`);
 await Promise.race([b.close(),new Promise(r=>setTimeout(r,5000))]);sv.close();process.exit(bad?1:0);
