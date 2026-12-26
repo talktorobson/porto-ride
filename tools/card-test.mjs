@@ -8,11 +8,13 @@ const look=pc?{viewport:{width:1000,height:600}}:{viewport:{width:393,height:700
 const visit=async(url,shares)=>{const c=await b.newContext({...look,acceptDownloads:true}),p=await c.newPage();p.on('pageerror',e=>check('page error',false,e.message));p.on('console',m=>{if(m.type()==='error'&&/postcard|module/.test(m.text()))check('error',false,m.text().slice(0,300))});
   await p.addInitScript(shares=>{const N=Navigator.prototype,put=(k,v)=>Object.defineProperty(N,k,{configurable:true,get:()=>v});put('canShare',shares?()=>true:undefined);put('share',async d=>{window.sent={text:d.text,type:d.files[0].type,name:d.files[0].name,size:d.files[0].size}});put('clipboard',{writeText:async t=>{window.copied=t}})},shares);await drawLess(p,15);await p.goto(url);
   const get=f=>p.evaluate(f);return{p,c,get,wait:(f,timeout=150000)=>p.waitForFunction(f,null,{timeout}),shot:async n=>{await fresh(p);await p.screenshot({path:`${out}/${WAY}-${n}.jpg`,type:'jpeg',quality:85,timeout:240000})}}};
+// the walls and streets around the bike, not every house up to the horizon: a slow machine takes minutes for those
+const ground="[-60,60].every(a=>[-60,60].every(b=>{const W=G.world,p=G.ride.pos,k=Math.floor((p.x+a-W.x0)/1000)+'_'+Math.floor((p.z+b-W.z0)/1000);return G.houses.has(k)&&W.masks.has(k)}))";
 const eye="(()=>{const c=G.camera;c.updateMatrixWorld();const d=c.getWorldDirection(new G.THREE.Vector3);return{p:c.position.toArray(),d:d.toArray(),r:[G.ride.yaw,G.ride.pos.x,G.ride.pos.z]}})()",ready="document.querySelector('.postcard.on .act')&&document.querySelector('.postcard img')?.naturalWidth>0";
 try{
   const A=await visit(sv.url+'?nointro&sky=cloudy',!pc),{p,get,wait,shot}=A;await wait("window.G&&G.mode==='ride'&&G.ui.postcard");
   // the upper deck of the bridge: height must survive the link, there is a street far below
-  await get("(()=>{const r=G.ride;r.place(118,640,0,90);const s=G.world.nearestStreet(118,640,60,{ride:true,y:62});r.place(s.x,s.z,Math.atan2(-s.dx,-s.dz),70)})()");await wait('G.ride.pos.y>50&&G.streams.idle');
+  await get("(()=>{const r=G.ride;r.place(118,640,0,90);const s=G.world.nearestStreet(118,640,60,{ride:true,y:62});r.place(s.x,s.z,Math.atan2(-s.dx,-s.dz),70)})()");await wait(`G.ride.pos.y>50&&${ground}`);
   if(pc){await p.keyboard.press('t')}else await get('G.ui.gaze.begin()');await wait('G.gaze');await get('G.lookBy(1.1,.12)');await p.waitForTimeout(2500);await shot('view');
   const was=await get(eye),size=await get('[G.renderer.domElement.width,G.renderer.domElement.height,G.renderer.getPixelRatio(),G.camera.aspect]');
   if(pc)await p.keyboard.press('v');else await p.locator('.snap').tap();
