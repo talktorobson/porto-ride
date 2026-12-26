@@ -1746,6 +1746,15 @@
 "changes": "Three levels of detail with fewer triangles, 22 bones, relaxed fingers, pictures joined and made smaller, movements resampled, clothes tinted in the game; one of them seated on the scooter as a fixed shape with a new helmet. The three riders join the body of one avatar with the head of another, with new colours for eyes, hair, leather and gloves"
 }
 ],
+"rolling": [
+{
+"name": "Tyres on cobbles, paving, gravel, grass and sand",
+"by": "Made with ElevenLabs (Sound Effects v3), then taken apart and laid out anew by pipeline/15_rolling.py",
+"licence": "Commercial licence of a paid ElevenLabs plan. Not free to reuse outside this project",
+"url": "https://elevenlabs.io/sound-effects",
+"changes": "Cut into grains, evened in loudness and tone, stones and joints added, made into loops"
+}
+],
 "sky": [
 {
 "name": "Kloppenheim 06 (Pure Sky)",
