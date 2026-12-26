@@ -115,7 +115,7 @@ kbd{font:680 17px Figtree,sans-serif;min-width:42px;height:42px;padding:0 10px;b
 @media(max-width:760px),(max-height:520px){.offers{top:calc(74px + env(safe-area-inset-top,0px))}}
 @media(max-height:520px){#ui .front .go,#ui .front .elsewhere{display:flex;align-items:center;height:38px;margin:0 0 6px;padding:0 16px;font-size:15px}#ui .front .air{padding-left:12px}}
 /* on its side a phone is short: the row keeps to the side where the thumb is not */
-@media(max-height:520px){.touch .offers{left:max(10px,50% - 300px);transform:none!important}.touch:has(.thumb.left) .offers{left:auto;right:max(10px,50% - 300px)}}
+@media(max-height:520px){.touch .offers{left:max(10px,50% - 300px);max-width:calc(100% - 155px - max(10px,50% - 300px));justify-content:flex-start;transform:none!important}.touch:has(.thumb.left) .offers{left:auto;right:max(10px,50% - 300px);justify-content:flex-end}}
 /* a postcard */
 #ui .snap{position:absolute;left:50%;bottom:calc(90px + var(--safe-b));transform:translateX(-50%);height:48px;border-radius:24px;gap:9px;padding:0 20px 0 16px;font-weight:650;opacity:0;visibility:hidden;transition:opacity .4s}#ui.gazing .snap{opacity:1;visibility:visible}
 .postcard{position:absolute;inset:0;z-index:5;box-sizing:border-box;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(20px + var(--safe-b));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(20,25,36,.72);opacity:0;visibility:hidden;transition:.3s;pointer-events:auto}.postcard.on{opacity:1;visibility:visible}#ui .postcard:not(.on),#ui .postcard:not(.on) *{pointer-events:none}
