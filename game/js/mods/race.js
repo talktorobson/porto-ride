@@ -25,7 +25,8 @@ export async function init(G){
   const show=on=>{if(!cell.parentNode)U.hud.el.querySelector('.slope').before(cell);deco.visible=on;U.root.classList.toggle('racing',on);const b=api.best;old.textContent=b?'Best '+clock(b,false):'';shown='';face()};
   api.stop=()=>{if(!api.on)return;api.on=api.rolling=false;show(false);if(U.nav.goal===TO)U.nav.clear()};
   /** To the line, whole bike, full battery, so that every race begins the same. */
-  api.start=async()=>{if(G.mode==='fly'||G.mode==='intro'||ride.fall)return;const id=++turn;end.classList.remove('on');U.gaze.end(true);U.letGo?.();api.stop();G.mode='pause';U.root.classList.add('busy');
+  api.start=async()=>{if(G.mode==='fly'||G.mode==='intro')return;if(ride.fall){if(G.mode==='pause')U.resume();return}   // first back on the feet
+    const id=++turn;end.classList.remove('on');U.gaze.end(true);U.letGo?.();api.stop();G.mode='pause';U.root.classList.add('busy');
     const route=await U.atlas.route([line[0],line[1],s.y],[TO.x,TO.z],'flat');if(id!==turn)return;if(!route){U.resume();return}
     U.blink(()=>{ride.place(line[0],line[1],yaw,s.y+.8);ride.lookX=ride.lookY=0;ride.charge=1;U.nav.set(route,TO,'flat');Object.assign(api,{on:true,rolling:false,time:0});top=0;lx=ride.pos.x;lz=ride.pos.z;show(true);
       // the eyes open first, then the bike is free to go
