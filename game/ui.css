@@ -117,3 +117,6 @@ kbd{font:680 17px Figtree,sans-serif;min-width:42px;height:42px;padding:0 10px;b
 @media(max-width:480px){.postcard{padding-top:calc(78px + env(safe-area-inset-top,0px))}#ui .postcard .act .go{flex:1 1 100%}#ui .postcard .act .quiet{flex:1;padding:0 12px}}
 @media(max-height:520px){.postcard{display:grid;grid-template:1fr auto auto 1fr/minmax(0,auto) 190px;justify-content:center;gap:0 18px;padding:12px}.postcard .holds{grid-area:1/1/5/2;height:calc(100vh - 24px)}.postcard .act{grid-area:2/2;flex-direction:column;flex-wrap:nowrap}#ui .postcard .act button{flex:none}.told{grid-area:3/2;margin-top:12px;font-size:14px}#ui .snap{bottom:calc(80px + var(--safe-b))}}
 @media(prefers-reduced-motion:reduce){.postcard img{animation:none}}
+/* the downhill race: the clock stands where the slope stood */
+.clock{display:none;flex:none;min-width:50px;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}.racing .clock{display:block}.racing .slope{display:none}.clock b{display:block;font-size:24px;line-height:1.1;font-weight:680;letter-spacing:-.03em}.clock span{display:block;font-size:12px;line-height:1.25;font-weight:550}.clock span:empty{display:none}
+@media(max-width:760px),(max-height:520px){.clock b{font-size:21px}.clock span{font-size:11px}}

@@ -18,7 +18,7 @@
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
 <!-- preload: written by tools/preload.mjs -->
 <script>(()=>{const real=window.fetch,early=new Map;
-for(const u of [...["world/terrain.json","world/net.json","world/rails.json","world/props.json","world/walls.json","world/shore.json","world/buildings.json","tex/ground_c.webp","tex/wall_c.webp","world/over.webp","world/houses.json","world/kerbs.json","world/places.json","assets/facades/rooms.webp","assets/green/leaves_c.webp","assets/green/leaves_a.webp","assets/green/leaves_n.webp","assets/green/trees.json","assets/bike/hand.json","assets/bike/ao.json","world/m_7_5.webp","world/m_8_5.webp","world/s_3_2.webp","world/s_4_2.webp"],...matchMedia('(pointer:coarse)').matches?["phone/ground_c.webp","phone/ground_n.webp","phone/wall_c.webp","phone/wall_n.webp","phone/over.webp","phone/wear.webp","phone/sun.webp"]:["tex/ground_n.webp","tex/wall_n.webp","tex/wear.webp","world/sun.webp","world/m_7_6.webp","world/m_8_6.webp","world/m_7_4.webp","world/s_4_3.webp","world/s_3_3.webp","world/m_8_4.webp","world/m_6_5.webp"]]){const p=real(u).then(r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.blob()});p.catch(()=>{});early.set(new URL(u,location).href,p)}
+for(const u of [...["world/terrain.json","world/net.json","world/rails.json","world/props.json","world/walls.json","world/shore.json","world/buildings.json","tex/ground_c.webp","tex/wall_c.webp","world/over.webp","world/houses.json","world/kerbs.json","world/places.json","assets/facades/rooms.webp","assets/green/leaves_c.webp","assets/green/leaves_a.webp","assets/green/leaves_n.webp","assets/green/trees.json","assets/bike/hand.json","assets/bike/ao.json","world/m_7_5.webp","world/m_8_5.webp","world/s_3_2.webp","world/s_4_2.webp"],...matchMedia('(pointer:coarse)').matches?["phone/ground_c.webp","phone/ground_n.webp","phone/wall_c.webp","phone/wall_n.webp","phone/over.webp","phone/wear.webp","phone/sun.webp"]:["tex/ground_n.webp","tex/wall_n.webp","tex/wear.webp","world/sun.webp","world/m_7_6.webp","world/m_8_6.webp","world/m_7_4.webp","world/s_3_3.webp","world/s_4_3.webp","world/m_8_4.webp","world/m_6_5.webp"]]){const p=real(u).then(r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.blob()});p.catch(()=>{});early.set(new URL(u,location).href,p)}
 window.fetch=(u,o)=>{const k=o?'':new URL(u,location).href,p=early.get(k);if(!p)return real(u,o);early.delete(k);return p.then(b=>new Response(b),()=>real(u))}})()</script>
 <link rel="modulepreload" href="./js/main.js">
 <link rel="modulepreload" href="./lib/three.module.js">
@@ -32,9 +32,9 @@ window.fetch=(u,o)=>{const k=o?'':new URL(u,location).href,p=early.get(k);if(!p)
 <link rel="modulepreload" href="./js/lean.js">
 <link rel="modulepreload" href="./js/lib.js">
 <link rel="modulepreload" href="./js/spot.js">
-<link rel="modulepreload" href="./lib/three.core.js">
 <link rel="modulepreload" href="./js/materials.js">
 <link rel="modulepreload" href="./js/style.js">
+<link rel="modulepreload" href="./lib/three.core.js">
 <link rel="modulepreload" href="./js/mods/ui.js">
 <link rel="modulepreload" href="./js/mods/weather.js">
 <link rel="modulepreload" href="./js/mods/bikes.js">
@@ -117,6 +117,7 @@ window.fetch=(u,o)=>{const k=o?'':new URL(u,location).href,p=early.get(k);if(!p)
 <link rel="modulepreload" href="./js/mods/damage.js">
 <link rel="modulepreload" href="./js/mods/drama.js">
 <link rel="modulepreload" href="./js/mods/plane.js">
+<link rel="modulepreload" href="./js/mods/race.js">
 <link rel="modulepreload" href="./js/mods/voices.js">
 <link rel="modulepreload" href="./js/mods/river.js">
 <link rel="preload" href="./tex/sky.webp" as="image" media="(pointer:fine)" crossorigin>

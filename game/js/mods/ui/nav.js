@@ -23,7 +23,7 @@ export function makeNav(G,U){const T=G.THREE,W=G.world,ride=G.ride,ban=el('span'
   N.say=()=>{const r=N.route;if(!r)return'';const s=r.steps.find(q=>q.d>N.at+3),left=r.dist-N.at;let a,b,c=[`${metres(left)}, ${minutes(r.secs*left/r.dist)} to ${N.goal.name}`,`${metres(left)} to ${N.goal.name}`,`${metres(left)}, ${minutes(r.secs*left/r.dist)}`];if(!s){a=icon.flag;b=left<30?'Just here':`In ${metres(left)}`;c=[N.goal.name,brief(N.goal.name)]}else{const d=s.d-N.at,turn=s.dir==='back'?'turn around':s.dir;if(d>230){a=icon.up;b=`Straight on ${metres(d)}`}else{a=arrow(s.dir);if(s.dir!=='back')c=[into(s.name),into(brief(s.name))];b=d<18?turn[0].toUpperCase()+turn.slice(1):`In ${metres(d)} ${turn}`}}
     // facing the wrong way: say so first
     P(N.at,A);P(N.at+9,B);const y=Math.atan2(-(B.x-A.x),-(B.z-A.z))-ride.yaw;if(left>25&&Math.cos(y)<-.45){a=icon.back;b='Turn around';c=[`to ${N.goal.name}`]}
-    if(a!==last){last=a;ar.innerHTML=a}fit(big,b);fit(small,...c);return b};
+    if(a!==last){last=a;ar.innerHTML=a}fit(big,b,b.replace(' slight',''));fit(small,...c);return b};
   N.tick=dt=>{if(!N.route)return;mat.uniforms.t.value+=dt;ring.scale.setScalar(1+.25*Math.sin(G.time*2.4));eye.parent.rotation.y=Math.atan2(G.camera.position.x-pin.position.x,G.camera.position.z-pin.position.z);
     if((t1-=dt)>0)return;t1=.12;const p=ride.pos,r=N.route;let[a,d]=seek(p.x,p.z,N.at-25,N.at+70);if(d>18){const[a2,d2]=seek(p.x,p.z,0,r.dist);if(d2<d-6){a=a2;d=d2}}
     if(d<30){N.at=a;lost=0}else if((lost+=.12)>1.6&&!asking&&ride.speed>.5){N.again();return}
