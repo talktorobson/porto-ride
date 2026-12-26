@@ -1,10 +1,14 @@
 // The bike: balance, slope, kerbs, walls, and the rider's eyes.
 import * as THREE from 'three';
 import {clamp,lerp,smooth} from './lib.js';
+/** How much the motor helps. top: metres a second on the flat, push: strongest shove, power: what is left of it at speed, hill: how much of a slope the rider still feels, share: how much of the work comes from the battery. */
+export const ASSIST={off:{name:'Off',top:5.8,push:2.9,power:3,hill:.62,share:0},eco:{name:'Eco',top:6.8,push:2.9,power:6,hill:.42,share:.45},tour:{name:'Tour',top:7.8,push:2.7,power:99,hill:.28,share:.7},turbo:{name:'Turbo',top:12.5,push:4.4,power:99,hill:.28,share:.85}};
 const NONE={go:0,brake:0,turn:0,boost:0},STOP={...NONE,brake:1},turn=a=>Math.atan2(Math.sin(a),Math.cos(a));
 export class Ride{
-  constructor(G){this.G=G;this.pos=new THREE.Vector3;this.yaw=0;this.v=0;this.steer=0;this.lean=0;this.pitch=0;this.bob=0;this.crank=0;this.wheel=0;this.lookX=0;this.lookY=0;this.bump=0;this.shake=0;this.y0=0;this.hitT=0;this.input={go:0,brake:0,turn:0,boost:0,ease:0};this.grade=0;this.dist=0;this.surface='asphalt';this.stuck=0;this.eye=1.62;this.fov=68;this.fall=null;this.harm={basket:0,scratch:0,wheel:0};this.daze=0;this.wrench=0;this.wrenchV=0;this.view=new THREE.Vector3}
+  constructor(G){this.G=G;this.pos=new THREE.Vector3;this.yaw=0;this.v=0;this.steer=0;this.lean=0;this.pitch=0;this.bob=0;this.crank=0;this.wheel=0;this.lookX=0;this.lookY=0;this.bump=0;this.shake=0;this.y0=0;this.hitT=0;this.input={go:0,brake:0,turn:0,boost:0,ease:0};this.grade=0;this.dist=0;this.surface='asphalt';this.stuck=0;this.eye=1.62;this.fov=68;this.assist='tour';this.charge=1;this.fall=null;this.harm={basket:0,scratch:0,wheel:0};this.daze=0;this.wrench=0;this.wrenchV=0;this.view=new THREE.Vector3}
   place(x,z,yaw,y){this.fall=null;const u=this.harm;u.basket=u.scratch=u.wheel=0;this.daze=this.wrench=this.wrenchV=this.hitT=0;const s=this.G.world.surfaceAt(x,z,y??1e9);this.pos.set(x,s.y,z);this.yaw=yaw;this.v=0;this.steer=this.lean=0;this.pitch=0;this.vy=0;this.dist2=0}
+  /** The help at work now: the chosen one, Turbo while fast is held, none with an empty battery. */
+  get help(){return this.charge<=0?'off':this.input.boost?'turbo':this.assist}
   /** Put the rider on the nearest street, looking along it. */
   dock(x,z,y){const s=this.G.world.nearestStreet(x,z,300,{ride:true,named:true,y});if(!s)return this.place(x,z,0,y);let yaw=Math.atan2(-s.dx,-s.dz);this.place(s.x-s.dz*Math.min(1.2,s.w*.2),s.z+s.dx*Math.min(1.2,s.w*.2),yaw,s.y+.8);return s}
   /** Something was hit. sp: how fast the two closed in, metres a second, n: from the thing to the rider. what: {kind:'wall'|'car'|'person',x,z}. Up to 10 km/h a brush, up to 25 a knock, above that over the bars. */
@@ -34,11 +38,13 @@ export class Ride{
     this.surface=deck?'asphalt':!k?'asphalt':k.road>0?(k.cobble>0?'cobble':'asphalt'):k.green>.2&&k.paved<0?'grass':k.sand>.3?'sand':k.paved>0||k.road>-2.4?'paving':'gravel';
     const drag={asphalt:.05,cobble:.09,paving:.07,grass:.35,sand:.8,gravel:.22}[this.surface];
     // an electric hub helps uphill, as it must in Porto
-    // plain pedalling settles near 28 km/h on the flat, full power at 45 km/h
-    const top=(I.boost?12.5:7.8)*(1-.16*this.harm.wheel),hold=drag*this.v+.006*this.v*Math.abs(this.v),push=I.go*(this.v<top?Math.min(I.boost?4.4:2.7,hold+(top-this.v)*(I.boost?1.5:1.4)):0);
-    let a=push-9.81*this.grade*(I.go>0&&this.grade>0?.28:.62)-drag*this.v-.006*this.v*Math.abs(this.v)-(I.go?0:.12*Math.sign(this.v));
+    // Tour settles near 28 km/h on the flat, Turbo at 45 km/h, without help 20 km/h and much less uphill
+    const A=ASSIST[this.help],top=A.top*(1-.16*this.harm.wheel),hold=drag*this.v+.006*this.v*Math.abs(this.v),push=I.go*(this.v<top?Math.min(A.push,A.power/Math.max(.8,this.v),hold+(top-this.v)*(A===ASSIST.turbo?1.5:1.4)):0);
+    // the battery pays for the motor's part of the push and for the slope it takes away: about 25 km on the flat in Tour, 10 in Turbo
+    if(I.go&&this.v>0&&A.share)this.charge=Math.max(0,this.charge-(push+Math.max(0,this.grade)*9.81*(.62-A.hill)*2)*A.share*7.6e-5*this.v*dt);
+    let a=push-9.81*this.grade*(I.go>0&&this.grade>0?A.hill:.62)-drag*this.v-.006*this.v*Math.abs(this.v)-(I.go?0:.12*Math.sign(this.v));
     if(I.brake){if(this.v>.15)a-=7.5;else if(!I.go)a=(this.v>-1.4?-1.6:0)}       // brake, then walk it backwards
-    else if(I.ease&&!I.go&&this.v>.3)a-=4.5;       // a thumb let go: slows to a stop, softer than the brake
+    else if(I.ease&&!I.go){if(Math.abs(this.v)>.3)a-=4.5*Math.sign(this.v);else{a=0;this.v*=Math.exp(-dt*8)}}       // a thumb let go, or a look around: slows to a stop, softer than the brake, then a foot holds the bike on any slope
     else if(!I.go&&Math.abs(this.v)<.35&&Math.abs(this.grade)<.35){a=0;this.v*=Math.exp(-dt*8)}
     this.v=clamp(this.v+a*dt,-1.5,17);
     const lim=Math.min(lerp(.62,.16,smooth(0,9,Math.abs(this.v))),Math.atan(1.08*7.2/Math.max(1,this.v*this.v)));   // never more than a leaning rider can hold

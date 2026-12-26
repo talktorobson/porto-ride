@@ -61,7 +61,7 @@ export class Voices{
     const bare=!this.roll[sf];   // asphalt, or the loops have not come yet
     T(L.hum.g,on*mv*(hard?bare?.25:.13:bare?.2:.05)*Math.pow(q,.8));T(L.hum.f[0].frequency,240+q*330);T(L.hiss.g,on*mv*(sf==='asphalt'?.085:sf==='paving'?.05:.02)*q);this._rolling(sf,v,on*mv,T);
     const rid=s.riding?1:0,coast=s.pedal?0:1;T(L.tick.g,rid*coast*mv*(.12+.08*clamp(1.3-q,0,1)),.05);T(L.tick.r,Math.max(.08,r),.05);
-    const cad=clamp(v,1.2,7)/7;T(L.chain.g,rid*s.pedal*mv*.055);T(L.chain.r,.35+cad*.8);T(L.motor.g,rid*s.pedal*smooth(.3,2,v)*(s.boost?.021:.012));T(L.motor.o1,95+v*46);T(L.motor.o2,190.7+v*92.6);
+    const cad=clamp(v,1.2,7)/7;T(L.chain.g,rid*s.pedal*mv*.055);T(L.chain.r,.35+cad*.8);T(L.motor.g,rid*s.pedal*smooth(.3,2,v)*({off:0,eco:.008,tour:.012,turbo:.021}[s.help]??.012));T(L.motor.o1,95+v*46);T(L.motor.o2,190.7+v*92.6);
     const w=Math.pow(clamp(v/12,0,1.3),1.9)*.55*(s.riding?1:0)+.010;T(L.windL.g,w*(1+.25*Math.sin(s.time*.9)),.25);T(L.windR.g,w*(1+.25*Math.sin(s.time*1.13+2)),.25);T(L.windL.f[0].frequency,330+v*42,.3);T(L.windR.f[0].frequency,370+v*45,.3);
     const br=rid*s.brake*smooth(.8,3,v);T(L.scrub.g,br*.075,.06);T(L.squeal.g,br*smooth(6.8,2.2,v)*.034+br*.003,.08);T(L.squeal.o,2090+140*smooth(5,1,v),.1);
     T(L.talk.g,.02+.15*s.town,.8);T(L.city.g,.10+.20*s.town,.8);T(L.lap.g,.30*s.water,.6);T(L.lap.f[1].pan,(s.waterPan||0)*.6,.3)}
@@ -139,7 +139,7 @@ export async function init(G){
   /** Nearest water: look around in rings. */
   const water=()=>{const W=G.world,p=G.ride.pos;if(!W.H)return;for(const r of[6,14,26,45,75,120,200]){let n=0,sx=0,sz=0;for(let i=0;i<10;i++){const a=i/10*TAU+r,x=p.x+Math.cos(a)*r,z=p.z+Math.sin(a)*r;if(W.heightAt(x,z)<W.level+.2){n++;sx+=x;sz+=z}}if(n){const h=Math.max(0,p.y-W.level);st.water=near(Math.hypot(r,h),26);st.waterD=r;st.waterPan=ear(sx/n,sz/n).pan;return}}st.water=0;st.waterD=999};
   G.tick.push(dt=>{if(!V||!V.ready||ctx.state!=='running')return;const l=level();if(l!==lv){lv=l;V.fade(l*.95,.5)}
-    now+=dt;if((step+=dt)<.05)return;step=0;const r=G.ride,I=r.input,play=G.mode==='ride';st.riding=play;st.speed=r.speed||0;st.surface=r.surface;st.pedal=I.go?1:0;st.boost=I.boost;st.brake=I.brake||(I.ease&&!I.go?.5:0);st.air=r.air;st.time=now;
+    now+=dt;if((step+=dt)<.05)return;step=0;const r=G.ride,I=r.input,play=G.mode==='ride';st.riding=play;st.speed=r.speed||0;st.surface=r.surface;st.pedal=I.go?1:0;st.boost=I.boost;st.help=r.help;st.brake=I.brake||(I.ease&&!I.go?.5:0);st.air=r.air;st.time=now;
     if((slow-=.05)<=0){slow=.8;water();const d=Math.hypot(r.pos.x-60,r.pos.z+20);st.town=clamp(Math.exp(-d*d/(900*900))+.55*near(ear(...RIBEIRA).d,150),0,1)}
     V.set(st);if(muted||G.mode==='pause')return;
     if(now>next.bell){const e=ear(...CLERIGOS),g=near(e.d,260);if(g>.012)V.play('clerigos',{gain:Math.min(1,g*1.25+.05),pan:e.pan,far:clamp(e.d/1500,0,1),at:ctx.currentTime+Math.min(3,e.d/340),strikes:1+Math.floor(Math.random()*3)});next.bell=now+110+Math.random()*70}

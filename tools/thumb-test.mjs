@@ -32,12 +32,18 @@ await wait('side()>.45');check('whoever is in the way steps aside',true,(await p
 check('a standing bike stays where it is',await p.evaluate('Math.hypot(G.ride.pos.x-p0.x,G.ride.pos.z-p0.z)')<.6,(await p.evaluate('Math.hypot(G.ride.pos.x-p0.x,G.ride.pos.z-p0.z)')).toFixed(2)+' m');
 await p.evaluate("said.length=0;G.emit('bell')");await wait('said.length');check('they answer again',true,(await p.evaluate('said')).join(' '));
 // riding: hold, let go, three taps, hold again
-await p.evaluate("G.ride.dock(...G.start)");await send('touchStart',250,450,2);await wait('G.ride.v>4');await p.evaluate('rung=0;most=0;low=99');await send('touchEnd');await send('touchStart',250,450,.12);await send('touchEnd');for(let k=0;k<2;k++){await send('touchStart',250,450,.12);await send('touchEnd')}await send('touchStart',250,450,.12);await p.waitForTimeout(600);
+await p.evaluate("G.ride.dock(...G.start)");await send('touchStart',250,450,2);await wait('G.ride.v>4');await p.evaluate('rung=0;most=0;low=99');await send('touchEnd',undefined,undefined,1);   // a long hold, not a tap
+await send('touchStart',250,450,.12);await send('touchEnd');for(let k=0;k<2;k++){await send('touchStart',250,450,.12);await send('touchEnd')}await send('touchStart',250,450,.12);await p.evaluate('window.t4=G.time');await wait('G.time>t4+.6');
 const e=await p.evaluate('({rung,most,low,v:G.ride.v,...G.ride.input})');check('rings while riding, no jerk, no brake, no fast',e.rung===1&&!e.most&&e.low>3&&e.go===1,JSON.stringify(e));await send('touchEnd');await wait('Math.abs(G.ride.v)<.3');
 }else{
 await run('upright',290,480);
 const r=await ring();check('the ring waits where the thumb was',Math.abs(r[0]-290)<2&&r[1]>=350&&r[1]<=480,r.join(' '));
 await run('left hand',100,430);
+// standing, a thumb that moves off at once looks around, one that stays pedals
+await send('touchStart',200,430,2);await send('touchMove',230,425);await send('touchMove',330,440);await wait('G.gaze');check('a swipe while standing looks around',await p.evaluate('Math.abs(G.ride.lookX)>.4&&!G.ride.input.go'),(await p.evaluate('G.ride.lookX')).toFixed(2));await send('touchEnd');await p.waitForTimeout(1200);check('the view stays, with a clear screen',await p.evaluate("G.gaze&&Math.abs(G.ride.lookX)>.4&&getComputedStyle(document.querySelector('.hud')).visibility==='hidden'&&+getComputedStyle(document.querySelector('.thumb')).opacity===0"));await shot('view');
+await send('touchStart',200,430,2);await wait('G.ride.input.go===1&&!G.gaze');await wait('G.ride.lookX===0');check('holding still rides on, eyes ahead',true);await send('touchEnd');await wait('Math.abs(G.ride.v)<.3');
+await send('touchStart',200,430,2);await send('touchMove',260,430);await send('touchEnd');await wait('G.gaze');await send('touchStart',200,430,2);await send('touchEnd');await wait('!G.gaze');check('a tap brings the buttons back',true);
+{const q=await p.locator('.speed').boundingBox();await p.touchscreen.tap(q.x+q.width/2,q.y+q.height/2);check('a tap on the speed changes the help',await p.evaluate("G.ride.assist==='turbo'"));await shot('help');await p.evaluate("G.ui.power.set('tour')")}
 // pausing with the thumb down must not leave the bike pedalling
 await send('touchStart',200,430,2);await p.evaluate('G.ui.pause()');check('menu takes the thumb off',is(await inp(),0,0));await p.evaluate('G.ui.resume()');await send('touchMove',260,430);check('and it stays off',is(await inp(),0,0));await send('touchEnd');
 // every way out of the menu, with real taps
