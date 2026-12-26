@@ -35,6 +35,7 @@ node tools/card-test.mjs
 node tools/race-test.mjs
 node tools/files-test.mjs
 node tools/lights-test.mjs
+node tools/redlight-test.mjs
 node tools/rolling-test.mjs
 node tools/robot.mjs 16 60
 ```

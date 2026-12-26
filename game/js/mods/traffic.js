@@ -5,6 +5,7 @@ import {plateFor} from './plates.js';
 import {rng,hash2,clamp} from '../lib.js';
 import {housesAt} from './site.js';
 import {line} from '../lines.js';
+import {shows} from './signals.js';
 // what the Portuguese drive: white, greys, black, some blue and red
 const PAINT=[[238,238,234],[240,240,238],[232,232,228],[166,170,174],[190,193,196],[118,122,127],[86,90,95],[58,61,65],[26,27,30],[34,35,39],[34,52,104],[58,96,150],[150,20,16],[112,18,24],[186,172,146],[66,92,78],[196,112,28],[112,160,178]];
 // kind: [weight driving, weight parked]
@@ -103,7 +104,7 @@ export async function init(G){
   function spawn(first){const a=rnd()*6.283,d=first?18+rnd()*200:120+rnd()*110,px=ride.pos.x+Math.cos(a)*d,pz=ride.pos.z+Math.sin(a)*d,l=cells.get(Math.floor(px/100)*4096+Math.floor(pz/100));if(!l)return;
     let e=null,b=0;for(let i=0;i<5;i++){const q=l[Math.floor(rnd()*l.length)],w=rnd()*[0,0,5,5,4,2,.5,1.5][N.cls[q.s]];if(q.L>14&&w>b){b=w;e=q}}if(!e||!open(e))return;let n=pickD(rnd());if(n==='bus'&&(N.cls[e.s]>4||N.w[e.s]<62))n='leon';if(N.w[e.s]<34&&n!=='scooter')n=rnd()<.6?'c3':'mini';
     const c={n,d:D[n],c:PAINT[Math.floor(rnd()*PAINT.length)],pic:plateFor(n,rnd()),mood:.8+rnd()*.3,spin:0,v:0,brake:0,wait:0,lat:0,room:0,id:++serial,ph:rnd()*6};if(n==='prius'&&rnd()<.85){c.pic+=1000;c.c=[19,19,21]}if((n==='van'||n==='cargo')&&rnd()<.6)c.c=PAINT[0];
-    const dir=e.ow===2?-1:e.ow===1?1:share(e).nar||(rnd()<.5?1:-1);if(!start(c,e,dir,.1+rnd()*.8))return;const g=Math.hypot(c.x-ride.pos.x,c.z-ride.pos.z);if(near(c.x,c.z,c.d.hl+4,c.y)||g<(first?11:90)||!first&&g<170&&sees(G,c.x,1+c.y,c.z,4))return;c.v=c.vmax*.8;cars.push(c)}
+    const dir=e.ow===2?-1:e.ow===1?1:share(e).nar||(rnd()<.5?1:-1);if(!start(c,e,dir,.1+rnd()*.8))return;const g=Math.hypot(c.x-ride.pos.x,c.z-ride.pos.z);if(near(c.x,c.z,c.d.hl+4,c.y)||g<(first?11:90)||!first&&g<170&&sees(G,c.x,1+c.y,c.z,4))return;c.v=0;c.v=Math.min(c.vmax*.8,Math.sqrt(4*Math.max(0,redAhead(c,40)-.6)));cars.push(c)}
   // ---- the bodies that others must not run into: circles, two to a car
   const obs=G.obstacles=[],pool=[];let oc=0;const ob=(x,z,y,r,vx,vz,o)=>{const p=pool[oc]||(pool[oc]={x:0,z:0,y:0,r:0,vx:0,vz:0,o:null});oc++;p.x=x;p.z=z;p.y=y;p.r=r;p.vx=vx;p.vz=vz;p.o=o;obs.push(p)};
   const circles=c=>{const k=Math.max(2,Math.round(c.d.hl*2/2.3)),fx=-Math.sin(c.yaw),fz=-Math.cos(c.yaw),r=c.d.hw+.08;for(let i=0;i<k;i++){const t=(i/(k-1)*2-1)*(c.d.hl-r);ob(c.x+fx*t,c.z+fz*t,c.y,r,c.vx||0,c.vz||0,c)}};
@@ -112,12 +113,18 @@ export async function init(G){
     for(const o of cars)if(o!==c&&Math.abs(o.x-c.x)<reach+10&&Math.abs(o.z-c.z)<reach+10&&!(c.hid!==o.hid)){const h=fx*-Math.sin(o.yaw)+fz*-Math.cos(o.yaw);if(!c.railed&&!o.railed&&h<-.55&&o.v>.2)continue;if(c.railed&&h<.4&&!o.railed&&c.wait>3)continue;if(h<.55&&h>-.55&&o.v<.4&&c.wait>15+c.ph)continue;L.push(o)}
     if(!L.length&&!rs&&!G.walkers)return 1e9;
     for(let q=0;q<reach;q+=1.6){const p=along(c,c.s+c.d.hl+q),X=p.x-p.uz*(c.lat||0),Z=p.z+p.ux*(c.lat||0);
-      for(const o of L){const dx=X-o.x,dz=Z-o.z,sx=-Math.sin(o.yaw),sz=-Math.cos(o.yaw),a=Math.abs(dx*sx+dz*sz),b=Math.abs(dx*sz-dz*sx);if(a<o.d.hl+.5&&b<o.d.hw+hw*.95&&q<best){best=q;who=o}else if(o.v>.5&&(c.railed?o.railed&&c.id>o.id:o.railed||c.id>o.id)&&Math.abs(sx*fx+sz*fz)<(c.railed?.999:2)){const t=(q+c.d.hl)/Math.max(c.v,2.5),X2=dx-o.vx*t,Z2=dz-o.vz*t;if(t<5&&Math.abs(X2*sx+Z2*sz)<o.d.hl+1.6&&Math.abs(X2*sz-Z2*sx)<o.d.hw+hw+.4&&q<best){best=q;who=o}}}
+      for(const o of L){const dx=X-o.x,dz=Z-o.z,sx=-Math.sin(o.yaw),sz=-Math.cos(o.yaw),a=Math.abs(dx*sx+dz*sz),b=Math.abs(dx*sz-dz*sx);if(a<o.d.hl+.5&&b<o.d.hw+hw*.95&&q<best){best=q;who=o}else if(o.v>.5&&!o.hold&&(c.railed?o.railed&&c.id>o.id:o.railed||c.id>o.id)&&Math.abs(sx*fx+sz*fz)<(c.railed?.999:2)){const t=(q+c.d.hl)/Math.max(c.v,2.5),X2=dx-o.vx*t,Z2=dz-o.vz*t;if(t<5&&Math.abs(X2*sx+Z2*sz)<o.d.hl+1.6&&Math.abs(X2*sz-Z2*sx)<o.d.hw+hw+.4&&q<best){best=q;who=o}}}
       if(rs&&(Math.hypot(X-P.x,Z-P.z)<hw+.75||ride.v>4&&Math.hypot(X-P.x+Math.sin(ride.yaw)*ride.v*.55,Z-P.z+Math.cos(ride.yaw)*ride.v*.55)<hw+.6)&&Math.abs(P.y-c.y)<3&&q<best){best=q;who=ride}
       if(G.walkers&&!c.railed&&q<16)for(const w of G.walkers)if((c.wait<5||w.fall||w.act?.k==='help')&&Math.abs(w.x-X)<hw+.35&&Math.abs(w.z-Z)<hw+.35&&q<best){best=q;who=w}
       if(!c.railed&&G.drama?.on&&Math.hypot(G.me.x-X,G.me.z-Z)<hw+1.25&&q<best){best=Math.max(0,q-.6);who=G.me}
       if(best<1e9)break}
     c.who=who;return best}
+  /** Metres from the bumper to the line of the next light that says stop, or 1e9. Who can no longer brake in time drives on, as with amber. */
+  function redAhead(c,reach){const L=G.street?.posts;if(!L||c.n==='metro')return 1e9;let best=1e9;const p=c.path,nose=c.s+c.d.hl;
+    for(const l of L){const X=l.x-c.x,Z=l.z-c.z;if(X>60||X<-60||Z>60||Z<-60)continue;const on=shows(l.phase,G.time);if(on===2)continue;
+      for(let i=c.i;i<p.length-1&&p[i].s-nose<reach;i++){const a=p[i],b=p[i+1],q=(a.x-l.x)*l.dx+(a.z-l.z)*l.dz,r=(b.x-l.x)*l.dx+(b.z-l.z)*l.dz;if(q>0||r<=0||(b.x-a.x)*l.dx+(b.z-a.z)*l.dz<.7*(b.s-a.s))continue;
+        const t=q/(q-r),x=a.x+(b.x-a.x)*t-l.x,z=a.z+(b.z-a.z)*t-l.z;if(Math.abs(x*l.dz-z*l.dx)>l.w+.4)continue;
+        const d=a.s+(b.s-a.s)*t-nose;if(d>-.4&&d<best&&c.v*c.v/(on?6.4:10)<=d+.4)best=d;break}}return best}
   /** Metres to swing out (right is plus) so that parked cars are passed with a hand's breadth to spare. */
   function beside(c){let want=0;for(const q of[-1.5,2,5.5,9]){const p=along(c,Math.max(0,c.s+q)),a=Math.floor(p.x/Q),b=Math.floor(p.z/Q),X=p.x,Z=p.z,ux=p.ux,uz=p.uz;for(let i=a-1;i<=a+1;i++)for(let j=b-1;j<=b+1;j++){if(Math.abs((i+.5)*Q-X)>Q/2+5||Math.abs((j+.5)*Q-Z)>Q/2+5)continue;const l=parked.get(i+','+j);if(l)for(let k=0;k<l.length;k++){const o=l[k],dx=o.x-X,dz=o.z-Z;if(dx*dx+dz*dz>30||Math.abs(dx*ux+dz*uz)>o.d.hl+2.4)continue;const s=-Math.sin(o.yaw)*ux-Math.cos(o.yaw)*uz,h=o.d.hw*Math.abs(s)+o.d.hl*Math.sqrt(Math.max(0,1-s*s)),r=-dx*uz+dz*ux,need=h+c.d.hw+.18-Math.abs(r);if(need>0){const v=r>0?-need:need;if(Math.abs(v)>Math.abs(want))want=v}}}}return clamp(want,-1.3,1.3)}
   // ---- after a crash: the driver who was hit stops, puts the hazard lights on, honks and has something to say; others slow down to look
@@ -131,9 +138,9 @@ export async function init(G){
     if(c.i>40){const k=c.i-8;p.splice(0,k);c.i-=k}
     if(c.shock>0){shocked(c,dt);return}
     if(wreck&&!c.railed&&c.vmax>4&&Math.abs(c.x-wreck.x)<18&&Math.abs(c.z-wreck.z)<18)c.vmax=4;
-    const reach=clamp(c.v*c.v/5+5,6,42);c.look=(c.look||0)-dt;if(c.look<=0){c.free=ahead(c,reach);if(!c.railed)c.room=beside(c);c.look=.09+rnd()*.05}else c.free-=c.v*dt;
-    const gap=Math.max(0,c.free-1.7),want=Math.min(c.vmax,Math.sqrt(2*2.6*gap)),a=clamp((want-c.v)*2.2,-6.5,1.9);const v0=c.v;c.v=Math.max(0,c.v+a*dt);if(c.v<.06&&want<.3)c.v=0;c.brake+=((a<-.6||c.v<.05?1:0)-c.brake)*Math.min(1,dt*10);
-    c.wait=c.v<.3?c.wait+dt:Math.max(0,c.wait-dt*2);
+    const reach=clamp(c.v*c.v/5+5,6,42);c.look=(c.look||0)-dt;if(c.look<=0){c.free=ahead(c,reach);c.red=redAhead(c,reach);c.hold=c.red<1e9||!!(c.who?.hold&&c.free<9&&Math.cos(c.who.yaw-c.yaw)>.7);if(!c.railed)c.room=beside(c);c.look=.09+rnd()*.05}else{c.free-=c.v*dt;c.red-=c.v*dt}
+    const gap=Math.max(0,Math.min(c.free-1.7,c.red-.6)),want=Math.min(c.vmax,Math.sqrt(2*2.6*gap)),room=Math.min(c.red-.4,c.who?.hold&&c.who.v<c.v?c.free-1.5+c.who.v*c.who.v/6:1e9),need=room<1e8?c.v*c.v/2/Math.max(.1,room):0,a=need>2.2?-Math.min(8,need):clamp((want-c.v)*2.2,-6.5,1.9); /* need: what it takes to stand at the line or behind the one who waits there */const v0=c.v;c.v=Math.max(0,c.v+a*dt);if(c.v<.06&&want<.3)c.v=0;c.brake+=((a<-.6||c.v<.05?1:0)-c.brake)*Math.min(1,dt*10);
+    c.wait=c.hold?0:c.v<.3?c.wait+dt:Math.max(0,c.wait-dt*2);
     if((c.who===ride&&c.wait>1.4||c.wait>3+(c.ph||0)*.4&&c.who&&(c.who.shock>0||c.who.fall||c.who.act))&&!c.horn&&Math.hypot(c.x-ride.pos.x,c.z-ride.pos.z)<20){c.horn=9;G.emit('horn',{x:c.x,y:c.y+1,z:c.z,kind:c.n==='tram'?'bell':c.n})}else if(c.horn)c.horn=Math.max(0,c.horn-dt);
     // a rider standing in the road is passed with care
     let lat=c.room||0;if(!c.railed&&c.who===ride&&c.wait>2.2&&!ride.fall)c.pass=5;if(c.pass>0){c.pass-=dt;const w=N.w[c.e.s]/10;lat=w>5?-1.9:lat;if(lat&&c.v<.4){c.v=Math.max(c.v,.9)}}c.lat+=(lat-c.lat)*Math.min(1,dt*(c.room?2.2:1.1));if(Math.abs(c.lat)<.01)c.lat=0;
