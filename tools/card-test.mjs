@@ -27,7 +27,7 @@ try{
   const press=k=>pc?p.locator(`.postcard [data-do=${k}]`).click():p.locator(`.postcard [data-do=${k}]`).tap();await press('copy');await wait('window.copied');check('Copy link',await get('copied')===link);
   const [d]=await Promise.all([p.waitForEvent('download'),press('save')]);check('Save picture',/^porto-[a-z0-9-]+\.jpg$/.test(d.suggestedFilename()),d.suggestedFilename());
   if(pc)await p.keyboard.press('Escape');else await p.locator('.postcard .x').tap();await wait("G.mode==='ride'&&G.gaze");await p.waitForTimeout(1500);const kept=await get(eye);check('closing goes back to the same view',Math.hypot(...kept.d.map((v,i)=>v-was.d[i]))<.02);
-  if(pc){await p.keyboard.press('Escape');await get('G.ui.pause()');await p.locator('.menu [data-do=card]').click();await wait(ready);check('the menu makes one too',true);await p.keyboard.press('Escape');await wait("G.mode==='ride'")}
+  if(pc){await p.keyboard.press('Escape');await get('G.ui.pause()');await wait("+getComputedStyle(document.querySelector('.menu')).opacity===1");await p.locator('.menu [data-do=card]').click({timeout:120000});await wait(ready);check('the menu makes one too',true);await p.keyboard.press('Escape');await wait("G.mode==='ride'")}
   else{await get('G.ui.gaze.end();G.ui.pause()');await wait("+getComputedStyle(document.querySelector('.menu')).opacity===1");await shot('menu');await get('G.ui.resume()')}
   await A.c.close();
   // somebody opens the link

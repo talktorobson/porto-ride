@@ -11,7 +11,7 @@ export const brief=n=>n.replace(/\b(Avenida|Rua|Largo|Travessa|Alameda|Calçada|
 /** Writes the first of several wordings that fits on the one line of e. The last one may end in dots. */
 export const fit=(e,...say)=>{const key=say.join('|')+e.clientWidth+document.fonts?.status;if(e.fits===key)return;e.fits=key;for(const s of say){e.textContent=s;if(e.scrollWidth<=e.clientWidth)break}};
 const I=(d,x='')=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${x}>${d}</svg>`;
-export const icon={
+export const icon={plane:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 2.500 10.500 9 14l3.500 6.500zM21 3 9 14"/></svg>',
   search:I('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/>'),close:I('<path d="M5 5l14 14M19 5 5 19"/>'),menu:I('<path d="M4 7h16M4 12h16M4 17h16"/>'),map:I('<path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20zM9 4v13.5M15 6.5V20"/>'),
   sound:I('<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>'),mute:I('<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/>'),
   camera:I('<path d="M4 7.500h3.500L9.500 5h5l2 2.500H20a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.500a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.500"/>'),
