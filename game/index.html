@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <title>Ride a bike through Porto</title>
 <meta name="claude:search" content="A 3D bike ride through Porto, Portugal in the browser. Pedal real streets from the Ribeira to Foz, cross the Dom Luís I bridge, follow the map and find hidden stories. A game and virtual city tour.">
+<meta name="description" content="A 3D bike ride through the real streets of Porto, in your browser. From the Ribeira to Foz, over the Ponte Luiz I and up every hill.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ride a bike through Porto">
+<meta property="og:description" content="Open it and you stand in the middle of Porto, on a bike. Real streets, real hills, the river below.">
+<meta property="og:image" content="https://porto-ride.vercel.app/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html,body{margin:0;height:100%;background:#c3d2dc;overflow:hidden;font-family:Figtree,system-ui,sans-serif}#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}</style>
@@ -23,8 +31,9 @@ window.fetch=(u,o)=>{const k=o?'':new URL(u,location).href,p=early.get(k);if(!p)
 <link rel="modulepreload" href="./js/air.js">
 <link rel="modulepreload" href="./js/lean.js">
 <link rel="modulepreload" href="./js/lib.js">
-<link rel="modulepreload" href="./lib/three.core.js">
+<link rel="modulepreload" href="./js/spot.js">
 <link rel="modulepreload" href="./js/materials.js">
+<link rel="modulepreload" href="./lib/three.core.js">
 <link rel="modulepreload" href="./js/style.js">
 <link rel="modulepreload" href="./js/mods/ui.js">
 <link rel="modulepreload" href="./js/mods/weather.js">
@@ -38,6 +47,7 @@ window.fetch=(u,o)=>{const k=o?'':new URL(u,location).href,p=early.get(k);if(!p)
 <link rel="modulepreload" href="./js/mods/ui/finds.js">
 <link rel="modulepreload" href="./js/mods/ui/power.js">
 <link rel="modulepreload" href="./js/mods/ui/gaze.js">
+<link rel="modulepreload" href="./js/mods/ui/postcard.js">
 <link rel="modulepreload" href="./js/mods/ui/atlas.js">
 <link rel="modulepreload" href="./js/mods/ui/data.js">
 <link rel="modulepreload" href="./js/mods/ui/route.js">
