@@ -25,7 +25,7 @@ void main(){vec3 v=vec3(1.1,-9.5,.5),B=vec3(24.,14.,24.),p=mod(position+v*t-eye+
   const makeNight=()=>{pool=Array.from({length:N},()=>{const l=new THREE.PointLight(0xffb566,0,24,1.7);scene.add(l);return l});
     head=new THREE.SpotLight(0xfff1d6,0,34,.42,.65,1.5);scene.add(head,head.target);
     const g=new THREE.BufferGeometry;g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(G0*3),3).setUsage(THREE.DynamicDrawUsage));
-    glow=new THREE.Points(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,fog:false,blending:THREE.AdditiveBlending,uniforms:{h:{value:600}},vertexShader:'uniform float h;varying float f;void main(){vec4 p=modelViewMatrix*vec4(position,1.);f=1.-smoothstep(90.,250.,-p.z);gl_Position=projectionMatrix*p;gl_PointSize=clamp(h*1.5/-p.z,3.,150.);}',fragmentShader:'varying float f;void main(){float d=length(gl_PointCoord-.5)*2.;float a=max(0.,1.-d);gl_FragColor=vec4(vec3(1.,.66,.32)*(pow(a,2.5)*.5+smoothstep(.80,.95,a)*5.)*f,1.);}'}));glow.frustumCulled=false;scene.add(glow)};
+    glow=new THREE.Points(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,fog:false,blending:THREE.AdditiveBlending,uniforms:{h:{value:600}},vertexShader:'uniform float h;varying float f;void main(){vec4 p=modelViewMatrix*vec4(position,1.);f=1.-smoothstep(90.,250.,-p.z);gl_Position=projectionMatrix*p;gl_PointSize=clamp(h*1.5/-p.z,3.,150.);}',fragmentShader:'varying float f;void main(){float d=length(gl_PointCoord-.5)*2.;float a=max(0.,1.-d);gl_FragColor=vec4(vec3(1.,.66,.32)*(pow(a,2.5)*.5+smoothstep(.80,.95,a)*5.)*f,1.);}'}));glow.frustumCulled=false;glow.onBeforeRender=()=>{glow.material.uniforms.h.value=G.renderer.domElement.height*.55};scene.add(glow)};
   let lx=1e9,lz=1e9,due=0,noise=null;
   const place=()=>{const P=cam.position,l=near(P.x,P.z,R0),A=glow.geometry.attributes.position,n=Math.min(G0,l.length);for(let i=0;i<n;i++)A.setXYZ(i,...l[i][1].slice(0,3));A.needsUpdate=true;glow.geometry.setDrawRange(0,n);
     // the ones ahead count as nearer
@@ -40,7 +40,6 @@ void main(){vec3 v=vec3(1.1,-9.5,.5),B=vec3(24.,14.,24.),p=mod(position+v*t-eye+
     if(rain?.visible){fall.t.value=(fall.t.value+dt)%2400;fall.eye.value.copy(cam.position);const r=G.ride;fall.vel.value.set(-Math.sin(r.yaw)*r.speed,0,-Math.cos(r.yaw)*r.speed)}
     if((due-=dt)<0){due=1;sound(now==='rain');lx=1e9}
     if(now!=='night'||!pool)return;const P=cam.position;if(Math.hypot(P.x-lx,P.z-lz)>4||G.still){lx=P.x;lz=P.z;place()}
-    glow.material.uniforms.h.value=G.renderer.domElement.height*.55;
     for(const l of pool){const p=l.userData.p;if(!p)continue;l.userData.i=G.still?1:Math.min(1,l.userData.i+dt*1.6);l.intensity=44*p[3]*l.userData.i}
     const r=G.ride,fx=-Math.sin(r.yaw),fz=-Math.cos(r.yaw);head.position.set(r.pos.x+fx*.7,r.pos.y+.95,r.pos.z+fz*.7);head.target.position.set(r.pos.x+fx*11,r.pos.y-.2,r.pos.z+fz*11)});
   let k='evening';try{k=JSON.parse(localStorage.getItem('porto.sky'))||k}catch{}

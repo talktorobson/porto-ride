@@ -1,4 +1,4 @@
-// Starts the city. Query string for testing: ?x=&z=&yaw=&pitch=&y=&up= or &at=x,z[,height] (nearest street, &rev to face back) &still=1&only=a,b&skip=a,b
+// Starts the city. Query string for testing: ?x=&z=&yaw=&pitch=&y=&up= or &at=x,z[,height] (nearest street, &rev to face back) &spot= (a postcard, see spot.js) &still=1&only=a,b&skip=a,b
 import * as THREE from 'three';
 import {World} from './world.js';
 import {Streams} from './stream.js';
@@ -9,6 +9,7 @@ import {makePost} from './post.js';
 import {air,sunMap,mood} from './air.js';
 import {lean,recover,whereWas,howLight} from './lean.js';
 import {PHONE,big} from './lib.js';
+import {readSpot,goTo} from './spot.js';
 const P=new URLSearchParams(location.search),still=P.has('still'),num=(k,d)=>P.has(k)?+P.get(k):d;
 const light=still?{lite:0}:howLight(PHONE),lite=P.has('lite')?num('lite',1):light.lite;
 const plain=()=>{if(lite)return true;try{return JSON.parse(localStorage.getItem('porto.quality'))==='low'}catch{return false}};
@@ -22,7 +23,7 @@ const G=window.G={THREE,scene,camera,renderer,canvas,params:P,still,tick:[],late
   on:(k,f)=>(ev[k]??=[]).push(f),emit:(k,d)=>{for(const f of ev[k]||[])f(d)}};
 G.far=lite?1200:G.touch?2200:9000;G.start=[-150,545];
 G.calm=matchMedia('(prefers-reduced-motion:reduce)').matches;   // no tumbling view for those who asked for less motion
-const ride=G.ride=new Ride(G);if(!still){G.back=whereWas();recover(G)}
+const ride=G.ride=new Ride(G);if(!still){G.back=whereWas();recover(G)}G.spot=G.back?null:readSpot(P);
 function size(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}addEventListener('resize',size);size();
 async function sky(){
   const L=new THREE.TextureLoader(),[light,img]=await Promise.all([L.loadAsync('tex/light.webp'),L.loadAsync(big('tex/sky.webp'))]);
@@ -54,6 +55,9 @@ const tmp=new THREE.Vector3;
 /** One picture: with all the film work, or plain on the lowest setting. */
 G.post=P.has('plain')?null:makePost(G);G.film=!plain();
 const draw=()=>{if(G.post?.on&&G.film)G.post.render();else renderer.render(scene,camera)};
+/** What the rider sees now, as a picture of its own size on a new canvas. The page keeps no copy of what it draws, so everything happens at once, and the screen gets its own picture back before anybody sees it. */
+G.photo=(w,h)=>{const r=renderer.getPixelRatio(),s=renderer.getSize(new THREE.Vector2),shape=(x,y,k)=>{renderer.setPixelRatio(k);renderer.setSize(x,y,false);camera.aspect=x/y;camera.updateProjectionMatrix()},c=document.createElement('canvas');c.width=w;c.height=h;
+  try{shape(w,h,1);draw();draw();c.getContext('2d').drawImage(canvas,0,0)}finally{shape(s.x,s.y,r);draw()}return c};   // twice: wet streets mirror the picture before
 /** Keep the shadow square around the rider, in steps of one shadow texel so edges do not crawl. */
 G.aimSun=(p,f)=>{const s=G.sun,c=s.shadow.camera,k=G.shadowR*2/s.shadow.mapSize.x;tmp.copy(p).addScaledVector(f,G.shadowR*.6);tmp.y=p.y;const e=new THREE.Matrix4().lookAt(G.sunDir,new THREE.Vector3,new THREE.Vector3(0,1,0)),inv=e.clone().invert();tmp.applyMatrix4(inv);tmp.x=Math.round(tmp.x/k)*k;tmp.y=Math.round(tmp.y/k)*k;tmp.applyMatrix4(e);s.target.position.copy(tmp);s.position.copy(tmp).addScaledVector(G.sunDir,450);s.target.updateMatrixWorld();sunMap.shC.value.set(tmp.x,tmp.z,G.shadowR)};
 const only=P.get('only')?.split(','),skip=[...P.get('skip')?.split(',')||[],...lite>1?['clutter','river','people','traffic','riverside','foz','ribeira','green']:lite?['clutter','river']:[]];   // what a light city does without
@@ -67,7 +71,7 @@ const only=P.get('only')?.split(','),skip=[...P.get('skip')?.split(',')||[],...l
   const wait=still||P.has('nointro')||G.back||!early.some(m=>m.name==='ui')?[]:rest.filter(m=>m.late);
   await run(rest.filter(m=>!wait.includes(m)));G.world._walls(G.noWall);
   let asked=false;const others=async()=>{if(asked)return;asked=true;await Promise.all(wait.map(m=>run([m])));G.allIn=true};G.on('open',others);G.on('start',others);
-  if(P.has('at')){const[a,b,y]=P.get('at').split(',').map(Number);ride.dock(a,b,y);if(P.has('rev'))ride.yaw+=Math.PI}else if(P.has('x'))ride.place(num('x',0),num('z',0),0,num('ry',undefined));else if(G.back){ride.place(G.back.x,G.back.z,G.back.yaw,G.back.y+.8)}else ride.dock(...G.start);if(P.has('yaw'))ride.yaw=num('yaw',0);
+  if(G.spot)goTo(G,G.spot);else if(P.has('at')){const[a,b,y]=P.get('at').split(',').map(Number);ride.dock(a,b,y);if(P.has('rev'))ride.yaw+=Math.PI}else if(P.has('x'))ride.place(num('x',0),num('z',0),0,num('ry',undefined));else if(G.back){ride.place(G.back.x,G.back.z,G.back.yaw,G.back.y+.8)}else ride.dock(...G.start);if(P.has('yaw'))ride.yaw=num('yaw',0);
   bar(.8);G.mode='ride';G.emit('ready');
   const fwd=new THREE.Vector3;
   const freecam=()=>{if(!P.has('y')&&!P.has('up'))return;const g=G.world.heightAt(ride.pos.x,ride.pos.z);camera.position.set(ride.pos.x,P.has('y')?num('y',0):g+num('up',0),ride.pos.z);camera.rotation.set(num('pitch',0),ride.yaw,0,'YXZ');camera.updateMatrixWorld()};

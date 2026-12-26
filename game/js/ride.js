@@ -6,7 +6,7 @@ export const ASSIST={off:{name:'Off',top:5.8,push:2.9,power:3,hill:.62,share:0},
 const NONE={go:0,brake:0,turn:0,boost:0},STOP={...NONE,brake:1},turn=a=>Math.atan2(Math.sin(a),Math.cos(a));
 export class Ride{
   constructor(G){this.G=G;this.pos=new THREE.Vector3;this.yaw=0;this.v=0;this.steer=0;this.lean=0;this.pitch=0;this.bob=0;this.crank=0;this.wheel=0;this.lookX=0;this.lookY=0;this.bump=0;this.shake=0;this.y0=0;this.hitT=0;this.input={go:0,brake:0,turn:0,boost:0,ease:0};this.grade=0;this.dist=0;this.surface='asphalt';this.stuck=0;this.eye=1.62;this.fov=68;this.assist='tour';this.charge=1;this.fall=null;this.harm={basket:0,scratch:0,wheel:0};this.daze=0;this.wrench=0;this.wrenchV=0;this.view=new THREE.Vector3}
-  place(x,z,yaw,y){this.fall=null;const u=this.harm;u.basket=u.scratch=u.wheel=0;this.daze=this.wrench=this.wrenchV=this.hitT=0;const s=this.G.world.surfaceAt(x,z,y??1e9);this.pos.set(x,s.y,z);this.yaw=yaw;this.v=0;this.steer=this.lean=0;this.pitch=0;this.vy=0;this.dist2=0}
+  place(x,z,yaw,y){this.fall=null;const u=this.harm;u.basket=u.scratch=u.wheel=0;this.daze=this.wrench=this.wrenchV=this.hitT=0;const s=this.G.world.surfaceAt(x,z,y??1e9);this.pos.set(x,s.y,z);this.yaw=yaw;this.v=0;this.steer=this.lean=0;this.pitch=0;this.lookX=this.lookY=0;this.vy=0;this.dist2=0}
   /** The help at work now: the chosen one, Turbo while fast is held, none with an empty battery. */
   get help(){return this.charge<=0?'off':this.input.boost?'turbo':this.assist}
   /** Put the rider on the nearest street, looking along it. */
