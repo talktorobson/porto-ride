@@ -25,6 +25,7 @@ jobs:
           - {name: One thumb on a phone, run: node tools/thumb-test.mjs pictures}
           - {name: E-bike and view, run: node tools/ebike-test.mjs pictures}
           - {name: Paper airplane, run: node tools/plane-test.mjs pictures}
+          - {name: Downhill race, run: node tools/race-test.mjs pictures}
           - {name: Map and directions, run: node tools/ui-test.mjs pictures}
           - {name: Riding and files, run: node tools/files-test.mjs && node tools/robot.mjs 16 60}
     steps:
