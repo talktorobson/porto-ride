@@ -1,6 +1,6 @@
 // Street furniture: lamps, benches, bus stops, bins, kiosks, café terraces, manholes and black and white pavements.
 // All solid things are one BatchedMesh with one painted sheet, so the whole street costs a handful of draw calls.
-import {plan,offLane} from './signals.js';
+import {plan,offLane,shows} from './signals.js';
 import * as THREE from 'three';
 import {rng,hash2,clamp,lerp,once} from '../lib.js';
 import {houseStyle,wallGrid,splitWall} from '../style.js';
@@ -107,6 +107,7 @@ const MODEL={
   fountain(k){k.paint(STONE,.85).lathe([[2.1,-.4],[2.1,.12],[1.9,.12],[1.9,.55],[2,.6],[2,.7],[1.72,.7],[1.68,.3],[.4,.3]],8,0,0,0,true,'granite');k.lathe([[.42,.2],[.42,.7],[.28,.85],[.22,1.3],[.3,1.45],[.8,1.62],[.86,1.7],[.8,1.72],[.2,1.62],[.16,2.05],[.24,2.15],[.12,2.3],[.17,2.42],[0,2.58]],12,0,0,0,false,'granite');k.paint([.16,.24,.25],.06).lathe([[1.72,.56],[.2,.56]],8,0,0,0,true).lathe([[.8,1.68],[.15,1.68]],12)},
   tap(k){k.paint(STONE,.85).box(0,.5,0,.36,1.2,.36,'granite').box(0,1.14,0,.44,.1,.44,'granite').box(0,.2,.36,.5,.44,.42,'granite');k.paint([.14,.2,.21],.08).box(0,.425,.37,.36,.01,.28);k.paint([.62,.48,.2],.3,.8).bend([[0,.86,.17],[0,.87,.3],[0,.8,.33]],.022,6)},
   signal(k){lights(k,0)},
+  signal1(k){lights(k,1)},
   signal2(k){lights(k,2)},
   table(k){k.paint(BLACK,.45,.4).lathe([[.24,0],[.22,.03],[.03,.05],[.025,.71],[.09,.73]],8);k.paint([.72,.7,.66],.3,.3).lathe([[.34,.715],[.35,.73],[.34,.745],[0,.745]],16);chair(k,-.62,.05,Math.PI/2,[.55,.36,.2]);chair(k,.6,-.08,-Math.PI/2+.25,[.55,.36,.2]);k.paint([.93,.91,.86],.3).lathe([[.05,.748],[.055,.752],[0,.752]],8,.12,.1).lathe([[.02,.75],[.034,.8],[.03,.8],[0,.765]],8,.12,.1);k.paint(hex(0x5a2a16),.2).lathe([[.022,.746],[.028,.86],[.012,.93],[.012,.98]],7,-.1,-.08)},
   table2(k){k.paint(STEEL,.35,.7).lathe([[.24,0],[.22,.03],[.03,.05],[.025,.71],[.09,.73]],8);k.paint([.9,.88,.83],.35).box(0,.735,0,.66,.03,.66,'wood');for(let i=0;i<4;i++){const a=i*Math.PI/2+.08;chair(k,Math.sin(a)*-.66,Math.cos(a)*-.66,a,[.8,.78,.72])}k.paint([.95,.94,.9],.4).box(.05,.76,.1,.16,.02,.12)},
@@ -177,7 +178,7 @@ export async function init(G){
       const g=new THREE.Object3D;g.userData.cell=this;if(this.panes.length){const m=new Mesher;for(const[x,y,z,yaw]of this.panes){const c=Math.cos(yaw),s=Math.sin(yaw),q=[[-1.8,.3],[1.8,.3],[1.8,2.1],[-1.8,2.1]].map(([u,v])=>m.v(x+u*c-.62*s,y+v,z-u*s-.62*c,s,0,c));m.quad(...q)}const e=new THREE.Mesh(m.geometry(),glass);g.add(e)}return g}
     hide(){for(const q of this.sig||[])signals.delete(q);for(let i=0;i<this.ids.length;i+=2){if(this.ids[i]===G.street.props)lod.delete(this.ids[i+1]);this.ids[i].deleteInstance(this.ids[i+1])}this.ids.length=0}}
   const white=new THREE.Color(1,1,1),signals=new Set;let next=0;
-  G.tick.push(()=>{if(G.time<next)return;next=G.time+.5;for(const q of signals){const g=(G.time+q.h)%28>15?1:0;if(g!==q.g){q.g=g;batch.setGeometryIdAt(q.i,g?id.signal2:id.signal)}}});
+  G.tick.push(()=>{if(G.time<next)return;next=G.time+.1;for(const q of signals){const g=shows(q.h,G.time);if(g!==q.g){q.g=g;batch.setGeometryIdAt(q.i,[id.signal,id.signal1,id.signal2][g])}}});
   // ---- lists of mapped things by 50 m square
   const Q=50,bins=new Map,bin=(x,z)=>{const k=Math.floor(x/Q)*8192+Math.floor(z/Q);let l=bins.get(k);if(!l)bins.set(k,l=[]);return l};
   for(const t of['lamp','bench','bollard','bus_stop','waste_basket','recycling','fire_hydrant','fountain','drinking_water','bicycle_parking','bicycle_rental','post_box']){const a=P[t];if(a)for(let i=0;i<a.length;i+=2){const x=a[i]*P.scale+P.x0,z=a[i+1]*P.scale+P.z0;bin(x,z).push([t,x,z])}}
@@ -201,12 +202,13 @@ export async function init(G){
   /** Long work is cut in pieces: when 3 ms are gone, wait for the next frame. */
   function breath(){let t=performance.now();const f=async()=>{await new Promise(r=>setTimeout(r,G.still?0:14));t=performance.now()};f.due=()=>performance.now()-t>3;return f}
   /** The post of a traffic light: beside the lane, on the right of those who drive up to it, else on the left, never on a lane, a strip between lanes, a square, a crossing or a cycle way. Without such a spot there is no light. */
+  const posts=[]; // the lights that stand, for traffic.js: middle of the street at the line where cars stop, way of the traffic, half the street's width, phase
   function lightPost(C,l){const w=N.w[l.s]/20,key='s'+Math.round(l.x*5)+','+Math.round(l.z*5)+','+Math.round(Math.atan2(l.dx,l.dz)*4);
-    for(const g of[1,-1])for(const[x,z,dx,dz]of l.back)for(let e=.45;e<2.3;e+=.3){const X=x-dz*g*(w+e),Z=z+dx*g*(w+e),m=W.maskAt(X,Z);if(!m||m.road>-.3||m.road<-1.9||offLane(W,X,Z)<.35||island(X,Z,-dz*g,dx*g)||!free(X,Z,.3)||onZebra(X,Z)||!claim(X,Z,.7,key))continue;C.put('signal',X,Z,Math.atan2(-dx,-dz),{post:.12,high:3.4,phase:l.phase});return true}return false}
+    for(const g of[1,-1])for(const[n,[x,z,dx,dz]]of l.back.entries())for(let e=.45;e<2.3;e+=.3){const X=x-dz*g*(w+e),Z=z+dx*g*(w+e),m=W.maskAt(X,Z);if(!m||m.road>-.3||m.road<-1.9||offLane(W,X,Z)<.35||island(X,Z,-dz*g,dx*g)||!free(X,Z,.3)||onZebra(X,Z)||!claim(X,Z,.7,key))continue;C.put('signal',X,Z,Math.atan2(-dx,-dz),{post:.12,high:3.4,phase:l.phase});let k=n;for(let i=n;i<Math.min(n+8,l.back.length);i++)if(onZebra(l.back[i][0],l.back[i][1],2.6))k=Math.min(i+1,l.back.length-1);const[a,b,ux,uz]=l.back[k];posts.push({x:a,z:b,dx:ux,dz:uz,w,phase:l.phase});return true}return false}
   /** Is there another roadway within 5 m behind the post? Then this is a strip or a tip between lanes, no sidewalk. nx,nz points away from the lane. */
   const island=(x,z,nx,nz)=>{for(let d=1;d<=5;d++)for(const s of[-.6,0,.6]){const X=x+(nx-nz*s)*d,Z=z+(nz+nx*s)*d,m=W.maskAt(X,Z);if(m&&m.road>-.1||offLane(W,X,Z)<0)return true}return false};
   /** On a pedestrian crossing or right beside it. */
-  const onZebra=(x,z)=>{const l=W.segCells.get(Math.floor(x/Q)*4096+Math.floor(z/Q));if(l)for(let q=0;q<l.length;q+=2){if(!(N.fl[l[q]]&8))continue;const i=l[q+1],dx=N.px[i+1]-N.px[i],dz=N.pz[i+1]-N.pz[i],t=clamp(((x-N.px[i])*dx+(z-N.pz[i])*dz)/(dx*dx+dz*dz||1),0,1);if(Math.hypot(N.px[i]+dx*t-x,N.pz[i]+dz*t-z)<1.7)return true}return false};
+  const onZebra=(x,z,r=1.7)=>{const l=W.segCells.get(Math.floor(x/Q)*4096+Math.floor(z/Q));if(l)for(let q=0;q<l.length;q+=2){if(!(N.fl[l[q]]&8))continue;const i=l[q+1],dx=N.px[i+1]-N.px[i],dz=N.pz[i+1]-N.pz[i],t=clamp(((x-N.px[i])*dx+(z-N.pz[i])*dz)/(dx*dx+dz*dz||1),0,1);if(Math.hypot(N.px[i]+dx*t-x,N.pz[i]+dz*t-z)<r)return true}return false};
   async function tall(C,a,b){const rest=breath();
     for(const l of lit.get(a*8192+b)||[]){if(rest.due())await rest();lightPost(C,l)}
     for(const p of bins.get(a*8192+b)||[]){if(rest.due())await rest();const[t,x,z]=p,key=t+x+','+z,h=hash2(Math.round(x*5),Math.round(z*5));
@@ -250,7 +252,7 @@ export async function init(G){
   const layer=(name,radius,fill,known=new Map)=>G.streams.add({name,size:Q,radius,drop:radius*1.2,build(a,b,x,z){if(x<W.x0||z<W.z0||x>=W.x0+W.w||z>=W.z0+W.h)return null;const k=a*8192+b,old=known.get(k);if(old)return old.l.length?old.show():null; // decided once: its own posts would be in the way the second time
     return ready(G,x+Q/2,z+Q/2).then(async ok=>{if(!ok)return null;await G.riverside?.around(a,b);const C=new Cell;await fill(C,a,b);known.set(k,C);return C.l.length?C.show():null})},dispose(o){o.userData.cell.hide()}});
   layer('street tall',G.touch?110:190,tall);layer('street small',G.touch?55:90,small);
-  G.street={breath,batch,thin,claims,geo,mat,lod,other,tableSet,claim,clear,free,gy,onStreet,kerbside,room,along,layer,vehicle,walk,posted,tints,bins,lit,lightPost,Q};
+  G.street={breath,batch,thin,claims,geo,mat,lod,other,tableSet,claim,clear,free,gy,onStreet,kerbside,room,along,layer,vehicle,walk,posted,tints,bins,lit,lightPost,posts,Q};
   // ---- calçada portuguesa
   G.lawn=lawn;const slabs=map=>new THREE.MeshStandardMaterial({map,roughness:.62,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),tiles=[0,1,2].map(k=>slabs(mosaic(k,an)));
   tiles.push(new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));

@@ -29,7 +29,7 @@ jobs:
           - {name: Postcards, run: node tools/card-test.mjs pictures}
           - {name: Downhill race, run: node tools/race-test.mjs pictures}
           - {name: Map and directions, run: node tools/ui-test.mjs pictures}
-          - {name: Riding and files, run: node tools/files-test.mjs && node tools/lights-test.mjs 2 && node tools/robot.mjs 16 60}
+          - {name: Riding and files, run: node tools/files-test.mjs && node tools/lights-test.mjs 2 && node tools/redlight-test.mjs 60 && node tools/robot.mjs 16 60}
     steps:
       - uses: actions/checkout@v7
         with:

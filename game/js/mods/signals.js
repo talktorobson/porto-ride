@@ -2,6 +2,10 @@
 const LANE=1<<1|1<<2|1<<3|1<<4|1<<5|1<<6|1<<7; // trunk to unclassified: streets that cars drive through
 /** Is street s one for cars, and not a crossing, a sidewalk, a car park or a driveway? */
 export const drives=(N,s)=>(LANE>>N.cls[s]&1)===1&&!(N.fl[s]&(8|16|32|64));
+/** One round of a light in seconds: green, amber, then red while the streets that cross have their turn. Between two turns all stand 2 seconds. */
+const GREEN=10,AMBER=3,TURN=15;
+/** What a light shows: 0 red, 1 amber, 2 green. */
+export const shows=(phase,time)=>{const t=(time+phase)%(TURN*2);return t<GREEN?2:t<GREEN+AMBER?1:0};
 /** The nearest car street under a mapped light, or null: lights on foot and cycle ways, in tunnels and on bridges are left out. */
 function under(W,x,z,max=1.6){const N=W.net;let best=null,bd=max;for(let a=Math.floor((x-max)/50);a<=Math.floor((x+max)/50);a++)for(let b=Math.floor((z-max)/50);b<=Math.floor((z+max)/50);b++){const l=W.segCells.get(a*4096+b);if(l)for(let q=0;q<l.length;q+=2){const s=l[q],i=l[q+1];if(!drives(N,s))continue;
   const dx=N.px[i+1]-N.px[i],dz=N.pz[i+1]-N.pz[i],L=Math.hypot(dx,dz)||1,t=Math.max(0,Math.min(1,((x-N.px[i])*dx+(z-N.pz[i])*dz)/L/L)),d=Math.hypot(N.px[i]+dx*t-x,N.pz[i]+dz*t-z);if(d<bd){bd=d;best={s,i,t,L}}}}return best&&!((N.lv[best.i]|N.lv[best.i+1])&3)?best:null}
@@ -27,5 +31,5 @@ export function plan(W){const N=W.net,P=W.props,A=P.traffic_signals||[],key=i=>N
     else if(Math.min(ahead,behind)<40)add(s,i,ahead<=behind?1:-1,x,z); // before a junction: for those who drive up to it
     else{add(s,i,1,x,z);add(s,i,-1,x,z)}} // a crossing between two junctions: both ways
   // lights of one junction work together: the streets that cross take turns
-  const left=new Set(out);for(const a of out){if(!left.delete(a))continue;const p=Math.abs(Math.round(a.x*7+a.z*3))%28,g=[a];for(let n=0;n<g.length&&n<24;n++)for(const b of left)if(Math.hypot(b.x+b.dx*12-g[n].x-g[n].dx*12,b.z+b.dz*12-g[n].z-g[n].dz*12)<22){left.delete(b);g.push(b)}for(const b of g)b.phase=(p+(Math.abs(b.dx*a.dx+b.dz*a.dz)>.7?0:14))%28}
+  const left=new Set(out);for(const a of out){if(!left.delete(a))continue;const p=Math.abs(Math.round(a.x*7+a.z*3))%(TURN*2),g=[a];for(let n=0;n<g.length&&n<24;n++)for(const b of left)if(Math.hypot(b.x+b.dx*12-g[n].x-g[n].dx*12,b.z+b.dz*12-g[n].z-g[n].dz*12)<22){left.delete(b);g.push(b)}for(const b of g)b.phase=(p+(Math.abs(b.dx*a.dx+b.dz*a.dz)>.7?0:TURN))%(TURN*2)}
   return out}
