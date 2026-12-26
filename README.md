@@ -30,6 +30,7 @@ node tools/start-test.mjs computer
 node tools/start-test.mjs phone
 node tools/ui-test.mjs
 node tools/thumb-test.mjs
+node tools/stuck-test.mjs
 node tools/card-test.mjs
 node tools/race-test.mjs
 node tools/files-test.mjs
