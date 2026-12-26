@@ -46,9 +46,14 @@ export class World{
   maskAt(x,z){const tx=Math.floor((x-this.x0)/1000),tz=Math.floor((z-this.z0)/1000),m=this.masks.get(tx+'_'+tz);if(!m)return null;const u=Math.floor(x-this.x0-tx*1000)+1,v=Math.floor(z-this.z0-tz*1000)+1,o=(v*1002+u)*4,o2=o+1002*1002*4,f=k=>(m[k]-128)*6/127;return{road:this.flat?.has((Math.floor((z-this.z0)/2))*6000+Math.floor((x-this.x0)/2))?Math.min(f(o),-3):f(o),paved:f(o+1),green:f(o+2),cobble:f(o2),bike:f(o2+1),sand:f(o2+2)}}
   // ---- things to bump into: line pieces in 8 m cells
   addWall(ax,az,bx,bz,y0,y1){const w=[ax,az,bx,bz,y0,y1],s=this.solid;const n=Math.max(1,Math.ceil(Math.hypot(bx-ax,bz-az)/4));let last=-1;for(let i=0;i<=n;i++){const k=Math.floor((ax+(bx-ax)*i/n)/8)*16384+Math.floor((az+(bz-az)*i/n)/8);if(k===last)continue;last=k;let l=s.get(k);if(!l)s.set(k,l=[]);l.push(w)}}
+  /** Four low walls round a turned rectangle, w and d from its middle. */
+  addBox(x,z,yaw,w,d,y0,y1){const c=Math.cos(yaw),s=Math.sin(yaw),P=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[x+u*w*c+v*d*s,z-u*w*s+v*d*c]);P.forEach((p,i)=>this.addWall(...p,...P[(i+1)%4],y0,y1))}
   /** A round post, trunk or lamp. */
   addPost(x,z,r,y0,y1){this.addWall(x-r*.7,z-r*.7,x+r*.7,z+r*.7,y0,y1);this.addWall(x-r*.7,z+r*.7,x+r*.7,z-r*.7,y0,y1)}
   _walls(skip=()=>false){const w=this.walls;for(let k=0;k<w.k.length;k++)for(let i=w.off[k];i<w.off[k+1]-1;i++){const f=j=>[w.p[j*2]*w.scale+w.x0,w.p[j*2+1]*w.scale+w.z0],[ax,az]=f(i),[bx,bz]=f(i+1),y=this.heightAt((ax+bx)/2,(az+bz)/2);if(!skip((ax+bx)/2,(az+bz)/2))this.addWall(ax,az,bx,bz,y-3,y+1.2)}}
+  /** For many questions about one small area: a quick test (x,z,y,r) whether a circle touches a wall, good within R metres of x,z. */
+  around(x,z,R){const l=new Set;for(let a=Math.floor((x-R)/8)-1;a<=Math.floor((x+R)/8)+1;a++)for(let b=Math.floor((z-R)/8)-1;b<=Math.floor((z+R)/8)+1;b++)for(const w of this.solid.get(a*16384+b)||[])if(Math.min(w[0],w[2])<x+R&&Math.max(w[0],w[2])>x-R&&Math.min(w[1],w[3])<z+R&&Math.max(w[1],w[3])>z-R)l.add(w);const L=[...l];
+    return(x,z,y,r)=>{for(const w of L){if(y>w[5]-.15||y+1.6<w[4])continue;const dx=w[2]-w[0],dz=w[3]-w[1],t=clamp(((x-w[0])*dx+(z-w[1])*dz)/(dx*dx+dz*dz||1),0,1),ex=x-w[0]-dx*t,ez=z-w[1]-dz*t;if(ex*ex+ez*ez<r*r)return true}return false}}
   /** Push a circle of radius r at height y out of walls. Returns {x,z,hit,nx,nz}. */
   collide(x,z,y,r=.4){let hit=false,nx=0,nz=0;for(let pass=0;pass<3;pass++){let any=false;const ca=Math.floor(x/8),cb=Math.floor(z/8);
       for(let a=ca-1;a<=ca+1;a++)for(let b=cb-1;b<=cb+1;b++){const l=this.solid.get(a*16384+b);if(!l)continue;for(const w of l){if(y>w[5]-.15||y+1.6<w[4])continue;const dx=w[2]-w[0],dz=w[3]-w[1],L=dx*dx+dz*dz||1,t=clamp(((x-w[0])*dx+(z-w[1])*dz)/L,0,1),ex=x-w[0]-dx*t,ez=z-w[1]-dz*t,d=Math.hypot(ex,ez);if(d<r){const q=d>1e-4?1/d:0;const mx=q?ex*q:-dz/Math.sqrt(L),mz=q?ez*q:dx/Math.sqrt(L);x+=mx*(r-d+.001);z+=mz*(r-d+.001);nx=mx;nz=mz;any=hit=true}}}

@@ -120,6 +120,8 @@ function life(G,S){const W=G.world,N=W.net,{free,claim,clear,gy,room,along,vehic
   let near1=null;
   /** Wide paving, level enough, off every way that people and bicycles take. */
   const spot=(x,z)=>{const m=W.maskAt(x,z);if(!m||m.road>-3.4||m.green>-1.2||m.bike>-1||m.paved<.6||inside(G,x,z))return false;const st=near1=W.nearestStreet(x,z,14);if(st){const c=st.cls,foot=c==='footway'||c==='path'||c==='steps';if(st.dist<(foot?st.w<2.5&&!st.name?1:1.9:c==='pedestrian'?2.6:st.w/2+2.4))return false}return flatAt(x,z,2.6,.21)&&wallGap(W,x,z,2.2)>=2.1};
+  /** Planters are as solid as they look: half their length and depth. */
+  const BOX={box1:[.45,.2],box3:[.45,.32]};
   /** Boxes, bags or a barrel close to a wall: x z on the wall, nx nz out of it. */
   const heap=(C,x,z,nx,nz,h)=>{const yaw=Math.atan2(nx,nz),ux=nz,uz=-nx,at=(u,d)=>[x+ux*u+nx*d,z+uz*u+nz*d],q=h%9,put=(k,u,d,a,o={})=>{const[X,Z]=at(u,d);if(clear(X,Z,.1)&&W.maskAt(X,Z)?.road<-.4)C.put(k,X,Z,yaw+a,o)};
     if(q<2){put('can',0,.42,h%6,{post:.3,high:1});put('bag',.62,.4,h%5);if(h&64)put('carton',-.62,.36,.5)}
@@ -130,7 +132,7 @@ function life(G,S){const W=G.world,N=W.net,{free,claim,clear,gy,room,along,vehic
     else if(q===6){put('mono',0,.5,Math.PI);C.put('box1',...at(-.95,.36),yaw,{})}
     else if(q===7){put('box3',0,.45,0,{post:.4,high:.9});put('box1',1.05,.34,0)}
     else{put('carton',0,.35,.3);put('carton',.1,.36,.1,{y:gy(...at(.1,.36))+.33});put('bag',.6,.4,1)}};
-  async function fill(C,a,b){const rest=S.breath();const put0=C.put;C.put=function(k,x,z,yaw,o={}){put0.call(this,k,x,z,yaw,o);if(k==='box1'||k==='box3')G.clutter.cover.pot(x,gy(x,z)+(k==='box1'?.33:.74),z,yaw,Math.abs(x*7+z*3|0),k==='box1')};const cx=a*Q+Q/2,cz=b*Q+Q/2,H=hash2(a*3+1,b*5+2);
+  async function fill(C,a,b){const rest=S.breath();const put0=C.put;C.put=function(k,x,z,yaw,o={}){if(BOX[k])o={...o,box:BOX[k],high:.9};put0.call(this,k,x,z,yaw,o);if(k==='box1'||k==='box3')G.clutter.cover.pot(x,gy(x,z)+(k==='box1'?.33:.74),z,yaw,Math.abs(x*7+z*3|0),k==='box1')};const cx=a*Q+Q/2,cz=b*Q+Q/2,H=hash2(a*3+1,b*5+2);
     // ---- along streets: heaps by the wall, bicycles and signs by the kerb
     along(a,b,11,4,s=>vehicle(s)||walk(s),(x,z,dx,dz,s,n,len)=>{const foot=!vehicle(s),w=N.w[s]/10;for(const sd of[1,-1]){const h=hash2(s*31+n*977+sd,n*7+5),nx=-dz*sd,nz=dx*sd,hit=wallRay(G,x,z,nx,nz,w/2+6),key='L'+s+'_'+n+sd,density=old(x,z)?52:foot?34:20,roll=(h>>>3)%100;
       if(roll<density){if(!hit||hit.b.ef[hit.i]!==2||hit.b.kind===4||hit.b.mh>.5||(foot?hit.d<2.6:hit.d-w/2<1.9))continue;

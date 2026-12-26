@@ -5,8 +5,8 @@ import {clamp,lerp,smooth} from './lib.js';
 export const ASSIST={off:{name:'Off',top:5.8,push:2.9,power:3,hill:.62,share:0},eco:{name:'Eco',top:6.8,push:2.9,power:6,hill:.42,share:.45},tour:{name:'Tour',top:7.8,push:2.7,power:99,hill:.28,share:.7},turbo:{name:'Turbo',top:12.5,push:4.4,power:99,hill:.28,share:.85}};
 const NONE={go:0,brake:0,turn:0,boost:0},STOP={...NONE,brake:1},turn=a=>Math.atan2(Math.sin(a),Math.cos(a));
 export class Ride{
-  constructor(G){this.G=G;this.pos=new THREE.Vector3;this.yaw=0;this.v=0;this.steer=0;this.lean=0;this.pitch=0;this.bob=0;this.crank=0;this.wheel=0;this.lookX=0;this.lookY=0;this.bump=0;this.shake=0;this.y0=0;this.hitT=0;this.input={go:0,brake:0,turn:0,boost:0,ease:0};this.grade=0;this.dist=0;this.surface='asphalt';this.stuck=0;this.eye=1.62;this.fov=68;this.assist='tour';this.charge=1;this.fall=null;this.harm={basket:0,scratch:0,wheel:0};this.daze=0;this.wrench=0;this.wrenchV=0;this.view=new THREE.Vector3}
-  place(x,z,yaw,y){this.fall=null;const u=this.harm;u.basket=u.scratch=u.wheel=0;this.daze=this.wrench=this.wrenchV=this.hitT=0;const s=this.G.world.surfaceAt(x,z,y??1e9);this.pos.set(x,s.y,z);this.yaw=yaw;this.v=0;this.steer=this.lean=0;this.pitch=0;this.lookX=this.lookY=0;this.vy=0;this.dist2=0}
+  constructor(G){this.G=G;this.pos=new THREE.Vector3;this.yaw=0;this.v=0;this.steer=0;this.lean=0;this.pitch=0;this.bob=0;this.crank=0;this.wheel=0;this.lookX=0;this.lookY=0;this.bump=0;this.shake=0;this.y0=0;this.hitT=0;this.input={go:0,brake:0,turn:0,boost:0,ease:0};this.grade=0;this.dist=0;this.surface='asphalt';this.stuck=0;this.eye=1.62;this.fov=68;this.assist='tour';this.charge=1;this.fall=null;this.harm={basket:0,scratch:0,wheel:0};this.daze=0;this.wrench=0;this.wrenchV=0;this.view=new THREE.Vector3;this.out=null;this.jam={t:0,x:0,z:0,hit:false,long:0,lx:0,lz:0,tries:0,at:-1e9,now:0}}
+  place(x,z,yaw,y){this.fall=this.out=null;this.jam.t=this.jam.long=0;this.jam.hit=false;const u=this.harm;u.basket=u.scratch=u.wheel=0;this.daze=this.wrench=this.wrenchV=this.hitT=0;const s=this.G.world.surfaceAt(x,z,y??1e9);this.pos.set(x,s.y,z);this.yaw=yaw;this.v=0;this.steer=this.lean=0;this.pitch=0;this.lookX=this.lookY=0;this.vy=0;this.dist2=0}
   /** The help at work now: the chosen one, Turbo while fast is held, none with an empty battery. */
   get help(){return this.charge<=0?'off':this.input.boost?'turbo':this.assist}
   /** Put the rider on the nearest street, looking along it. */
@@ -30,7 +30,28 @@ export class Ride{
     const e=1-Math.exp(-dt*(f.down?9:5.5));f.pitch+=((f.down?.02:-1.15)*f.calm-f.pitch)*e;f.roll+=((f.down?1.28:.75)*f.side*f.calm-f.roll)*e;
     if(f.down){f.yaw+=turn(Math.atan2(-(f.what.x-f.x),-(f.what.z-f.z))-f.yaw)*(1-Math.exp(-dt*1.1));if(f.t>5||f.t>2.1&&Math.hypot(f.vx,f.vz)<.3){f.at='rise';f.t=0}}else if(f.t>4)f.down=true}
   // yaw 0 looks north (−z); forward = (−sin yaw, −cos yaw)
-  update(dt){let I=this.input;if(this.daze>0){this.daze-=dt;I=this.v>.4?STOP:NONE}if(this.fall){this.tumble(dt);I=NONE;this.v*=Math.exp(-dt*6)}{const h=Math.min(dt,.03);this.wrenchV+=(-this.wrench*210-this.wrenchV*13)*h;this.wrench=clamp(this.wrench+this.wrenchV*h,-.75,.75)}const W=this.G.world,n=Math.max(1,Math.ceil(dt/.02));for(let i=0;i<n;i++)this.step(dt/n,I,W)}
+  update(dt){let I=this.input;if(this.daze>0){this.daze-=dt;I=this.v>.4?STOP:NONE}if(this.fall){this.tumble(dt);I=NONE;this.v*=Math.exp(-dt*6)}{const h=Math.min(dt,.03);this.wrenchV+=(-this.wrench*210-this.wrenchV*13)*h;this.wrench=clamp(this.wrench+this.wrenchV*h,-.75,.75)}const W=this.G.world,n=Math.max(1,Math.ceil(dt/.02));if(this.out)return this.walkOut(dt,W);for(let i=0;i<n;i++)this.step(dt/n,I,W);this.held(dt,I)}
+  // ---- a bike that cannot go on: whoever keeps pedalling against something gets off and walks it to the nearest open place. A thumb has no reverse
+  /** Is the rider pedalling without getting anywhere? Hardly moved in 0.8 s, or going round in a tight corner for 3 s. */
+  held(dt,I){const j=this.jam,P=this.pos;j.now+=dt;if(!I.go||this.fall||this.daze>0){j.t=j.long=0;j.hit=false;return}
+    if(!j.long){j.lx=P.x;j.lz=P.z}if(!j.t){j.x=P.x;j.z=P.z}j.t+=dt;j.long+=dt;if(!j.hit)for(const o of this.G.obstacles||[])if(Math.abs(o.y-P.y)<2.6&&Math.hypot(o.x-P.x,o.z-P.z)<o.r+1.2){j.hit=true;break}
+    const still=j.t>=.8&&Math.hypot(P.x-j.x,P.z-j.z)<.2,round=j.long>=3&&Math.hypot(P.x-j.lx,P.z-j.lz)<.9;if(j.hit&&(still||round)){this.leave(I.turn);return}
+    if(j.t>=.8){j.t=0;if(j.long<3)return}if(j.long>=3){j.long=0;j.hit=false}}
+  leave(side){const j=this.jam,P=this.pos;j.tries=j.now-j.at<8&&Math.hypot(P.x-j.ax,P.z-j.az)<5?j.tries+1:0;j.at=j.now;j.ax=P.x;j.az=P.z;j.t=j.long=0;j.hit=false;
+    let w=null;for(let k=j.tries;k<4&&!w;k++)w=this.wayOut(side,k);if(w){this.out={...w,t:0};this.v=0}else{const go=()=>this.dock(P.x,P.z,P.y);j.tries=0;if(this.G.ui?.blink)this.G.ui.blink(go);else go()}}   // walled in: back to the street
+  /** Room for a rider at x,z, coming from height y? Gives the height there, or null. */
+  room(x,z,y,r,hit){const W=this.G.world,s=W.surfaceAt(x,z,y);if(Math.abs(s.y-y)>.3||!s.deck&&s.y<W.level+.4||hit(x,z,s.y+.3,r))return null;for(const o of this.G.obstacles||[])if(Math.abs(o.y-y)<2.6&&Math.hypot(o.x-x,o.z-z)<o.r+r)return null;return s.y}
+  /** The nearest place with an open street ahead: {x,z,yaw}. Things as high as a table may be stepped over if there is no other way, walls, drops and the river never. */
+  wayOut(side=0,wide=0){const W=this.G.world,P=this.pos,list=[],fx=-Math.sin(this.yaw),fz=-Math.cos(this.yaw),far=3.6+wide*2.4,hit=W.around(P.x,P.z,far+4);
+    for(let r=wide*.7;r<=far;r+=.3)for(let a=0;a<(r?16:1);a++){const ux=Math.sin(a*Math.PI/8),uz=Math.cos(a*Math.PI/8),n=Math.ceil(r/.15);let y=P.y,over=0,ok=true;
+      for(let i=1;i<=n&&ok;i++){const x=P.x+ux*r*i/n,z=P.z+uz*r*i/n,s=W.surfaceAt(x,z,y);if(Math.abs(s.y-y)>.3||!s.deck&&s.y<W.level+.4||hit(x,z,y+1.45,.2))ok=false;else{y=s.y;if(hit(x,z,y+.3,.25))over++}}
+      if(ok&&this.room(P.x+ux*r,P.z+uz*r,y,.36,hit)!==null)list.push([r*(1+.3*(ux*fx+uz*fz))+over*.6,P.x+ux*r,P.z+uz*r,y])}
+    list.sort((a,b)=>a[0]-b[0]);
+    for(const long of[3.2,1.6])for(const[,x,z,y0]of list.slice(0,40)){let best=null,least=1e9;for(let a=0;a<16;a++){const d=turn(a*Math.PI/8),yaw=this.yaw+d,c=Math.abs(d)-(side?.8*side*Math.sign(d):0);if(c>=least)continue;let y=y0;for(let q=.4;q<=long&&y!==null;q+=.4)y=this.room(x-Math.sin(yaw)*q,z-Math.cos(yaw)*q,y,.34,hit);if(y!==null){least=c;best={x,z,yaw}}}if(best)return best}
+    return null}
+  walkOut(dt,W){const o=this.out,P=this.pos;if(this.fall){this.out=null;return}o.t+=dt;const dx=o.x-P.x,dz=o.z-P.z,d=Math.hypot(dx,dz),m=Math.min(d,1.3*dt),k=d>1e-4?m/d:0,a=turn(o.yaw-this.yaw),b=Math.min(Math.abs(a),1.9*dt)*Math.sign(a),back=-(dx*Math.sin(this.yaw)+dz*Math.cos(this.yaw))<0?-1:1;
+    P.x+=dx*k;P.z+=dz*k;P.y=lerp(P.y,W.surfaceAt(P.x,P.z,P.y).y,1-Math.exp(-dt*14));this.yaw+=b;this.wheel+=back*m/.34;this.v=this.vy=0;this.speed=m/dt;const e=Math.exp(-dt*7);this.steer*=e;this.lean*=e;this.shake*=e;this.bump=Math.sin(o.t*8)*.012*Math.min(1,d*3);this.hitT-=dt;
+    if(d-m<.02&&Math.abs(a-b)<.02||o.t>7){this.out=null;this.bump=0}}
   step(dt,I,W){
     const fx=-Math.sin(this.yaw),fz=-Math.cos(this.yaw),y=this.pos.y,ha=W.surfaceAt(this.pos.x+fx*.9,this.pos.z+fz*.9,y).y,hb=W.surfaceAt(this.pos.x-fx*.9,this.pos.z-fz*.9,y).y;
     const g=clamp((ha-hb)/1.8,-.45,.45);this.grade=lerp(this.grade,g,1-Math.exp(-dt*7));
@@ -52,9 +73,10 @@ export class Ride{
     const w=this.v*Math.tan(this.steer)/1.08;this.yaw+=w*dt;if(Math.abs(this.v)<.6&&I.turn)this.yaw+=I.turn*dt*.9;   // turning on the spot with a foot down
     this.lean=lerp(this.lean,clamp(Math.atan(this.v*w/9.81)*.85,-.5,.5),1-Math.exp(-dt*6));
     let x=this.pos.x+fx*this.v*dt,z=this.pos.z+fz*this.v*dt;const c=W.collide(x,z,y+.3,.3);
-    if(c.hit){const into=-(fx*c.nx+fz*c.nz)*Math.sign(this.v||1);if(into>0){const sp=Math.abs(this.v);if(sp*into>1.6)this.hit(sp*into,c.nx,c.nz,{kind:'wall',x:x-c.nx*.4,z:z-c.nz*.4});this.v*=1-into*Math.min(1,dt*30)*.9;const side=Math.sign(fx*-c.nz+fz*c.nx)||1;const tx=-c.nz*side,tz=c.nx*side;let d=Math.atan2(-tx,-tz)-this.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));this.yaw+=d*Math.min(1,dt*3)*(1-into*.6)}x=c.x;z=c.z}
+    if(c.hit){this.jam.hit=true;const into=-(fx*c.nx+fz*c.nz)*Math.sign(this.v||1);if(into>0){const sp=Math.abs(this.v);if(sp*into>1.6)this.hit(sp*into,c.nx,c.nz,{kind:'wall',x:x-c.nx*.4,z:z-c.nz*.4});this.v*=1-into*Math.min(1,dt*30)*.9;const side=Math.sign(fx*-c.nz+fz*c.nx)||1;const tx=-c.nz*side,tz=c.nx*side;let d=Math.atan2(-tx,-tz)-this.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));this.yaw+=d*Math.min(1,dt*3)*(1-into*.6)}x=c.x;z=c.z;
+      if(W.collide(x,z,y+.3,.27).hit&&!W.collide(this.pos.x,this.pos.z,y+.3,.27).hit){x=this.pos.x;z=this.pos.z}}   // squeezed between two walls: stay out, or the push of one leads into the other and never out again
     this.hitT-=dt;
-    const s=W.surfaceAt(x,z,y);if(!s.deck&&s.y<W.level+.35||x<W.x0+20||z<W.z0+20||x>W.x0+W.w-20||z>W.z0+W.h-20){this.v*=.2;this.G.emit('edge');x=this.pos.x;z=this.pos.z} // the river stops you
+    const s=W.surfaceAt(x,z,y);if(!s.deck&&s.y<W.level+.35||x<W.x0+20||z<W.z0+20||x>W.x0+W.w-20||z>W.z0+W.h-20){this.v*=.2;this.jam.hit=true;this.G.emit('edge');x=this.pos.x;z=this.pos.z} // the river stops you
     const m=Math.hypot(x-this.pos.x,z-this.pos.z);this.dist+=m;let ty=W.surfaceAt(x,z,y).y;
     if(!deck&&k){const e=k.road;if(e<=0&&e>-2.3&&k.green<.2){const h=.14*smooth(0,.25,-e);ty+=h}}
     this.vy=(this.vy||0)-9.81*dt;let ny=this.pos.y+this.vy*dt;if(ny<=ty){if(this.vy<-3){this.bump-=Math.min(.12,-this.vy*.02);this.G.emit('land',{v:-this.vy})}ny=lerp(this.pos.y,ty,1-Math.exp(-dt*22));if(ny<ty-.25)ny=ty-.25;this.vy=0;this.air=false}else this.air=ny>ty+.3;
