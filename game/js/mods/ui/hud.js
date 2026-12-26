@@ -10,12 +10,15 @@ const GUIDE=`<div class="guide" role="group" aria-label="How to ride"><div class
 <ul>${row('Shift','Hold with W to go faster')}${row('Q','Change the electric help')}${row('B','Ring the bell, or tap W twice')}${row('C','Look back')}</ul><ul>${row('T','Take in the view, or drag')}${row('M','Map and directions')}${row('E','Jump to a bike dock')}${row('F','Throw a paper airplane')}${row('Esc','Menu')}${row('R','Fix the bike')}</ul><p>Hold <b>W</b> or ${UP} to start riding.</p></div>`;
 export function makeHud(G,U){const W=G.world,ride=G.ride,h=el('div','hud',`<div class="top"><button class="where"><canvas class="mini" role="img" aria-label="Open the big map"></canvas><span class="words"><b class="street"></b><span class="at"></span></span></button>
 <div class="slope"><svg viewBox="0 0 40 24" aria-hidden="true"><path d="M3 20h34" class="base"/><path d="M3 20h34" class="ramp"/></svg><span></span></div><button class="speed"><b>0</b><span></span><i><u></u></i></button><button class="men" aria-label="Menu">${icon.menu}</button></div>
-${GUIDE}`);
+<div class="offers"></div>${GUIDE}`);
   U.root.append(h);const $=s=>h.querySelector(s),mini=$('.mini'),q=mini.getContext('2d'),street=$('.street'),at=$('.at'),speed=$('.speed b'),ramp=$('.ramp'),grade=$('.slope span'),slope=$('.slope'),men=$('.men');
-  const H={el:h,mini},fast=$('.speed'),help=$('.speed span'),cell=$('.speed u');fast.onclick=()=>U.power.next();let said='';
+  const offers=$('.offers'),H={el:h,mini},fast=$('.speed'),help=$('.speed span'),cell=$('.speed u');fast.onclick=()=>U.power.next();let said='';
   /** Under the speed: how much the motor helps, and what is left in the battery. */
   const power=()=>{const a=ASSIST[ride.help].name,c=Math.ceil(ride.charge*100),k=a+c;if(k===said)return;said=k;help.textContent=a;cell.style.width=c+'%';fast.classList.toggle('low',c<=15);fast.setAttribute('aria-label',`Electric help: ${a}, battery ${c} percent. Change it`)};
 $('.where').onclick=()=>U.openMap();men.onclick=()=>U.pause();
+  /** A button under the top line, there only while the bike stands, like the guide. sign: an svg, ready(): whether it can be used yet. */
+  H.offer=(name,sign,text,run,ready=()=>true)=>{const b=document.createElement('button');b.className='pill '+name;b.innerHTML=sign+text;b.onclick=run;b.hidden=true;b.ready=ready;offers.append(b)};
+  H.offer('toss',icon.plane,'Throw a paper airplane',()=>G.plane.open(),()=>!!G.plane);
   /** The way finding shows its turns in place of the street name. */
   H.turns=e=>$('.where').append(e);H.way=on=>$('.where').classList.toggle('way',on);
   /** A dot on the menu says that the bike needs fixing. */
@@ -23,7 +26,7 @@ $('.where').onclick=()=>U.openMap();men.onclick=()=>U.pause();
   // the guide stands there whenever the bike stands still, and leaves the street free once it rolls. A key lights up while it is held
   const guide=$('.guide'),code={KeyW:'W',ArrowUp:'W',KeyS:'S',ArrowDown:'S',KeyA:'A',ArrowLeft:'A',KeyD:'D',ArrowRight:'D',ShiftLeft:'Shift',ShiftRight:'Shift',KeyB:'B',KeyM:'M',KeyE:'E',KeyC:'C',KeyR:'R',KeyQ:'Q',KeyT:'T',KeyF:'F',Escape:'Esc'};let stood=9,open=false;
   const press=e=>{const k=code[e.code];if(k)guide.querySelector(`kbd[data-k="${k}"]`).classList.toggle('down',e.type==='keydown')};addEventListener('keydown',press);addEventListener('keyup',press);addEventListener('blur',()=>guide.querySelectorAll('.down').forEach(k=>k.classList.remove('down')));
-  const teach=dt=>{const still=Math.abs(ride.v)<.3&&!ride.input.go&&!ride.fall&&!G.gaze;stood=still?stood+dt:0;const on=stood>.7;if(on!==open){open=on;guide.classList.toggle('on',on)}};
+  const teach=dt=>{const still=Math.abs(ride.v)<.3&&!ride.input.go&&!ride.fall&&!G.gaze;stood=still?stood+dt:0;const on=stood>.7;if(on!==open){open=on;guide.classList.toggle('on',on)}if(on)for(const b of offers.children)b.hidden=!b.ready();offers.classList.toggle('on',on)};
   /** Streets by name around a point, nearest first. */
   const near=(x,z,y,r)=>{const n=W.net,best=new Map();for(let a=Math.floor((x-r)/50);a<=Math.floor((x+r)/50);a++)for(let b=Math.floor((z-r)/50);b<=Math.floor((z+r)/50);b++){const l=W.segCells.get(a*4096+b);if(!l)continue;for(let k=0;k<l.length;k+=2){const s=l[k],i=l[k+1],nm=n.name[s];if(!nm||n.cls[s]===0||n.lv[i]&2)continue;const ax=n.px[i],az=n.pz[i],dx=n.px[i+1]-ax,dz=n.pz[i+1]-az,L=dx*dx+dz*dz||1;let t=((x-ax)*dx+(z-az)*dz)/L;t=t<0?0:t>1?1:t;const Y=n.py[i]+(n.py[i+1]-n.py[i])*t;const d=Math.hypot(ax+dx*t-x,az+dz*t-z)+Math.max(0,Math.abs(Y-y)-3)*3+(n.cls[s]>=9?2:0);if(d<r&&!(best.get(nm)<=d))best.set(nm,d)}}return[...best].sort((a,b)=>a[1]-b[1])};
   let cur=0,next=0,want=0,seen=0;H.street='';
