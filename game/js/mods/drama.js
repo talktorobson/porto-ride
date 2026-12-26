@@ -12,7 +12,7 @@ const HIGH={side:0,quad:.2,heels:.3,kneel:.45,push:.7,bow:.85,up:1};
 export const level=sp=>sp<8.2?'light':sp<10.8?'mid':'bad';
 export async function init(G){
   const {ride,world:W}=G,P=ride.pos,api=G.drama={on:false,phase:'',level:'',hold:!G.still},V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
-  let D=null,due=null,mutter=null;const T=V(),cam0=V(),q0=new THREE.Quaternion,q1=new THREE.Quaternion,E=new THREE.Euler,M=new THREE.Matrix4,UPV=V(0,1,0);
+  let D=null,due=null,mutter=null;const T=V(),cam0=V(),cam1=V(),q0=new THREE.Quaternion,q1=new THREE.Quaternion,E=new THREE.Euler,M=new THREE.Matrix4,UPV=V(0,1,0);
   // ---- on the screen: two black bars, how to go on, and the words while there is no recording of them
   let box=null,hint=null,words=null,wordsT=0;
   const film=on=>{if(!box&&G.ui?.root){box=el('div','film','<i></i><i></i><p class="tap" role="status"></p><p class="words"></p>');G.ui.root.append(box);hint=box.querySelector('.tap');words=box.querySelector('.words')}if(!box)return;G.ui.root.classList.toggle('filming',on);if(!on){hint.classList.remove('on');words.classList.remove('on')}};
@@ -32,12 +32,13 @@ export async function init(G){
   function end(){if(!D)return;D=null;api.on=false;api.phase='';G.pace=1;if(G.me)G.me.fall=null;film(false)}
   const go=p=>{D.phase=api.phase=p;D.pt=0};
   // ---- the camera
-  const blocked=(x,y,z)=>{if(W.collide(x,z,y,.3).hit||W.surfaceAt(x,z,y).y>y-.35)return true;for(const o of G.obstacles||[])if(Math.hypot(x-o.x,z-o.z)<o.r+.3&&y>o.y-.6&&y<o.y+(CAR.test(o.o?.n||'')?3.1:1.75))return true;return false};
-  /** How far one can see from the middle of the picture in this direction, up to R. */
-  const open=(t,a,h,R)=>{const s=Math.sin(a),c=Math.cos(a);for(let d=.5;d<=R+.25;d+=.3){if(blocked(t.x+s*d,t.y+(h-.35)*d/R,t.z+c*d))return Math.max(0,d-.35)}return R};
+  const blocked=(x,y,z,low=.35)=>{if(W.collide(x,z,y,.3).hit||W.surfaceAt(x,z,y).y>y-low)return true;for(const o of G.obstacles||[])if(Math.hypot(x-o.x,z-o.z)<o.r+.3&&y>o.y-.6&&y<o.y+(CAR.test(o.o?.n||'')?3.1:1.75))return true;return false};
+  /** How far one can see from the middle of the picture in this direction, up to R. Somebody who lies there is close to the ground: that alone does not block the view. */
+  const open=(t,a,h,R)=>{const s=Math.sin(a),c=Math.cos(a);for(let d=.5;d<=R+.25;d+=.3){if(blocked(t.x+s*d,t.y+(h-.35)*d/R,t.z+c*d,Math.min(.35,d*.18-.04)))return Math.max(0,d-.35)}return R};
   const wide=()=>{const a=G.camera.aspect;return a<1?1.45:a<1.4?1.15:1};
   /** Cut to a new picture: the direction with the longest free view, near the one asked for, with nobody's back in front. */
-  function cut(o){const R=o.R*wide();let best=-1e9,at=0,far=2,high=o.h;for(const h of[o.h,2.5,3.4])if(h>=o.h)for(let i=0;i<20;i++){const a=i*Math.PI/10+.07,d=open(o.t,a,h,R);let s=Math.min(d,R)/R*3-(h-o.h)*.45;if(d<Math.min(2.3,R*.8))s-=2.5;if(d<1.5)s-=4;if(o.from!==undefined)s+=Math.cos(a-o.from)*(o.w??.8);
+  function cut(o){const R=o.R*wide();let best=-1e9,at=0,far=2,high=o.h;for(const h of[o.h,2.5,3.4])if(h>=o.h)for(let i=0;i<20;i++){const a=i*Math.PI/10+.07,d=open(o.t,a,h,R);let s=Math.min(d,R)/R*3-(h-o.h)*.45;if(d<Math.min(2.3,R*.8))s-=2.5;if(d<1.5)s-=4;if(d>=1.5&&Math.min(open(o.t,a-.2,h,R),open(o.t,a+.2,h,R))<d*.6)s-=1.2;   // a gap so narrow that one step closes it
+        if(o.from!==undefined)s+=Math.cos(a-o.from)*(o.w??.8);
         if(D.shot>=0&&D.phase==='lie')s-=Math.abs(Math.cos((a-D.ang)/2))*.7;   // not twice from the same side
         const cx=o.t.x+Math.sin(a)*d,cz=o.t.z+Math.cos(a)*d;for(const p of G.walkers||[]){const px=p.x-o.t.x,pz=p.z-o.t.z,f=px*Math.sin(a)+pz*Math.cos(a);if(f<.6||f>d+.8||Math.abs(p.y-P.y)>2)continue;const l=Math.abs(px*Math.cos(a)-pz*Math.sin(a));if(l<.3+.25*(1-f/d))s-=.9;if(Math.hypot(p.x-cx,p.z-cz)<.9)s-=2}
         if(s>best){best=s;at=a;far=d;high=h}}
@@ -53,9 +54,11 @@ export async function init(G){
     cut({t:me,R:4.6,h:2,from:toBike+Math.PI/2,w:.4,len:7,spin:.1,me:true})}
   /** Called by ride.camera in place of the rider's eyes; view: where those are. */
   api.camera=(cam,dt,view,pitch,yaw)=>{if(!D?.o)return;const o=D.o,rt=dt/(G.pace||1);D.shotT+=rt;const k=1-Math.exp(-rt*(D.phase==='fall'?9:3.2));if(o.me)hips(cam0),T.lerp(cam0,k);else if(o.who)T.lerp(cam0.set(o.who.x,o.who.y+(o.who.fall?.5:1.1),o.who.z),k);
-    const R=o.R*wide(),spin=G.calm?0:o.spin||0;D.ang+=spin*D.dir*rt;let d=open(T,D.ang,o.h,R);if((D.again=(D.again||0)-rt)<=0&&d<1.15&&o.h){D.again=.7;const was=D.dir;cut({...o,t:T.clone(),w:.3});if(D.R>d+.4)return api.camera(cam,0,view,pitch,yaw);D.dir=was}   // something came right behind the camera: look from elsewhere
+    const R=o.R*wide(),spin=G.calm?0:o.spin||0;D.ang+=spin*D.dir*rt;let d=open(T,D.ang,o.h,R);if((D.again=(D.again||0)-rt)<=0&&d<Math.min(1.7,R*.6)){const old={ang:D.ang,o:D.o,R:D.R,dir:D.dir};cam1.copy(T);cut({...o,t:cam1.clone(),w:.3});if(D.R>d+.8){D.again=1.1;return api.camera(cam,0,view,pitch,yaw)}Object.assign(D,old);T.copy(cam1);D.again=.2}   // something came close behind the camera: look from elsewhere, if that is better
     if(d<Math.min(R*.6,2.2)&&D.shotT>.5&&!D.turned){D.dir*=-1;D.turned=.8}if(D.turned&&(D.turned-=rt)<=0)D.turned=0;
-    D.R=d<D.R?lerp(D.R,d,1-Math.exp(-rt*14)):lerp(D.R,d,1-Math.exp(-rt*1.4));if(D.R>d+.3)D.R=d+.3;const c=Math.max(clamp(d,.45,.9),D.R),y=T.y+(o.h-.35)*c/R+(c<1.6?(1.6-c)*.7:0);
+    // a wall edge between the two for a moment is no reason to rush in, as long as the camera itself stands free
+    const held=D.R,free=d<held-.3&&!blocked(T.x+Math.sin(D.ang)*held,T.y+(o.h-.35)*held/R,T.z+Math.cos(D.ang)*held);D.veil=d<held-.3?(D.veil||0)+rt:0;if(free&&D.veil<1.3)d=held;
+    D.R=d<D.R?lerp(D.R,d,1-Math.exp(-rt*14)):lerp(D.R,d,1-Math.exp(-rt*(D.R<1.8?5:1.4)));if(D.R>d+.3)D.R=d+.3;const c=Math.max(clamp(d,.45,.9),D.R),y=T.y+(o.h-.35)*c/R+(c<1.6?(1.6-c)*.7:0);
     cam.position.set(T.x+Math.sin(D.ang)*c,y,T.z+Math.cos(D.ang)*c);const s=ride.shake;if(s>.02)cam.position.y+=Math.sin(performance.now()*.031)*s*.03;M.lookAt(cam.position,T,UPV);cam.quaternion.setFromRotationMatrix(M);
     let fov=cam.aspect<1?58:46;if(D.phase==='mount'&&D.fly>0){const t=smooth(0,1,D.fly);E.set(pitch,yaw,0,'YXZ');q1.setFromEuler(E);q0.copy(cam.quaternion);cam.quaternion.copy(q0.slerp(q1,t));cam.position.lerp(view,t);fov=lerp(fov,ride.fov,t)}
     if(Math.abs(cam.fov-fov)>.05){cam.fov=fov;cam.updateProjectionMatrix()}};
