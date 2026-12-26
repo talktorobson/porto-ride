@@ -86,7 +86,7 @@ vec3 L=directionalLights[0].direction,H=normalize(L+V);float nh=saturate(dot(nor
   const cv=document.createElement('canvas');cv.width=384;cv.height=240;const cx=cv.getContext('2d'),ct=new THREE.CanvasTexture(cv);ct.colorSpace=THREE.SRGBColorSpace;ct.anisotropy=8;
   const glass=shade(new THREE.MeshStandardMaterial({color:0x050607,roughness:.16,metalness:0,emissive:0xffffff,emissiveMap:ct,emissiveIntensity:1.15,envMapIntensity:.6}));
   { const g=new THREE.PlaneGeometry(.092,.0575);g.rotateX(-Math.PI/2);g.translate(0,.0074,-.003);add(g,glass,scr,false) }
-  let shown='';const draw=()=>{const r=G.ride,kmh=Math.round(r.speed*3.6||0),km=r.dist/1000,ba=Math.max(4,Math.round(92-km*1.6)),mode=r.input.boost&&r.input.go?'TURBO':r.input.go?'ASSIST':r.input.brake||r.input.ease?'BRAKE':'GLIDE',k=kmh+'|'+ba+'|'+mode+'|'+km.toFixed(1);if(k===shown)return;shown=k;
+  let shown='';const draw=()=>{const r=G.ride,kmh=Math.round(r.speed*3.6||0),km=r.dist/1000,ba=Math.ceil(r.charge*100),mode=r.speed>.3&&(r.input.brake||r.input.ease)?'BRAKE':r.help.toUpperCase(),k=kmh+'|'+ba+'|'+mode+'|'+km.toFixed(1);if(k===shown)return;shown=k;
     cx.fillStyle='#0a0f14';cx.fillRect(0,0,384,240);const F=(s,w=600)=>`${w} ${s}px "Barlow","Inter","Segoe UI",system-ui,sans-serif`;
     cx.textBaseline='alphabetic';cx.textAlign='right';cx.fillStyle='#f6f3e8';cx.font=F(158,700);cx.fillText(kmh,212,166);cx.textAlign='left';cx.font=F(36);cx.fillStyle='#8fb4d4';cx.fillText('km/h',228,164);
     // battery
