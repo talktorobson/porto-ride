@@ -107,6 +107,8 @@ kbd{font:680 17px Figtree,sans-serif;min-width:42px;height:42px;padding:0 10px;b
 #ui .tune{position:absolute;right:calc(18px + env(safe-area-inset-right,0px));top:calc(18px + env(safe-area-inset-top,0px));gap:8px;padding:0 16px 0 12px;font-size:15px;font-weight:600}#ui .tune svg{width:20px;height:20px}
 @media(max-height:760px){.front{top:clamp(24px,8vh,60px)}.front p{margin:12px 0 18px}.bikes{margin-bottom:18px}}
 @media(max-height:760px){#ui .tune{top:auto;bottom:calc(18px + var(--safe-b))}}
+/* a short upright phone: smaller bikes, so that the last button stays on the screen */
+@media(min-height:521px) and (max-height:620px) and (max-width:480px){.front{top:18px}.bikes{margin-bottom:12px}.bikes img{max-height:78px}#ui .front .elsewhere{margin-top:8px}}
 /* a phone on its side: the bikes stand to the right of the words */
 @media(max-height:520px){.front{top:20px;max-width:none}.front h1{font-size:clamp(28px,5.2vw,46px);max-width:9.5em}.front p{margin:8px 0 14px;max-width:21em}.bikes{position:absolute;right:0;top:4px;width:min(46%,380px);margin:0;gap:8px}.bikes legend{margin-bottom:6px;font-size:14px}.bikes b{font-size:13px}#ui .bikes label{border-radius:14px;padding:4px 4px 8px}#ui .front .elsewhere{margin-top:10px}.front h1,.front p{padding-right:calc(min(46%,380px) + 16px)}}
 .film{position:absolute;inset:0;pointer-events:none;z-index:4}.film i{position:absolute;left:0;right:0;height:9%;background:#000;transition:transform .5s;transform:translateY(-101%)}.film i+i{bottom:0;transform:translateY(101%)}.film i:first-child{top:0}.filming .film i{transform:none}
