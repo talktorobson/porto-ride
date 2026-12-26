@@ -42,7 +42,7 @@ export async function init(G){
         const cx=o.t.x+Math.sin(a)*d,cz=o.t.z+Math.cos(a)*d;for(const p of G.walkers||[]){const px=p.x-o.t.x,pz=p.z-o.t.z,f=px*Math.sin(a)+pz*Math.cos(a);if(f<.6||f>d+.8||Math.abs(p.y-P.y)>2)continue;const l=Math.abs(px*Math.cos(a)-pz*Math.sin(a));if(l<.3+.25*(1-f/d))s-=.9;if(Math.hypot(p.x-cx,p.z-cz)<.9)s-=2}
         if(s>best){best=s;at=a;far=d;high=h}}
     o={...o,h:high};
-    D.ang=at;D.o=o;D.R=Math.max(1.1,far);D.cut=0;D.dir=open(o.t,at+.4,o.h,R)>=open(o.t,at-.4,o.h,R)?1:-1;T.copy(o.t);D.fresh=true}
+    D.ang=at;D.o=o;D.R=Math.max(.6,far);D.cut=0;D.dir=open(o.t,at+.4,o.h,R)>=open(o.t,at-.4,o.h,R)?1:-1;T.copy(o.t);D.fresh=true}
   const hips=(o=V())=>{const f=G.me.fall;if(f?.rag){f.rag.at(0,o);o.y+=.12;return o}return o.set(G.me.x+(f?.hx||0),G.me.y+(D.phase==='rise'?lerp(.45,1.12,D.high||0):1.12),G.me.z+(f?.hz||0))};
   const victim=()=>(G.walkers||[]).find(p=>(p.fall||p.hurt>0)&&Math.hypot(p.x-D.e.x,p.z-D.e.z)<7);
   function next(){const n=D.shot=(D.shot+1)%5,me=hips(),bike=V(P.x,P.y+.35,P.z),toBike=Math.atan2(me.x-bike.x,me.z-bike.z);D.shotT=0;
@@ -53,8 +53,9 @@ export async function init(G){
     cut({t:me,R:4.6,h:2,from:toBike+Math.PI/2,w:.4,len:7,spin:.1,me:true})}
   /** Called by ride.camera in place of the rider's eyes; view: where those are. */
   api.camera=(cam,dt,view,pitch,yaw)=>{if(!D?.o)return;const o=D.o,rt=dt/(G.pace||1);D.shotT+=rt;const k=1-Math.exp(-rt*(D.phase==='fall'?9:3.2));if(o.me)hips(cam0),T.lerp(cam0,k);else if(o.who)T.lerp(cam0.set(o.who.x,o.who.y+(o.who.fall?.5:1.1),o.who.z),k);
-    const R=o.R*wide(),spin=G.calm?0:o.spin||0;D.ang+=spin*D.dir*rt;let d=open(T,D.ang,o.h,R);if(d<Math.min(R*.6,2.2)&&D.shotT>.5&&!D.turned){D.dir*=-1;D.turned=.8}if(D.turned&&(D.turned-=rt)<=0)D.turned=0;
-    D.R=d<D.R?lerp(D.R,d,1-Math.exp(-rt*14)):lerp(D.R,d,1-Math.exp(-rt*1.4));if(D.R>d+.3)D.R=d+.3;const c=Math.max(.9,D.R),y=T.y+(o.h-.35)*c/R+(c<1.6?(1.6-c)*.7:0);
+    const R=o.R*wide(),spin=G.calm?0:o.spin||0;D.ang+=spin*D.dir*rt;let d=open(T,D.ang,o.h,R);if((D.again=(D.again||0)-rt)<=0&&d<1.15&&o.h){D.again=.7;const was=D.dir;cut({...o,t:T.clone(),w:.3});if(D.R>d+.4)return api.camera(cam,0,view,pitch,yaw);D.dir=was}   // something came right behind the camera: look from elsewhere
+    if(d<Math.min(R*.6,2.2)&&D.shotT>.5&&!D.turned){D.dir*=-1;D.turned=.8}if(D.turned&&(D.turned-=rt)<=0)D.turned=0;
+    D.R=d<D.R?lerp(D.R,d,1-Math.exp(-rt*14)):lerp(D.R,d,1-Math.exp(-rt*1.4));if(D.R>d+.3)D.R=d+.3;const c=Math.max(clamp(d,.45,.9),D.R),y=T.y+(o.h-.35)*c/R+(c<1.6?(1.6-c)*.7:0);
     cam.position.set(T.x+Math.sin(D.ang)*c,y,T.z+Math.cos(D.ang)*c);const s=ride.shake;if(s>.02)cam.position.y+=Math.sin(performance.now()*.031)*s*.03;M.lookAt(cam.position,T,UPV);cam.quaternion.setFromRotationMatrix(M);
     let fov=cam.aspect<1?58:46;if(D.phase==='mount'&&D.fly>0){const t=smooth(0,1,D.fly);E.set(pitch,yaw,0,'YXZ');q1.setFromEuler(E);q0.copy(cam.quaternion);cam.quaternion.copy(q0.slerp(q1,t));cam.position.lerp(view,t);fov=lerp(fov,ride.fov,t)}
     if(Math.abs(cam.fov-fov)>.05){cam.fov=fov;cam.updateProjectionMatrix()}};
