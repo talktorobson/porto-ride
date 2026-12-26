@@ -1,1234 +1,1290 @@
 [
-  {
-    "name": "EUBUCCO v0.2, building heights for northern Portugal",
-    "by": "EUBUCCO, Potsdam Institute for Climate Impact Research and partners",
-    "licence": "ODbL 1.0",
-    "url": "https://eubucco.com/",
-    "changes": "Estimated heights mixed with our own guess for buildings whose storeys nobody counted"
-  },
-  {
-    "name": "Photo: View of Porto from Marginal de Gaia, 20250605 1614 9870",
-    "by": "Jakub Hałun",
-    "licence": "CC BY 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:View_of_Porto_from_Marginal_de_Gaia%2C_20250605_1614_9870.jpg",
-    "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: View of Porto old town from Cais de Gaia with Porto Cathedral, 20250605 1614 9873",
-    "by": "Jakub Hałun",
-    "licence": "CC BY 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:View_of_Porto_old_town_from_Cais_de_Gaia_with_Porto_Cathedral%2C_20250605_1614_9873.jpg",
-    "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: View of Morro da Sé and Ribeira from Gaia, 20250605 1628 9891",
-    "by": "Jakub Hałun",
-    "licence": "CC BY 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:View_of_Morro_da_S%C3%A9_and_Ribeira_from_Gaia%2C_20250605_1628_9891.jpg",
-    "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: View of Ribeira from Jardim do Morro (1)",
-    "by": "Krzysztof Golik",
-    "licence": "CC BY SA 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:View_of_Ribeira_from_Jardim_do_Morro_%281%29.jpg",
-    "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Porto, Praça da Ribeira (01)",
-    "by": "Palickap",
-    "licence": "CC BY SA 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Porto%2C_Pra%C3%A7a_da_Ribeira_%2801%29.jpg",
-    "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Tasca do Chico (55243057868)",
-    "by": "Michael Gaylard",
-    "licence": "CC BY 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Tasca_do_Chico_%2855243057868%29.jpg",
-    "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Vila Nova de Gaia, Gaia5793",
-    "by": "lumoplank",
-    "licence": "CC0",
-    "url": "https://commons.wikimedia.org/wiki/File:Vila_Nova_de_Gaia_-_Gaia5793.jpg",
-    "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Vila Nova de Gaia, Portugal (411372489)",
-    "by": "Vitor Oliveira",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Vila_Nova_de_Gaia_-_Portugal_%28411372489%29.jpg",
-    "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Oporto Club Fluvial Portuense (36726391030)",
-    "by": "Jorge Franganillo",
-    "licence": "CC BY 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Oporto-_Club_Fluvial_Portuense_%2836726391030%29.jpg",
-    "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Portugal no mês de Julho de Dois Mil e Catorze P7181321 (14725440066)",
-    "by": "Luca Boldrini",
-    "licence": "CC BY 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Portugal_no_m%C3%AAs_de_Julho_de_Dois_Mil_e_Catorze_P7181321_%2814725440066%29.jpg",
-    "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Porto (23816057914)",
-    "by": "Sergei Gussev",
-    "licence": "CC BY 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Porto_%2823816057914%29.jpg",
-    "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: PortugalPorto027 (48106839491)",
-    "by": "tjabeljan",
-    "licence": "CC BY 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:PortugalPorto027_%2848106839491%29.jpg",
-    "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Casa no Passeio Alegre 04",
-    "by": "JotaCartas",
-    "licence": "CC BY SA 3.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Casa_no_Passeio_Alegre_04.jpg",
-    "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Casa no Passeio Alegre 06",
-    "by": "JotaCartas",
-    "licence": "CC BY SA 3.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Casa_no_Passeio_Alegre_06.jpg",
-    "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Casa de Margarida Rosa Pereira Machado 02",
-    "by": "JotaCartas",
-    "licence": "CC BY SA 3.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Casa_de_Margarida_Rosa_Pereira_Machado_02.jpg",
-    "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: R Passeio Alegre (Porto)",
-    "by": "Manuel de Sousa",
-    "licence": "CC BY SA 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:R_Passeio_Alegre_%28Porto%29.jpg",
-    "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Porto, Portugal (14842416239)",
-    "by": "Vitor Oliveira",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Porto_-_Portugal_%2814842416239%29.jpg",
-    "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Mansão dos Oliveira Maia, Porto, Portugal (11529496785)",
-    "by": "Vitor Oliveira",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Mans%C3%A3o_dos_Oliveira_Maia_-_Porto_-_Portugal_%2811529496785%29.jpg",
-    "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Porto, Portugal, panoramio (50)",
-    "by": "sandexx",
-    "licence": "CC BY 3.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Porto,_Portugal_-_panoramio_(50).jpg",
-    "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Pacos do Concelho, panoramio",
-    "by": "Mister No",
-    "licence": "CC BY 3.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Pacos_do_Concelho_-_panoramio.jpg",
-    "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Maison Albar Hotels Le Monumental Palace 59",
-    "by": "Kent Wang",
-    "licence": "CC BY 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Maison_Albar_Hotels_Le_Monumental_Palace_59.jpg",
-    "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: CALÇADA PORTUGUESA PORTO 20250222 47",
-    "by": "Andreamorim112",
-    "licence": "CC0",
-    "url": "https://commons.wikimedia.org/wiki/File:CAL%C3%87ADA_PORTUGUESA_PORTO_20250222_47.jpg",
-    "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: CALÇADA PORTUGUESA PORTO 20250222 46",
-    "by": "Andreamorim112",
-    "licence": "CC0",
-    "url": "https://commons.wikimedia.org/wiki/File:CAL%C3%87ADA_PORTUGUESA_PORTO_20250222_46.jpg",
-    "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Oporto. Portugal.... (54042298883)",
-    "by": "Miguel A. García, Ólvega",
-    "licence": "CC BY 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Oporto._Portugal...._(54042298883).jpg",
-    "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Oporto. Portugal.... (54042369134)",
-    "by": "Miguel A. García, Ólvega",
-    "licence": "CC BY 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Oporto._Portugal...._(54042369134).jpg",
-    "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Cafe Guarany in Porto",
-    "by": "Krzysztof Golik",
-    "licence": "CC BY SA 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Cafe_Guarany_in_Porto.jpg",
-    "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Porto (44700032491)",
-    "by": "Julien Chatelain",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Porto_(44700032491).jpg",
-    "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Porto, Portugal (32551448593)",
-    "by": "Vitor Oliveira",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Porto_-_Portugal_(32551448593).jpg",
-    "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Porto, Portugal (34826986253)",
-    "by": "Vitor Oliveira",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Porto_-_Portugal_(34826986253).jpg",
-    "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Porto, Portugal (32443973481)",
-    "by": "Vitor Oliveira",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Porto_-_Portugal_(32443973481).jpg",
-    "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Exterior of Teatro Nacional São João 44",
-    "by": "Kent Wang",
-    "licence": "CC BY 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Exterior_of_Teatro_Nacional_S%C3%A3o_Jo%C3%A3o_44.jpg",
-    "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Exterior of Teatro Nacional São João 54",
-    "by": "Kent Wang",
-    "licence": "CC BY 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Exterior_of_Teatro_Nacional_S%C3%A3o_Jo%C3%A3o_54.jpg",
-    "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Batalha, Oporto, Praça da Batalha (Porto), Tagzania, 1771592697022",
-    "by": "Gaztelugatxe",
-    "licence": "CC BY SA 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Batalha,_Oporto_-_Pra%C3%A7a_da_Batalha_(Porto)_-_Tagzania_-_1771592697022.jpg",
-    "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Porto, panoramio (18)",
-    "by": "JCNazza",
-    "licence": "CC BY 3.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Porto_-_panoramio_(18).jpg",
-    "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Porto, panoramio (21)",
-    "by": "JCNazza",
-    "licence": "CC BY 3.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Porto_-_panoramio_(21).jpg",
-    "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Porto, panoramio (28)",
-    "by": "JCNazza",
-    "licence": "CC BY 3.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Porto_-_panoramio_(28).jpg",
-    "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Porto, panoramio (29)",
-    "by": "JCNazza",
-    "licence": "CC BY 3.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Porto_-_panoramio_(29).jpg",
-    "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Porto, panoramio (30)",
-    "by": "JCNazza",
-    "licence": "CC BY 3.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Porto_-_panoramio_(30).jpg",
-    "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Rua de Santa Catarina, panoramio",
-    "by": "Mister No",
-    "licence": "CC BY 3.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Rua_de_Santa_Catarina_-_panoramio.jpg",
-    "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Exterior of Café Majestic 94",
-    "by": "Kent Wang",
-    "licence": "CC BY 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Exterior_of_Caf%C3%A9_Majestic_94.jpg",
-    "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Porto DSCN3207 (55205772605)",
-    "by": "Reading Tom",
-    "licence": "CC BY 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Porto_DSCN3207_(55205772605).jpg",
-    "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Rua das Flores, panoramio",
-    "by": "Mister No",
-    "licence": "CC BY 3.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Rua_das_Flores_-_panoramio.jpg",
-    "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Porto DSCN3140 (55205758550)",
-    "by": "Reading Tom",
-    "licence": "CC BY 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Porto_DSCN3140_(55205758550).jpg",
-    "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Porto DSCN3143 (55205365266)",
-    "by": "Reading Tom",
-    "licence": "CC BY 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Porto_DSCN3143_(55205365266).jpg",
-    "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Porto DSCN3144 (55205760325)",
-    "by": "Reading Tom",
-    "licence": "CC BY 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Porto_DSCN3144_(55205760325).jpg",
-    "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Porto P4210019 (53725182641)",
-    "by": "Tom Page",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Porto_P4210019_(53725182641).jpg",
-    "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Church of Mercy 2023 08 04 11.16.50 (53111823321)",
-    "by": "dlovins99",
-    "licence": "CC0",
-    "url": "https://commons.wikimedia.org/wiki/File:Church_of_Mercy_2023-08-04_11.16.50_(53111823321).jpg",
-    "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Porto Facades",
-    "by": "TeWeBs",
-    "licence": "CC BY SA 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Porto_Facades.JPG",
-    "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Porto Portugal (31638212685)",
-    "by": "Vitor Oliveira",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Porto_-_Portugal_(31638212685).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Porto 20190729 181822",
-    "by": "Pere López Brosa",
-    "licence": "CC BY SA 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Porto_-_20190729_181822.jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Clerigos Church facade 2023 08 04 13.10.49 (53112329138)",
-    "by": "dlovins99",
-    "licence": "CC0",
-    "url": "https://commons.wikimedia.org/wiki/File:Clerigos_Church_facade_2023-08-04_13.10.49_(53112329138).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Rua dos Clerigos 2023 08 04 13.10.33 (53112029629)",
-    "by": "dlovins99",
-    "licence": "CC0",
-    "url": "https://commons.wikimedia.org/wiki/File:Rua_dos_Clerigos_2023-08-04_13.10.33_(53112029629).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Porto PXL 20251123 104110083 (55205588323)",
-    "by": "Reading Tom",
-    "licence": "CC BY 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Porto_PXL_20251123_104110083_(55205588323).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Tiles (32838641347)",
-    "by": "David Clay",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Tiles_(32838641347).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Tiles (40815868163)",
-    "by": "David Clay",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Tiles_(40815868163).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: CALÇADA PORTUGUESA PORTO 20250222 11",
-    "by": "Andreamorim112",
-    "licence": "CC BY SA 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:CALÇADA_PORTUGUESA_PORTO_20250222_11.jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Portuguese pavement in Porto lt32",
-    "by": "Joao.figueiredo",
-    "licence": "CC BY SA 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Portuguese_pavement_in_Porto_lt32.jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Portuguese pavement in Porto lt37",
-    "by": "Joao.figueiredo",
-    "licence": "CC BY SA 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Portuguese_pavement_in_Porto_lt37.jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Calçada portuguesa no porto 75",
-    "by": "Alexandre9099",
-    "licence": "CC0",
-    "url": "https://commons.wikimedia.org/wiki/File:Calçada_portuguesa_no_porto_75.jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Calçada portuguesa no porto 76",
-    "by": "Alexandre9099",
-    "licence": "CC0",
-    "url": "https://commons.wikimedia.org/wiki/File:Calçada_portuguesa_no_porto_76.jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: CALÇADA PORTUGUESA PORTO 20250222 18",
-    "by": "Andreamorim112",
-    "licence": "CC BY SA 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:CALÇADA_PORTUGUESA_PORTO_20250222_18.jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Portuguese pavement in Porto lt52",
-    "by": "Joao.figueiredo",
-    "licence": "CC BY SA 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Portuguese_pavement_in_Porto_lt52.jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Portuguese pavement in Porto lt53",
-    "by": "Joao.figueiredo",
-    "licence": "CC BY SA 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Portuguese_pavement_in_Porto_lt53.jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Porto (50831549932)",
-    "by": "Aleksandr Zykov",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Porto_(50831549932).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Pensão Nobreza, Porto",
-    "by": "Estevoaei",
-    "licence": "CC BY SA 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Pensão_Nobreza,_Porto.jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Padaria Nacional no Porto",
-    "by": "Estevoaei",
-    "licence": "CC BY SA 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Padaria_Nacional_no_Porto.jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Porto, May 31, 2024 (53867692988)",
-    "by": "John Hayes",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Porto,_May_31,_2024_(53867692988).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Porto Portugal (31754870196)",
-    "by": "Vitor Oliveira",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Porto_-_Portugal_(31754870196).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Porto 15 27 08 823000",
-    "by": "Robot8A",
-    "licence": "CC BY SA 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Porto_15_27_08_823000.jpeg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Perola Bolhao (Porto)",
-    "by": "Eduardo Moratinos",
-    "licence": "CC BY 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Perola_Bolhao_(Porto).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Rua de Santa Catarina panoramio (1)",
-    "by": "Mister No",
-    "licence": "CC BY 3.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Rua_de_Santa_Catarina_-_panoramio_(1).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Armazéns Bacellar (Porto) 10",
-    "by": "Kent Wang",
-    "licence": "CC BY 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Armazéns_Bacellar_(Porto)_10.jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Via Catarina Shopping Porto Portugal (49146354147)",
-    "by": "Vitor Oliveira",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Via_Catarina_Shopping_-_Porto_-_Portugal_(49146354147).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: 20200131 SantaCatarina 4138 (49650997276)",
-    "by": "Ray Swi hymn",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:20200131_SantaCatarina_4138_(49650997276).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Portuguese pavement at Rua Santa Catarina in Porto 07",
-    "by": "Carpenterbug",
-    "licence": "CC BY SA 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Portuguese_pavement_at_Rua_Santa_Catarina_in_Porto_07.jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Portuguese pavement at Rua Santa Catarina in Porto 16",
-    "by": "Carpenterbug",
-    "licence": "CC BY SA 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Portuguese_pavement_at_Rua_Santa_Catarina_in_Porto_16.jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Portuguese pavement at Rua Santa Catarina in Porto 23",
-    "by": "Carpenterbug",
-    "licence": "CC BY SA 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Portuguese_pavement_at_Rua_Santa_Catarina_in_Porto_23.jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Portuguese pavement in Rua de Santa Catarina, Porto 01",
-    "by": "Carpenterbug",
-    "licence": "CC BY SA 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Portuguese_pavement_in_Rua_de_Santa_Catarina,_Porto_01.jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Porto (47782097371)",
-    "by": "David Clay",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Porto_(47782097371).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Porto 15 33 21 295000",
-    "by": "Robot8A",
-    "licence": "CC BY SA 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Porto_15_33_21_295000.jpeg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Porto 15 33 32 854000",
-    "by": "Robot8A",
-    "licence": "CC BY SA 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Porto_15_33_32_854000.jpeg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Porto, Livraria Lello (32164640728)",
-    "by": "Francisco Restivo",
-    "licence": "CC BY 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Porto,_Livraria_Lello_(32164640728).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Praça \"dos Leões\" Porto Portugal (2853229386)",
-    "by": "Vitor Oliveira",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Praça_\"dos_Leões\"_-_Porto_-_Portugal_(2853229386).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: 2025 b Praça de Almeida Garrett 1 (54884604852)",
-    "by": "Werner Bayer",
-    "licence": "CC0",
-    "url": "https://commons.wikimedia.org/wiki/File:2025-b-Praça_de_Almeida_Garrett_-_1_(54884604852).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Fonte dos Leões 374",
-    "by": "Kent Wang",
-    "licence": "CC BY 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Fonte_dos_Leões_374.jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Livraria Lello (43982673104)",
-    "by": "Julien Chatelain",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Livraria_Lello_(43982673104).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Porto Portugal (3322560883)",
-    "by": "Vitor Oliveira",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Porto_-_Portugal_(3322560883).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Porto 360º XXIII (48829419242)",
-    "by": "Pedro",
-    "licence": "CC BY 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Porto_360º_XXIII_(48829419242).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: 87117 Porto (49052279056)",
-    "by": "xiquinhosilva",
-    "licence": "CC BY 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:87117-Porto_(49052279056).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: 87118 Porto (49052490662)",
-    "by": "xiquinhosilva",
-    "licence": "CC BY 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:87118-Porto_(49052490662).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Lisbon Square seen from the top of the Clérigos Tower, Porto, Portugal (PPL1 Corrected) julesvernex2",
-    "by": "Jules Verne Times Two",
-    "licence": "CC BY SA 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Lisbon_Square_seen_from_the_top_of_the_Clérigos_Tower,_Porto,_Portugal_(PPL1-Corrected)_julesvernex2.jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Porto PXL 20251123 103947293 (55205588183)",
-    "by": "Reading Tom",
-    "licence": "CC BY 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Porto_PXL_20251123_103947293_(55205588183).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Oporto (Portugal) (16361363022)",
-    "by": "Jose A.",
-    "licence": "CC BY 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Oporto_(Portugal)_(16361363022).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Oporto (Portugal) (15739820584)",
-    "by": "Jose A.",
-    "licence": "CC BY 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Oporto_(Portugal)_(15739820584).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Porto Portugal (16277579813)",
-    "by": "Vitor Oliveira",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Porto_-_Portugal_(16277579813).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Foz do Douro Porto Portugal (7217947700)",
-    "by": "Vitor Oliveira",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Foz_do_Douro_-_Porto_-_Portugal_(7217947700).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Senhora da Hora (51962342517)",
-    "by": "Sergei Gussev",
-    "licence": "CC BY 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Senhora_da_Hora_(51962342517).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Pergola in the mirror (4840946191)",
-    "by": "José Moutinho",
-    "licence": "CC BY 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Pergola_in_the_mirror_(4840946191).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Porto, by the sea (39939450312)",
-    "by": "Francisco Restivo",
-    "licence": "CC BY 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Porto,_by_the_sea_(39939450312).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Foz do Douro Porto Portugal (6935134295)",
-    "by": "Vitor Oliveira",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Foz_do_Douro_-_Porto_-_Portugal_(6935134295).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Casa Manuelina",
-    "by": "JotaCartas",
-    "licence": "CC BY SA 3.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Casa_Manuelina.jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Escultura \"O Homem do Leme\" Porto Portugal (7031639823)",
-    "by": "Vitor Oliveira",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Escultura_\"O_Homem_do_Leme\"_-_Porto_-_Portugal_(7031639823).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Foz do Douro Porto Portugal (8439842987)",
-    "by": "Vitor Oliveira",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Foz_do_Douro_-_Porto_-_Portugal_(8439842987).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Praca Goncalves Zarco panoramio",
-    "by": "Mister No",
-    "licence": "CC BY 3.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Praca_Goncalves_Zarco_-_panoramio.jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Sea Life",
-    "by": "Joseolgon",
-    "licence": "CC BY SA 3.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Sea_Life.JPG",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Porto (36753607250)",
-    "by": "Deensel",
-    "licence": "CC BY 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Porto_(36753607250).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Jardins da Avenida de Montevidéu Porto Portugal (8117137524)",
-    "by": "Vitor Oliveira",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Jardins_da_Avenida_de_Montevidéu_-_Porto_-_Portugal_(8117137524).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Foz do Douro Porto Portugal (11529593456)",
-    "by": "Vitor Oliveira",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Foz_do_Douro_-_Porto_-_Portugal_(11529593456).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Porto 2019 03 20190514 RP 0802 (46797132914)",
-    "by": "icpcnews",
-    "licence": "CC BY 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Porto_2019-03_20190514_RP_0802_(46797132914).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Tabernáculo Baptista",
-    "by": "Ricardo Morales",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Tabernáculo_Baptista.jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Estação ferroviária Boavista",
-    "by": "Antero Pires",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Estação_ferroviária_Boavista.jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Casa Musica panoramio",
-    "by": "Mister No",
-    "licence": "CC BY 3.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Casa_Musica_-_panoramio.jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Brasília Shopping (40148719254)",
-    "by": "Francisco Restivo",
-    "licence": "CC BY 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Brasília_Shopping_(40148719254).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Brazil consulate general Porto 2026",
-    "by": "OhanaUnited",
-    "licence": "CC BY SA 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Brazil_consulate_general_Porto_2026.jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: D810 4593 (16439759130)",
-    "by": "Bengt Nyman",
-    "licence": "CC BY 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:D810_4593_(16439759130).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Casas frente a la \"Casa da Música\" IMGP0510 (36427090823)",
-    "by": "Rafael Jiménez",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Casas_frente_a_la_\"Casa_da_Música\"_IMGP0510_(36427090823).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Porto traditional houses (40427784795)",
-    "by": "Francisco Restivo",
-    "licence": "CC BY 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Porto_traditional_houses_(40427784795).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Unused but not abandoned (41323755791)",
-    "by": "Francisco Restivo",
-    "licence": "CC BY 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Unused_but_not_abandoned_(41323755791).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Avenida da Boavista panoramio (2)",
-    "by": "Mister No",
-    "licence": "CC BY 3.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Avenida_da_Boavista_-_panoramio_(2).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Bom Sucesso Market (24103906017)",
-    "by": "Francisco Restivo",
-    "licence": "CC BY 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Bom_Sucesso_Market_(24103906017).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Casa da Música, Porto (14641011666)",
-    "by": "Pedro Paulo Palazzo",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Casa_da_Música,_Porto_(14641011666).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: General views of Casa da Música 31",
-    "by": "Kent Wang",
-    "licence": "CC BY 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:General_views_of_Casa_da_Música_31.jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: General views of Casa da Música 60",
-    "by": "Kent Wang",
-    "licence": "CC BY 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:General_views_of_Casa_da_Música_60.jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: General views of Casa da Música 63",
-    "by": "Kent Wang",
-    "licence": "CC BY 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:General_views_of_Casa_da_Música_63.jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: General views of Casa da Música 34",
-    "by": "Kent Wang",
-    "licence": "CC BY 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:General_views_of_Casa_da_Música_34.jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Casa Da Musica (3190746009)",
-    "by": "Filipe Fortes",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Casa_Da_Musica_(3190746009).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Porto Campanhã 18.08.2013 01",
-    "by": "69joehawkins",
-    "licence": "CC BY SA 3.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Porto_Campanhã-18.08.2013_01.JPG",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Estaçao de Campanhã (14007355215)",
-    "by": "jad99",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Estaçao_de_Campanhã_(14007355215).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Estaçao de Campanhã (14007797474)",
-    "by": "jad99",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Estaçao_de_Campanhã_(14007797474).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Estaçao de Porto Campanha 03 IngolfBLN",
-    "by": "IngolfBLN",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Estaçao_de_Porto-Campanha_-_03_-_IngolfBLN.jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Estaçao de Porto Campanha 05 IngolfBLN",
-    "by": "IngolfBLN",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Estaçao_de_Porto-Campanha_-_05_-_IngolfBLN.jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Estação de Campanhã, Porto panoramio",
-    "by": "Николай Максимович",
-    "licence": "CC BY 3.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Estação_de_Campanhã,_Porto_-_panoramio.jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Porto DSCN3225 (55205629599)",
-    "by": "Reading Tom",
-    "licence": "CC BY 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Porto_DSCN3225_(55205629599).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Porto DSCN3226 (55205526028)",
-    "by": "Reading Tom",
-    "licence": "CC BY 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Porto_DSCN3226_(55205526028).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Street in Porto (40914378842)",
-    "by": "Francisco Restivo",
-    "licence": "CC BY 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Street_in_Porto_(40914378842).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Capela do Senhor da Boa Nova Porto Portugal (50092776338)",
-    "by": "Vitor Oliveira",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Capela_do_Senhor_da_Boa_Nova_-_Porto_-_Portugal_(50092776338).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Rua na região central do Porto (3395002106)",
-    "by": "Leandro Neumann Ciuffo",
-    "licence": "CC BY 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Rua_na_região_central_do_Porto_(3395002106).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Palácio dos Terenas 20190802 133602",
-    "by": "pere prlpz",
-    "licence": "CC BY SA 3.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Palácio_dos_Terenas_-_20190802_133602.jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Hospital Geral de Santo António (14027237313)",
-    "by": "jad99",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Hospital_Geral_de_Santo_António_(14027237313).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Hospital de Santo Antonio panoramio",
-    "by": "Mister No",
-    "licence": "CC BY 3.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Hospital_de_Santo_Antonio_-_panoramio.jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Mercado Municipal de Matosinhos Portugal (27198646243)",
-    "by": "Vitor Oliveira",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Mercado_Municipal_de_Matosinhos_-_Portugal_(27198646243).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Mercado de Matosinhos 20120528",
-    "by": "Ernstkers",
-    "licence": "CC BY SA 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Mercado_de_Matosinhos_20120528.jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Antiga Capela de Santo Amaro Matosinhos Portugal (30122628851)",
-    "by": "Vitor Oliveira",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Antiga_Capela_de_Santo_Amaro_-_Matosinhos_-_Portugal_(30122628851).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Mercado Municipal de Matosinhos Portugal (19033174464)",
-    "by": "Vitor Oliveira",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Mercado_Municipal_de_Matosinhos_-_Portugal_(19033174464).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Senhor do Padrão Matosinhos Portugal (19649764591)",
-    "by": "Vitor Oliveira",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Senhor_do_Padrão_-_Matosinhos_-_Portugal_(19649764591).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Escultura Tragédia do Mar Matosinhos Portugal (19660222621)",
-    "by": "Vitor Oliveira",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Escultura_Tragédia_do_Mar_-_Matosinhos_-_Portugal_(19660222621).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Igreja de Santo Amaro Matosinhos Portugal (32552037795)",
-    "by": "Vitor Oliveira",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Igreja_de_Santo_Amaro_-_Matosinhos_-_Portugal_(32552037795).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Matosinhos Portugal (18510123876)",
-    "by": "Vitor Oliveira",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Matosinhos_-_Portugal_(18510123876).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: 2011 panoramio (325)",
-    "by": "Валерий Дед",
-    "licence": "CC BY 3.0",
-    "url": "https://commons.wikimedia.org/wiki/File:2011_-_panoramio_(325).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Praia de Matosinhos Portugal (27747002943)",
-    "by": "Vitor Oliveira",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Praia_de_Matosinhos_-_Portugal_(27747002943).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: 2011 09 17 panoramio",
-    "by": "Валерий Дед",
-    "licence": "CC BY 3.0",
-    "url": "https://commons.wikimedia.org/wiki/File:2011-09-17_-_panoramio.jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Av. Norton de Matos panoramio",
-    "by": "Mister No",
-    "licence": "CC BY 3.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Av._Norton_de_Matos_-_panoramio.jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Casa Barbot (Vila Nova de Gaia)",
-    "by": "Manuel de Sousa",
-    "licence": "CC BY 2.5",
-    "url": "https://commons.wikimedia.org/wiki/File:Casa_Barbot_(Vila_Nova_de_Gaia).JPG",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Exterior of Casa Barbot 10",
-    "by": "Kent Wang",
-    "licence": "CC BY 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Exterior_of_Casa_Barbot_10.jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: General Torres 20120816 (1)",
-    "by": "Ernstkers",
-    "licence": "CC BY SA 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:General_Torres_20120816_(1).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Church of the Monastery of Serra do Pilar, Vila Nova de Gaia, Portugal, 20250605 1511 9855",
-    "by": "Jakub Hałun",
-    "licence": "CC BY 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Church_of_the_Monastery_of_Serra_do_Pilar,_Vila_Nova_de_Gaia,_Portugal,_20250605_1511_9855.jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Elétricos do Porto (8298238428)",
-    "by": "IngolfBLN",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Elétricos_do_Porto_(8298238428).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Igreja de Massareios (13984031026)",
-    "by": "jad99",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Igreja_de_Massareios_(13984031026).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Museu do Carro Eletrico (STCP)",
-    "by": "Ewan Munro",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Museu_do_Carro_Eletrico_(STCP).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Central térmica e Museu dos STCP no Porto",
-    "by": "LuisVitorMateus",
-    "licence": "CC0",
-    "url": "https://commons.wikimedia.org/wiki/File:Central_térmica_e_Museu_dos_STCP_no_Porto.jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Porto (32779823838)",
-    "by": "Sergei Gussev",
-    "licence": "CC BY 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Porto_(32779823838).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Saint Peter of Miragaia church in Porto (1)",
-    "by": "Krzysztof Golik",
-    "licence": "CC BY SA 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Saint_Peter_of_Miragaia_church_in_Porto_(1).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Porto Matosinhos, Camino Portugués, June 2 (53869052732)",
-    "by": "John Hayes",
-    "licence": "CC BY SA 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Porto-Matosinhos,_Camino_Portugués,_June_2_(53869052732).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Bodega Sandeman, Vila Nova de Gaia, Portugal, 2012-05-09, DD 02",
-    "by": "Diego Delso",
-    "licence": "CC BY SA 3.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Bodega_Sandeman,_Vila_Nova_de_Gaia,_Portugal,_2012-05-09,_DD_02.JPG",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Bodega Sandeman, Vila Nova de Gaia, Portugal, 2012-05-09, DD 05",
-    "by": "Diego Delso",
-    "licence": "CC BY SA 3.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Bodega_Sandeman,_Vila_Nova_de_Gaia,_Portugal,_2012-05-09,_DD_05.JPG",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Port house Sandeman Porto Portugal (52786494407)",
-    "by": "amanderson2",
-    "licence": "Public domain",
-    "url": "https://commons.wikimedia.org/wiki/File:Port_house_Sandeman_Porto_Portugal_(52786494407).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Vila Nova de Gaia, Portugal (48915790091)",
-    "by": "celeumo.Brazil",
-    "licence": "CC BY 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Vila_Nova_de_Gaia,_Portugal_(48915790091).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Ruínas da Antiga Fábrica Da Efanor",
-    "by": "ArielSL98",
-    "licence": "CC BY SA 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Ruínas_da_Antiga_Fábrica_Da_Efanor.jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Porto PXL 20251123 104404914 (55205588828)",
-    "by": "Reading Tom",
-    "licence": "CC BY 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Porto_PXL_20251123_104404914_(55205588828).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Porto PXL 20251123 104612112 (55205837635)",
-    "by": "Reading Tom",
-    "licence": "CC BY 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Porto_PXL_20251123_104612112_(55205837635).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Oporto - Largo de São Domingos - 20110425 110907",
-    "by": "Barcex",
-    "licence": "CC BY SA 3.0",
-    "url": "https://commons.wikimedia.org/wiki/File:Oporto_-_Largo_de_São_Domingos_-_20110425_110907.jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Antigo Cafe Imperial (Porto)",
-    "by": "Manuel de Sousa",
-    "licence": "Public domain",
-    "url": "https://commons.wikimedia.org/wiki/File:Antigo_Cafe_Imperial_(Porto).JPG",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: McDonald's Imperial (14394958521)",
-    "by": "yuka HAYASHI",
-    "licence": "CC BY 2.0",
-    "url": "https://commons.wikimedia.org/wiki/File:McDonald's_Imperial_(14394958521).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: Coca Cola and mcDonalds Porto Portugal (52787499958)",
-    "by": "amanderson2",
-    "licence": "Public domain",
-    "url": "https://commons.wikimedia.org/wiki/File:Coca_Cola_and_mcDonalds_Porto_Portugal_(52787499958).jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  },
-  {
-    "name": "Photo: McDonalds Porto Portugal",
-    "by": "Ssamuel1010",
-    "licence": "CC BY SA 4.0",
-    "url": "https://commons.wikimedia.org/wiki/File:McDonalds_Porto_Portugal.jpg",
-    "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
-  }
+ {
+  "name": "EUBUCCO v0.2, building heights for northern Portugal",
+  "by": "EUBUCCO, Potsdam Institute for Climate Impact Research and partners",
+  "licence": "ODbL 1.0",
+  "url": "https://eubucco.com/",
+  "changes": "Estimated heights mixed with our own guess for buildings whose storeys nobody counted"
+ },
+ {
+  "name": "Photo: View of Porto from Marginal de Gaia, 20250605 1614 9870",
+  "by": "Jakub Hałun",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:View_of_Porto_from_Marginal_de_Gaia%2C_20250605_1614_9870.jpg",
+  "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: View of Porto old town from Cais de Gaia with Porto Cathedral, 20250605 1614 9873",
+  "by": "Jakub Hałun",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:View_of_Porto_old_town_from_Cais_de_Gaia_with_Porto_Cathedral%2C_20250605_1614_9873.jpg",
+  "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: View of Morro da Sé and Ribeira from Gaia, 20250605 1628 9891",
+  "by": "Jakub Hałun",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:View_of_Morro_da_S%C3%A9_and_Ribeira_from_Gaia%2C_20250605_1628_9891.jpg",
+  "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: View of Ribeira from Jardim do Morro (1)",
+  "by": "Krzysztof Golik",
+  "licence": "CC BY SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:View_of_Ribeira_from_Jardim_do_Morro_%281%29.jpg",
+  "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Porto, Praça da Ribeira (01)",
+  "by": "Palickap",
+  "licence": "CC BY SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Porto%2C_Pra%C3%A7a_da_Ribeira_%2801%29.jpg",
+  "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Tasca do Chico (55243057868)",
+  "by": "Michael Gaylard",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Tasca_do_Chico_%2855243057868%29.jpg",
+  "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Vila Nova de Gaia, Gaia5793",
+  "by": "lumoplank",
+  "licence": "CC0",
+  "url": "https://commons.wikimedia.org/wiki/File:Vila_Nova_de_Gaia_-_Gaia5793.jpg",
+  "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Vila Nova de Gaia, Portugal (411372489)",
+  "by": "Vitor Oliveira",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Vila_Nova_de_Gaia_-_Portugal_%28411372489%29.jpg",
+  "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Oporto Club Fluvial Portuense (36726391030)",
+  "by": "Jorge Franganillo",
+  "licence": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Oporto-_Club_Fluvial_Portuense_%2836726391030%29.jpg",
+  "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Portugal no mês de Julho de Dois Mil e Catorze P7181321 (14725440066)",
+  "by": "Luca Boldrini",
+  "licence": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Portugal_no_m%C3%AAs_de_Julho_de_Dois_Mil_e_Catorze_P7181321_%2814725440066%29.jpg",
+  "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Porto (23816057914)",
+  "by": "Sergei Gussev",
+  "licence": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Porto_%2823816057914%29.jpg",
+  "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: PortugalPorto027 (48106839491)",
+  "by": "tjabeljan",
+  "licence": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:PortugalPorto027_%2848106839491%29.jpg",
+  "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Casa no Passeio Alegre 04",
+  "by": "JotaCartas",
+  "licence": "CC BY SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Casa_no_Passeio_Alegre_04.jpg",
+  "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Casa no Passeio Alegre 06",
+  "by": "JotaCartas",
+  "licence": "CC BY SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Casa_no_Passeio_Alegre_06.jpg",
+  "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Casa de Margarida Rosa Pereira Machado 02",
+  "by": "JotaCartas",
+  "licence": "CC BY SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Casa_de_Margarida_Rosa_Pereira_Machado_02.jpg",
+  "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: R Passeio Alegre (Porto)",
+  "by": "Manuel de Sousa",
+  "licence": "CC BY SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:R_Passeio_Alegre_%28Porto%29.jpg",
+  "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Porto, Portugal (14842416239)",
+  "by": "Vitor Oliveira",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Porto_-_Portugal_%2814842416239%29.jpg",
+  "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Mansão dos Oliveira Maia, Porto, Portugal (11529496785)",
+  "by": "Vitor Oliveira",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Mans%C3%A3o_dos_Oliveira_Maia_-_Porto_-_Portugal_%2811529496785%29.jpg",
+  "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Porto, Portugal, panoramio (50)",
+  "by": "sandexx",
+  "licence": "CC BY 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Porto,_Portugal_-_panoramio_(50).jpg",
+  "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Pacos do Concelho, panoramio",
+  "by": "Mister No",
+  "licence": "CC BY 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Pacos_do_Concelho_-_panoramio.jpg",
+  "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Maison Albar Hotels Le Monumental Palace 59",
+  "by": "Kent Wang",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Maison_Albar_Hotels_Le_Monumental_Palace_59.jpg",
+  "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: CALÇADA PORTUGUESA PORTO 20250222 47",
+  "by": "Andreamorim112",
+  "licence": "CC0",
+  "url": "https://commons.wikimedia.org/wiki/File:CAL%C3%87ADA_PORTUGUESA_PORTO_20250222_47.jpg",
+  "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: CALÇADA PORTUGUESA PORTO 20250222 46",
+  "by": "Andreamorim112",
+  "licence": "CC0",
+  "url": "https://commons.wikimedia.org/wiki/File:CAL%C3%87ADA_PORTUGUESA_PORTO_20250222_46.jpg",
+  "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Oporto. Portugal.... (54042298883)",
+  "by": "Miguel A. García, Ólvega",
+  "licence": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Oporto._Portugal...._(54042298883).jpg",
+  "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Oporto. Portugal.... (54042369134)",
+  "by": "Miguel A. García, Ólvega",
+  "licence": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Oporto._Portugal...._(54042369134).jpg",
+  "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Cafe Guarany in Porto",
+  "by": "Krzysztof Golik",
+  "licence": "CC BY SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Cafe_Guarany_in_Porto.jpg",
+  "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Porto (44700032491)",
+  "by": "Julien Chatelain",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Porto_(44700032491).jpg",
+  "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Porto, Portugal (32551448593)",
+  "by": "Vitor Oliveira",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Porto_-_Portugal_(32551448593).jpg",
+  "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Porto, Portugal (34826986253)",
+  "by": "Vitor Oliveira",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Porto_-_Portugal_(34826986253).jpg",
+  "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Porto, Portugal (32443973481)",
+  "by": "Vitor Oliveira",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Porto_-_Portugal_(32443973481).jpg",
+  "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Exterior of Teatro Nacional São João 44",
+  "by": "Kent Wang",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Exterior_of_Teatro_Nacional_S%C3%A3o_Jo%C3%A3o_44.jpg",
+  "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Exterior of Teatro Nacional São João 54",
+  "by": "Kent Wang",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Exterior_of_Teatro_Nacional_S%C3%A3o_Jo%C3%A3o_54.jpg",
+  "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Batalha, Oporto, Praça da Batalha (Porto), Tagzania, 1771592697022",
+  "by": "Gaztelugatxe",
+  "licence": "CC BY SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Batalha,_Oporto_-_Pra%C3%A7a_da_Batalha_(Porto)_-_Tagzania_-_1771592697022.jpg",
+  "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Porto, panoramio (18)",
+  "by": "JCNazza",
+  "licence": "CC BY 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Porto_-_panoramio_(18).jpg",
+  "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Porto, panoramio (21)",
+  "by": "JCNazza",
+  "licence": "CC BY 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Porto_-_panoramio_(21).jpg",
+  "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Porto, panoramio (28)",
+  "by": "JCNazza",
+  "licence": "CC BY 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Porto_-_panoramio_(28).jpg",
+  "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Porto, panoramio (29)",
+  "by": "JCNazza",
+  "licence": "CC BY 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Porto_-_panoramio_(29).jpg",
+  "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Porto, panoramio (30)",
+  "by": "JCNazza",
+  "licence": "CC BY 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Porto_-_panoramio_(30).jpg",
+  "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Rua de Santa Catarina, panoramio",
+  "by": "Mister No",
+  "licence": "CC BY 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Rua_de_Santa_Catarina_-_panoramio.jpg",
+  "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Exterior of Café Majestic 94",
+  "by": "Kent Wang",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Exterior_of_Caf%C3%A9_Majestic_94.jpg",
+  "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Porto DSCN3207 (55205772605)",
+  "by": "Reading Tom",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Porto_DSCN3207_(55205772605).jpg",
+  "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Rua das Flores, panoramio",
+  "by": "Mister No",
+  "licence": "CC BY 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Rua_das_Flores_-_panoramio.jpg",
+  "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Porto DSCN3140 (55205758550)",
+  "by": "Reading Tom",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Porto_DSCN3140_(55205758550).jpg",
+  "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Porto DSCN3143 (55205365266)",
+  "by": "Reading Tom",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Porto_DSCN3143_(55205365266).jpg",
+  "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Porto DSCN3144 (55205760325)",
+  "by": "Reading Tom",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Porto_DSCN3144_(55205760325).jpg",
+  "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Porto P4210019 (53725182641)",
+  "by": "Tom Page",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Porto_P4210019_(53725182641).jpg",
+  "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Church of Mercy 2023 08 04 11.16.50 (53111823321)",
+  "by": "dlovins99",
+  "licence": "CC0",
+  "url": "https://commons.wikimedia.org/wiki/File:Church_of_Mercy_2023-08-04_11.16.50_(53111823321).jpg",
+  "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Porto Facades",
+  "by": "TeWeBs",
+  "licence": "CC BY SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Porto_Facades.JPG",
+  "changes": "Looked at for storeys, colours and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Porto Portugal (31638212685)",
+  "by": "Vitor Oliveira",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Porto_-_Portugal_(31638212685).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Porto 20190729 181822",
+  "by": "Pere López Brosa",
+  "licence": "CC BY SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Porto_-_20190729_181822.jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Clerigos Church facade 2023 08 04 13.10.49 (53112329138)",
+  "by": "dlovins99",
+  "licence": "CC0",
+  "url": "https://commons.wikimedia.org/wiki/File:Clerigos_Church_facade_2023-08-04_13.10.49_(53112329138).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Rua dos Clerigos 2023 08 04 13.10.33 (53112029629)",
+  "by": "dlovins99",
+  "licence": "CC0",
+  "url": "https://commons.wikimedia.org/wiki/File:Rua_dos_Clerigos_2023-08-04_13.10.33_(53112029629).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Porto PXL 20251123 104110083 (55205588323)",
+  "by": "Reading Tom",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Porto_PXL_20251123_104110083_(55205588323).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Tiles (32838641347)",
+  "by": "David Clay",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Tiles_(32838641347).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Tiles (40815868163)",
+  "by": "David Clay",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Tiles_(40815868163).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: CALÇADA PORTUGUESA PORTO 20250222 11",
+  "by": "Andreamorim112",
+  "licence": "CC BY SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:CALÇADA_PORTUGUESA_PORTO_20250222_11.jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Portuguese pavement in Porto lt32",
+  "by": "Joao.figueiredo",
+  "licence": "CC BY SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Portuguese_pavement_in_Porto_lt32.jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Portuguese pavement in Porto lt37",
+  "by": "Joao.figueiredo",
+  "licence": "CC BY SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Portuguese_pavement_in_Porto_lt37.jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Calçada portuguesa no porto 75",
+  "by": "Alexandre9099",
+  "licence": "CC0",
+  "url": "https://commons.wikimedia.org/wiki/File:Calçada_portuguesa_no_porto_75.jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Calçada portuguesa no porto 76",
+  "by": "Alexandre9099",
+  "licence": "CC0",
+  "url": "https://commons.wikimedia.org/wiki/File:Calçada_portuguesa_no_porto_76.jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: CALÇADA PORTUGUESA PORTO 20250222 18",
+  "by": "Andreamorim112",
+  "licence": "CC BY SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:CALÇADA_PORTUGUESA_PORTO_20250222_18.jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Portuguese pavement in Porto lt52",
+  "by": "Joao.figueiredo",
+  "licence": "CC BY SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Portuguese_pavement_in_Porto_lt52.jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Portuguese pavement in Porto lt53",
+  "by": "Joao.figueiredo",
+  "licence": "CC BY SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Portuguese_pavement_in_Porto_lt53.jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Porto (50831549932)",
+  "by": "Aleksandr Zykov",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Porto_(50831549932).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Pensão Nobreza, Porto",
+  "by": "Estevoaei",
+  "licence": "CC BY SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Pensão_Nobreza,_Porto.jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Padaria Nacional no Porto",
+  "by": "Estevoaei",
+  "licence": "CC BY SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Padaria_Nacional_no_Porto.jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Porto, May 31, 2024 (53867692988)",
+  "by": "John Hayes",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Porto,_May_31,_2024_(53867692988).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Porto Portugal (31754870196)",
+  "by": "Vitor Oliveira",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Porto_-_Portugal_(31754870196).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Porto 15 27 08 823000",
+  "by": "Robot8A",
+  "licence": "CC BY SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Porto_15_27_08_823000.jpeg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Perola Bolhao (Porto)",
+  "by": "Eduardo Moratinos",
+  "licence": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Perola_Bolhao_(Porto).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Rua de Santa Catarina panoramio (1)",
+  "by": "Mister No",
+  "licence": "CC BY 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Rua_de_Santa_Catarina_-_panoramio_(1).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Armazéns Bacellar (Porto) 10",
+  "by": "Kent Wang",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Armazéns_Bacellar_(Porto)_10.jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Via Catarina Shopping Porto Portugal (49146354147)",
+  "by": "Vitor Oliveira",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Via_Catarina_Shopping_-_Porto_-_Portugal_(49146354147).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: 20200131 SantaCatarina 4138 (49650997276)",
+  "by": "Ray Swi hymn",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:20200131_SantaCatarina_4138_(49650997276).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Portuguese pavement at Rua Santa Catarina in Porto 07",
+  "by": "Carpenterbug",
+  "licence": "CC BY SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Portuguese_pavement_at_Rua_Santa_Catarina_in_Porto_07.jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Portuguese pavement at Rua Santa Catarina in Porto 16",
+  "by": "Carpenterbug",
+  "licence": "CC BY SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Portuguese_pavement_at_Rua_Santa_Catarina_in_Porto_16.jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Portuguese pavement at Rua Santa Catarina in Porto 23",
+  "by": "Carpenterbug",
+  "licence": "CC BY SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Portuguese_pavement_at_Rua_Santa_Catarina_in_Porto_23.jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Portuguese pavement in Rua de Santa Catarina, Porto 01",
+  "by": "Carpenterbug",
+  "licence": "CC BY SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Portuguese_pavement_in_Rua_de_Santa_Catarina,_Porto_01.jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Porto (47782097371)",
+  "by": "David Clay",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Porto_(47782097371).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Porto 15 33 21 295000",
+  "by": "Robot8A",
+  "licence": "CC BY SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Porto_15_33_21_295000.jpeg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Porto 15 33 32 854000",
+  "by": "Robot8A",
+  "licence": "CC BY SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Porto_15_33_32_854000.jpeg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Porto, Livraria Lello (32164640728)",
+  "by": "Francisco Restivo",
+  "licence": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Porto,_Livraria_Lello_(32164640728).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Praça \"dos Leões\" Porto Portugal (2853229386)",
+  "by": "Vitor Oliveira",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Praça_\"dos_Leões\"_-_Porto_-_Portugal_(2853229386).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: 2025 b Praça de Almeida Garrett 1 (54884604852)",
+  "by": "Werner Bayer",
+  "licence": "CC0",
+  "url": "https://commons.wikimedia.org/wiki/File:2025-b-Praça_de_Almeida_Garrett_-_1_(54884604852).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Fonte dos Leões 374",
+  "by": "Kent Wang",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Fonte_dos_Leões_374.jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Livraria Lello (43982673104)",
+  "by": "Julien Chatelain",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Livraria_Lello_(43982673104).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Porto Portugal (3322560883)",
+  "by": "Vitor Oliveira",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Porto_-_Portugal_(3322560883).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Porto 360º XXIII (48829419242)",
+  "by": "Pedro",
+  "licence": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Porto_360º_XXIII_(48829419242).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: 87117 Porto (49052279056)",
+  "by": "xiquinhosilva",
+  "licence": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:87117-Porto_(49052279056).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: 87118 Porto (49052490662)",
+  "by": "xiquinhosilva",
+  "licence": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:87118-Porto_(49052490662).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Lisbon Square seen from the top of the Clérigos Tower, Porto, Portugal (PPL1 Corrected) julesvernex2",
+  "by": "Jules Verne Times Two",
+  "licence": "CC BY SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Lisbon_Square_seen_from_the_top_of_the_Clérigos_Tower,_Porto,_Portugal_(PPL1-Corrected)_julesvernex2.jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Porto PXL 20251123 103947293 (55205588183)",
+  "by": "Reading Tom",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Porto_PXL_20251123_103947293_(55205588183).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Oporto (Portugal) (16361363022)",
+  "by": "Jose A.",
+  "licence": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Oporto_(Portugal)_(16361363022).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Oporto (Portugal) (15739820584)",
+  "by": "Jose A.",
+  "licence": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Oporto_(Portugal)_(15739820584).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Porto Portugal (16277579813)",
+  "by": "Vitor Oliveira",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Porto_-_Portugal_(16277579813).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Foz do Douro Porto Portugal (7217947700)",
+  "by": "Vitor Oliveira",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Foz_do_Douro_-_Porto_-_Portugal_(7217947700).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Senhora da Hora (51962342517)",
+  "by": "Sergei Gussev",
+  "licence": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Senhora_da_Hora_(51962342517).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Pergola in the mirror (4840946191)",
+  "by": "José Moutinho",
+  "licence": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Pergola_in_the_mirror_(4840946191).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Porto, by the sea (39939450312)",
+  "by": "Francisco Restivo",
+  "licence": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Porto,_by_the_sea_(39939450312).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Foz do Douro Porto Portugal (6935134295)",
+  "by": "Vitor Oliveira",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Foz_do_Douro_-_Porto_-_Portugal_(6935134295).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Casa Manuelina",
+  "by": "JotaCartas",
+  "licence": "CC BY SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Casa_Manuelina.jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Escultura \"O Homem do Leme\" Porto Portugal (7031639823)",
+  "by": "Vitor Oliveira",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Escultura_\"O_Homem_do_Leme\"_-_Porto_-_Portugal_(7031639823).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Foz do Douro Porto Portugal (8439842987)",
+  "by": "Vitor Oliveira",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Foz_do_Douro_-_Porto_-_Portugal_(8439842987).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Praca Goncalves Zarco panoramio",
+  "by": "Mister No",
+  "licence": "CC BY 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Praca_Goncalves_Zarco_-_panoramio.jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Sea Life",
+  "by": "Joseolgon",
+  "licence": "CC BY SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Sea_Life.JPG",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Porto (36753607250)",
+  "by": "Deensel",
+  "licence": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Porto_(36753607250).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Jardins da Avenida de Montevidéu Porto Portugal (8117137524)",
+  "by": "Vitor Oliveira",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Jardins_da_Avenida_de_Montevidéu_-_Porto_-_Portugal_(8117137524).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Foz do Douro Porto Portugal (11529593456)",
+  "by": "Vitor Oliveira",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Foz_do_Douro_-_Porto_-_Portugal_(11529593456).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Porto 2019 03 20190514 RP 0802 (46797132914)",
+  "by": "icpcnews",
+  "licence": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Porto_2019-03_20190514_RP_0802_(46797132914).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Tabernáculo Baptista",
+  "by": "Ricardo Morales",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Tabernáculo_Baptista.jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Estação ferroviária Boavista",
+  "by": "Antero Pires",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Estação_ferroviária_Boavista.jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Casa Musica panoramio",
+  "by": "Mister No",
+  "licence": "CC BY 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Casa_Musica_-_panoramio.jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Brasília Shopping (40148719254)",
+  "by": "Francisco Restivo",
+  "licence": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Brasília_Shopping_(40148719254).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Brazil consulate general Porto 2026",
+  "by": "OhanaUnited",
+  "licence": "CC BY SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Brazil_consulate_general_Porto_2026.jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: D810 4593 (16439759130)",
+  "by": "Bengt Nyman",
+  "licence": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:D810_4593_(16439759130).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Casas frente a la \"Casa da Música\" IMGP0510 (36427090823)",
+  "by": "Rafael Jiménez",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Casas_frente_a_la_\"Casa_da_Música\"_IMGP0510_(36427090823).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Porto traditional houses (40427784795)",
+  "by": "Francisco Restivo",
+  "licence": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Porto_traditional_houses_(40427784795).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Unused but not abandoned (41323755791)",
+  "by": "Francisco Restivo",
+  "licence": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Unused_but_not_abandoned_(41323755791).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Avenida da Boavista panoramio (2)",
+  "by": "Mister No",
+  "licence": "CC BY 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Avenida_da_Boavista_-_panoramio_(2).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Bom Sucesso Market (24103906017)",
+  "by": "Francisco Restivo",
+  "licence": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Bom_Sucesso_Market_(24103906017).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Casa da Música, Porto (14641011666)",
+  "by": "Pedro Paulo Palazzo",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Casa_da_Música,_Porto_(14641011666).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: General views of Casa da Música 31",
+  "by": "Kent Wang",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:General_views_of_Casa_da_Música_31.jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: General views of Casa da Música 60",
+  "by": "Kent Wang",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:General_views_of_Casa_da_Música_60.jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: General views of Casa da Música 63",
+  "by": "Kent Wang",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:General_views_of_Casa_da_Música_63.jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: General views of Casa da Música 34",
+  "by": "Kent Wang",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:General_views_of_Casa_da_Música_34.jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Casa Da Musica (3190746009)",
+  "by": "Filipe Fortes",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Casa_Da_Musica_(3190746009).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Porto Campanhã 18.08.2013 01",
+  "by": "69joehawkins",
+  "licence": "CC BY SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Porto_Campanhã-18.08.2013_01.JPG",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Estaçao de Campanhã (14007355215)",
+  "by": "jad99",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Estaçao_de_Campanhã_(14007355215).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Estaçao de Campanhã (14007797474)",
+  "by": "jad99",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Estaçao_de_Campanhã_(14007797474).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Estaçao de Porto Campanha 03 IngolfBLN",
+  "by": "IngolfBLN",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Estaçao_de_Porto-Campanha_-_03_-_IngolfBLN.jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Estaçao de Porto Campanha 05 IngolfBLN",
+  "by": "IngolfBLN",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Estaçao_de_Porto-Campanha_-_05_-_IngolfBLN.jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Estação de Campanhã, Porto panoramio",
+  "by": "Николай Максимович",
+  "licence": "CC BY 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Estação_de_Campanhã,_Porto_-_panoramio.jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Porto DSCN3225 (55205629599)",
+  "by": "Reading Tom",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Porto_DSCN3225_(55205629599).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Porto DSCN3226 (55205526028)",
+  "by": "Reading Tom",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Porto_DSCN3226_(55205526028).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Street in Porto (40914378842)",
+  "by": "Francisco Restivo",
+  "licence": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Street_in_Porto_(40914378842).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Capela do Senhor da Boa Nova Porto Portugal (50092776338)",
+  "by": "Vitor Oliveira",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Capela_do_Senhor_da_Boa_Nova_-_Porto_-_Portugal_(50092776338).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Rua na região central do Porto (3395002106)",
+  "by": "Leandro Neumann Ciuffo",
+  "licence": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Rua_na_região_central_do_Porto_(3395002106).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Palácio dos Terenas 20190802 133602",
+  "by": "pere prlpz",
+  "licence": "CC BY SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Palácio_dos_Terenas_-_20190802_133602.jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Hospital Geral de Santo António (14027237313)",
+  "by": "jad99",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Hospital_Geral_de_Santo_António_(14027237313).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Hospital de Santo Antonio panoramio",
+  "by": "Mister No",
+  "licence": "CC BY 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Hospital_de_Santo_Antonio_-_panoramio.jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Mercado Municipal de Matosinhos Portugal (27198646243)",
+  "by": "Vitor Oliveira",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Mercado_Municipal_de_Matosinhos_-_Portugal_(27198646243).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Mercado de Matosinhos 20120528",
+  "by": "Ernstkers",
+  "licence": "CC BY SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Mercado_de_Matosinhos_20120528.jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Antiga Capela de Santo Amaro Matosinhos Portugal (30122628851)",
+  "by": "Vitor Oliveira",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Antiga_Capela_de_Santo_Amaro_-_Matosinhos_-_Portugal_(30122628851).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Mercado Municipal de Matosinhos Portugal (19033174464)",
+  "by": "Vitor Oliveira",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Mercado_Municipal_de_Matosinhos_-_Portugal_(19033174464).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Senhor do Padrão Matosinhos Portugal (19649764591)",
+  "by": "Vitor Oliveira",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Senhor_do_Padrão_-_Matosinhos_-_Portugal_(19649764591).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Escultura Tragédia do Mar Matosinhos Portugal (19660222621)",
+  "by": "Vitor Oliveira",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Escultura_Tragédia_do_Mar_-_Matosinhos_-_Portugal_(19660222621).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Igreja de Santo Amaro Matosinhos Portugal (32552037795)",
+  "by": "Vitor Oliveira",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Igreja_de_Santo_Amaro_-_Matosinhos_-_Portugal_(32552037795).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Matosinhos Portugal (18510123876)",
+  "by": "Vitor Oliveira",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Matosinhos_-_Portugal_(18510123876).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: 2011 panoramio (325)",
+  "by": "Валерий Дед",
+  "licence": "CC BY 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:2011_-_panoramio_(325).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Praia de Matosinhos Portugal (27747002943)",
+  "by": "Vitor Oliveira",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Praia_de_Matosinhos_-_Portugal_(27747002943).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: 2011 09 17 panoramio",
+  "by": "Валерий Дед",
+  "licence": "CC BY 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:2011-09-17_-_panoramio.jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Av. Norton de Matos panoramio",
+  "by": "Mister No",
+  "licence": "CC BY 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Av._Norton_de_Matos_-_panoramio.jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Casa Barbot (Vila Nova de Gaia)",
+  "by": "Manuel de Sousa",
+  "licence": "CC BY 2.5",
+  "url": "https://commons.wikimedia.org/wiki/File:Casa_Barbot_(Vila_Nova_de_Gaia).JPG",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Exterior of Casa Barbot 10",
+  "by": "Kent Wang",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Exterior_of_Casa_Barbot_10.jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: General Torres 20120816 (1)",
+  "by": "Ernstkers",
+  "licence": "CC BY SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:General_Torres_20120816_(1).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Church of the Monastery of Serra do Pilar, Vila Nova de Gaia, Portugal, 20250605 1511 9855",
+  "by": "Jakub Hałun",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Church_of_the_Monastery_of_Serra_do_Pilar,_Vila_Nova_de_Gaia,_Portugal,_20250605_1511_9855.jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Elétricos do Porto (8298238428)",
+  "by": "IngolfBLN",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Elétricos_do_Porto_(8298238428).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Igreja de Massareios (13984031026)",
+  "by": "jad99",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Igreja_de_Massareios_(13984031026).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Museu do Carro Eletrico (STCP)",
+  "by": "Ewan Munro",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Museu_do_Carro_Eletrico_(STCP).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Central térmica e Museu dos STCP no Porto",
+  "by": "LuisVitorMateus",
+  "licence": "CC0",
+  "url": "https://commons.wikimedia.org/wiki/File:Central_térmica_e_Museu_dos_STCP_no_Porto.jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Porto (32779823838)",
+  "by": "Sergei Gussev",
+  "licence": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Porto_(32779823838).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Saint Peter of Miragaia church in Porto (1)",
+  "by": "Krzysztof Golik",
+  "licence": "CC BY SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Saint_Peter_of_Miragaia_church_in_Porto_(1).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Porto Matosinhos, Camino Portugués, June 2 (53869052732)",
+  "by": "John Hayes",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Porto-Matosinhos,_Camino_Portugués,_June_2_(53869052732).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Bodega Sandeman, Vila Nova de Gaia, Portugal, 2012-05-09, DD 02",
+  "by": "Diego Delso",
+  "licence": "CC BY SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Bodega_Sandeman,_Vila_Nova_de_Gaia,_Portugal,_2012-05-09,_DD_02.JPG",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Bodega Sandeman, Vila Nova de Gaia, Portugal, 2012-05-09, DD 05",
+  "by": "Diego Delso",
+  "licence": "CC BY SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Bodega_Sandeman,_Vila_Nova_de_Gaia,_Portugal,_2012-05-09,_DD_05.JPG",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Port house Sandeman Porto Portugal (52786494407)",
+  "by": "amanderson2",
+  "licence": "Public domain",
+  "url": "https://commons.wikimedia.org/wiki/File:Port_house_Sandeman_Porto_Portugal_(52786494407).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Vila Nova de Gaia, Portugal (48915790091)",
+  "by": "celeumo.Brazil",
+  "licence": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Vila_Nova_de_Gaia,_Portugal_(48915790091).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Ruínas da Antiga Fábrica Da Efanor",
+  "by": "ArielSL98",
+  "licence": "CC BY SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Ruínas_da_Antiga_Fábrica_Da_Efanor.jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Porto PXL 20251123 104404914 (55205588828)",
+  "by": "Reading Tom",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Porto_PXL_20251123_104404914_(55205588828).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Porto PXL 20251123 104612112 (55205837635)",
+  "by": "Reading Tom",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Porto_PXL_20251123_104612112_(55205837635).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Oporto - Largo de São Domingos - 20110425 110907",
+  "by": "Barcex",
+  "licence": "CC BY SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Oporto_-_Largo_de_São_Domingos_-_20110425_110907.jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Antigo Cafe Imperial (Porto)",
+  "by": "Manuel de Sousa",
+  "licence": "Public domain",
+  "url": "https://commons.wikimedia.org/wiki/File:Antigo_Cafe_Imperial_(Porto).JPG",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: McDonald's Imperial (14394958521)",
+  "by": "yuka HAYASHI",
+  "licence": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:McDonald's_Imperial_(14394958521).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Coca Cola and mcDonalds Porto Portugal (52787499958)",
+  "by": "amanderson2",
+  "licence": "Public domain",
+  "url": "https://commons.wikimedia.org/wiki/File:Coca_Cola_and_mcDonalds_Porto_Portugal_(52787499958).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: McDonalds Porto Portugal",
+  "by": "Ssamuel1010",
+  "licence": "CC BY SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:McDonalds_Porto_Portugal.jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Santo Ildefonso-Coliseu do Porto",
+  "by": "António Amen",
+  "licence": "CC BY SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Santo_Ildefonso-Coliseu_do_Porto.jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Coliseu do Porto - Portugal (32759753402)",
+  "by": "Vitor Oliveira",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Coliseu_do_Porto_-_Portugal_(32759753402).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Coliseu do Porto - Portugal (34794693174)",
+  "by": "Vitor Oliveira",
+  "licence": "CC BY SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Coliseu_do_Porto_-_Portugal_(34794693174).jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Cassiano Branco Coliseu Porto 3279",
+  "by": "Manuelvbotelho",
+  "licence": "CC BY SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Cassiano_Branco_Coliseu_Porto_3279.jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Cassiano Branco Coliseu Porto 3284",
+  "by": "Manuelvbotelho",
+  "licence": "CC BY SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Cassiano_Branco_Coliseu_Porto_3284.jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Cassiano Branco Coliseu Porto 3288",
+  "by": "Manuelvbotelho",
+  "licence": "CC BY SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Cassiano_Branco_Coliseu_Porto_3288.jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Photo: Coliseu do Porto02",
+  "by": "Bene Riobó",
+  "licence": "CC BY SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Coliseu_do_Porto02.jpg",
+  "changes": "Looked at for storeys, colours, paving and shapes of houses. The photo itself is not in the game"
+ },
+ {
+  "name": "Mapillary street photos of Passos Manuel, Gaia and NorteShopping",
+  "by": "egorka, GLocatelli, nighto, marksmith-orchy",
+  "licence": "CC BY SA 4.0",
+  "url": "https://www.mapillary.com/app/?lat=41.1405&lng=-8.6145&z=13",
+  "changes": "Looked at for storeys, colours and shapes of houses. No photo is in the game"
+ }
 ]

@@ -1,5 +1,5 @@
 {"about":"Street numbers from the shops' own notices and the press, positions read between neighbours whose numbers the map knows.",
-"drop":[["norte ?shopping",0,0,0],["^FNAC Norte",0,0,0],["McDonald's lourosa",0,0,0],["^McDonald's$",41,-504,20],["McDonald's Rua Her",0,0,0],["^Cervejaria Brasão$",-72,-395,20],["^Casa Guedes Rooftop$",-365,-265,30],["^S Finkelsztein$",0,0,0],["^McDonald's$",-417,598,12],["^McDonald's$",457,-4326,15],["^McDonald's$",2,-114,12],["^Restaurante Bragança$",-216,11,15]],
+"drop":[["norte ?shopping",0,0,0],["^FNAC Norte",0,0,0],["McDonald's lourosa",0,0,0],["^McDonald's$",41,-504,20],["McDonald's Rua Her",0,0,0],["^Cervejaria Brasão$",-72,-395,20],["^Casa Guedes Rooftop$",-365,-265,30],["^S Finkelsztein$",0,0,0],["^McDonald's$",-417,598,12],["^McDonald's$",457,-4326,15],["^McDonald's$",2,-114,12],["^Restaurante Bragança$",-216,11,15],["^Brasão Cervejaria Coliseu$",507,-119,15],["^Lado B Cafe$",447,-119,15],["Melhor Francesinha Do Mundo",453,-117,15],["^(Porto Coliseum Hotel|KeyNestRua|Residencial Belo)",445,-135,20]],
 "put":[
 {"name":"Manteigaria","trade":"bakery","x":409,"z":-423.5,"off":0,"size":1,"about":"Rua de Santa Catarina 357, open since March 2025"},
 {"name":"Brasão Coliseu","trade":"restaurant","x":501,"z":-119,"off":0,"size":0,"about":"Rua de Passos Manuel 205"},
