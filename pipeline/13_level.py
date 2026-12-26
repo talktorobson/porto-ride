@@ -34,7 +34,7 @@ def by_hand(a):
     from scipy.spatial import cKDTree
     a=a.copy(); done=np.zeros(a.shape,bool); by=done.copy(); K=json.load(open('pipeline/known_ground.json'))['areas']; built=ndimage.binary_dilation(house,iterations=6)
     for k in K:
-        ls=k.get('lines')or[k['strip']]; q=np.vstack([np.vstack([np.linspace(u,v,max(2,int(np.hypot(v[0]-u[0],v[1]-u[1])*2)))for u,v in zip(l[:-1],l[1:])])for l in ls]); T=cKDTree(q[:,:2]); e=np.array(k.get('ring')or k['strip']); lo=e[:,:2].min(0)-20; hi=e[:,:2].max(0)+20
+        ls=k.get('lines')or[k['strip']]; q=np.vstack([np.vstack([np.linspace(u,v,max(2,int(np.hypot(v[0]-u[0],v[1]-u[1])*2)))for u,v in zip(l[:-1],l[1:])])for l in ls]); T=cKDTree(q[:,:2]); e=np.array(k.get('ring')or k['strip']); lo=e[:,:2].min(0)-20-k.get('fade',0); hi=e[:,:2].max(0)+20+k.get('fade',0)
         i=np.arange(max(0,int((lo[0]-x0)/C)),min(W,int((hi[0]-x0)/C)+1)); j=np.arange(max(0,int((lo[1]-z0)/C)),min(H,int((hi[1]-z0)/C)+1)); px,pz=[m.ravel() for m in np.meshgrid(x0+C*i,z0+C*j)]; at_=np.ix_(j,i); dd,ii=T.query(np.c_[px,pz],k=40); ww=1/(dd+.3)**4; y=(q[ii,2]*ww).sum(1)/ww.sum(1)
         if 'ring' in k:
             inn=np.zeros(len(px),bool); near=np.full(len(px),1e9)
@@ -44,13 +44,16 @@ def by_hand(a):
             b=dd[:,0]; l=ii[:,0]; g_=np.gradient(q[:,:2],axis=0)[l]; side=g_[:,0]*(pz-q[l,1])-g_[:,1]*(px-q[l,0]); inn=(b<np.where(side>0,k['right'],k['left']))&(l>0)&(l<len(q)-1); near=np.full(len(px),1e9)
         sh=(len(j),len(i)); inn=inn.reshape(sh); y=y.reshape(sh); near=near.reshape(sh); o=a[at_]
         if 'bank' in k: hs=built[np.clip((pz+5000).astype(int),0,6999),np.clip((px+8000).astype(int),0,11999)].reshape(sh); o=np.where(~inn&~hs&~done[at_]&(near<16),np.minimum(o,y+k['bank']*near),o)
-        a[at_]=np.where(inn,y,o); done[at_]|=inn; by[at_]|=inn|(near<18)
+        if k.get('soft'): sd=np.where(inn,near,-near); v=np.clip(.5+sd/3.6,0,1); y=o+(y-o)*v; o=y
+        if 'fade' in k:       # the change at the edge dies away over so many metres, side streets and houses go with it
+            dl_=np.where(inn,y-o,np.nan); w_=np.clip(1-ndimage.distance_transform_edt(~inn)*C/k['fade'],0,1); w_=w_*w_*(3-2*w_); o=o+dl_[tuple(ndimage.distance_transform_edt(~inn,return_distances=False,return_indices=True))]*w_*(o>1)
+        a[at_]=np.where(inn,y,o); done[at_]|=inn; by[at_]|=inn|((near<18)if 'ring' in k else False)
     return a,done,by
 # ---- where the pavement lies: hard ground from the pictures of 03_pack.py, up to the houses and a corner further, so that no slab hangs on a corner in the hill. Under the houses the ground may slope as it likes
 sys.path.insert(0,'tools'); from tilt import layers
 hard,house,_=layers(); hard&=~house; walk=np.zeros((H,W),bool)
 r_=ndimage.distance_transform_edt(~hard); jj=np.clip((np.arange(H)*C).astype(int),0,6999); ii=np.clip((np.arange(W)*C).astype(int),0,11999); walk=(r_[jj][:,ii]<3.6); REACH=9.
-g,hand,around=by_hand(g); m=hand[np.clip(((Z-z0)/C).round().astype(int),0,H-1),np.clip(((X-x0)/C).round().astype(int),0,W-1)]; m&=lv==0; Y[m]=height(g,X[m],Z[m]); Y0=Y.copy()
+g0=g; g,hand,around=by_hand(g); m=hand[np.clip(((Z-z0)/C).round().astype(int),0,H-1),np.clip(((X-x0)/C).round().astype(int),0,W-1)]; m&=lv==0; k=(lv==0)&~m&(X>-560)&(X<200)&(Z>400)&(Z<1250); Y[k]+=height(g,X[k],Z[k])-height(g0,X[k],Z[k]); Y[m]=height(g,X[m],Z[m]); Y0=Y.copy()
 pieces=np.flatnonzero(seg[:-1]==seg[1:]); L=np.hypot(X[pieces+1]-X[pieces],Z[pieces+1]-Z[pieces]); pieces=pieces[(L>.05)&(lv[pieces]==0)&(lv[pieces+1]==0)]
 key=np.round(X*5).astype(np.int64)*1000003+np.round(Z*5).astype(np.int64)
 tied=np.isin(key,key[lv>0])                       # the ends of bridges and tunnels stay where they are
@@ -138,14 +141,16 @@ new=np.where(den>0,g*(1-amt)+to*amt,g)
 def sheet():
     from scipy import sparse
     from scipy.sparse.linalg import cg
-    pv=hard[jj][:,ii]&~around&(new>1); free=pv&(amt<.9); lab,_n=ndimage.label(pv); has=np.zeros(_n+1,bool); has[np.unique(lab[pv&~free])]=True; free&=has[lab]; idx=np.full(new.shape,-1); idx[free]=np.arange(free.sum()); N=int(free.sum()); R_=[];C_=[];V_=[]; tie=(C/30)**2; dg=np.full(N,tie); b=tie*new[free]
+    first=new.copy(); pv=hard[jj][:,ii]&~around&(new>1); free=pv&(amt<.9); lab,_n=ndimage.label(pv); has=np.zeros(_n+1,bool); has[np.unique(lab[pv&~free])]=True; free&=has[lab]; idx=np.full(new.shape,-1); idx[free]=np.arange(free.sum()); N=int(free.sum()); R_=[];C_=[];V_=[]; tie=(C/30)**2; dg=np.full(N,tie); b=tie*new[free]
     for ax_,s_ in((0,1),(0,-1),(1,1),(1,-1)):
         o=np.roll(new,s_,ax_)[free]; k=np.roll(idx,s_,ax_)[free]; p_=np.roll(pv,s_,ax_)[free]; dg+=p_; f_=p_&(k<0); b=b+np.where(f_,o,0); e=np.flatnonzero(k>=0); R_.append(e); C_.append(k[e]); V_.append(np.full(len(e),-1.))
     M=sparse.coo_matrix((np.concatenate(V_),(np.concatenate(R_),np.concatenate(C_))),shape=(N,N)).tocsr()+sparse.diags(dg); v,info=cg(M,b,x0=new[free].astype(float),rtol=1e-7,maxiter=3000,M=sparse.diags(1/dg)); print('paved ground between streets:',N,'corners, moved p50/95/max',np.percentile(abs(v-new[free]),[50,95,100]).round(2),info); new[free]=v
     # where two streets lie at unlike heights the paved ground between them is no ramp: each street keeps its level halfway, and a wall stands between (materials.js draws steep paved ground as masonry)
     gz_,gx_=np.gradient(new,C); sl=ndimage.uniform_filter(np.where(pv,np.minimum(np.hypot(gx_,gz_),2),0),5)/np.maximum(ndimage.uniform_filter(pv.astype(float),5),.2); near=lambda ok:new[tuple(ndimage.distance_transform_edt(~ok,return_distances=False,return_indices=True))]
-    was=new.copy(); nr=near(pv&~free); up=ndimage.gaussian_filter(np.where(free,np.clip(nr-was,-1,1),0),2)>0; keep=pv&~free; far=ndimage.distance_transform_edt(~keep,return_distances=False,return_indices=True); hi_=np.where(nr>=was,nr,np.nan); lo_=np.where(nr<was,nr,np.nan); full=lambda a_:a_[tuple(ndimage.distance_transform_edt(np.isnan(a_)|~free,return_distances=False,return_indices=True))]; hi_,lo_=full(hi_),full(lo_)
-    T_=np.clip((sl-.16)/.06,0,1)*free*(hi_-lo_>2.2); new[:]=was*(1-T_)+np.where(up,hi_,lo_)*T_; print('paved corners set on two levels with a wall between:',int((T_>.5).sum()))
+    was=new.copy(); nr=near(pv&~free); up=ndimage.gaussian_filter(np.where(free,np.clip(nr-was,-1,1),0),2)*1.25+.5; up=up.clip(0,1); keep=pv&~free; far=ndimage.distance_transform_edt(~keep,return_distances=False,return_indices=True); hi_=np.where(nr>=was,nr,np.nan); lo_=np.where(nr<was,nr,np.nan); full=lambda a_:a_[tuple(ndimage.distance_transform_edt(np.isnan(a_)|~free,return_distances=False,return_indices=True))]; hi_,lo_=full(hi_),full(lo_)
+    T_=np.clip((sl-.16)/.06,0,1)*free*(hi_-lo_>2.2); new[:]=was*(1-T_)+(lo_+(hi_-lo_)*up)*T_
+    # grass beside paved ground that moved goes with it and comes back to the old hill within 15 m, so there is a bank and no jagged cliff
+    d_,ix=ndimage.distance_transform_edt(~pv,return_indices=True); w_=np.clip(1-d_*C/15,0,1)**2*(~pv&~around&(amt<.5)&(new>1)&~house[np.ix_(jj,ii)]); new[:]=new+(ndimage.uniform_filter(new-first,3)*9/np.maximum(9*ndimage.uniform_filter(pv.astype(float),3),1))[tuple(ix)]*w_; print('paved corners set on two levels with a wall between:',int((T_>.5).sum()))
 sheet()
 # ---- the ground never comes through a bridge where it did not before
 for i in np.flatnonzero((seg[:-1]==seg[1:])&((lv[:-1]&1)|(lv[1:]&1)>0)):
