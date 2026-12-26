@@ -23,7 +23,7 @@ export async function init(G){
   // the houses behind the wall look out over it (the mesh worker does the same)
   const open=v=>{for(const b of v.list){const R=b.ring,n=R.length;for(let i=0;i<n;i++)if(b.ef[i]===0&&overMuro(R[i],R[(i+1)%n]))b.ef[i]=2}return v},set=G.houses.set;for(const v of G.houses.values())open(v);G.houses.set=function(k,v){return set.call(this,k,open(v))};
   // the map's garden walls on the climb to the bridge: there is a rail there, below
-  const nw=G.noWall;G.noWall=(x,z)=>x>-12&&x<72&&z>534.5&&z<553||x>5&&x<14&&z>474&&z<497||nw(x,z);
+  const nw=G.noWall;G.noWall=(x,z)=>x>-12&&x<72&&z>534.5&&z<553||x>5&&x<14&&z>474&&z<497||x>-466&&x<-412&&Math.abs(z-574.5-(x+465.5)*.593)<1.5||x>-438&&x<-412&&Math.abs(z-576.5-(x+437)*.23)<1.5||nw(x,z);
   const names=[],pic=(art,x0,x1,y0,y1,z,k)=>{const[u,v,w,h]=art[k],sx=(x1-x0)/w,sy=(y1-y0)/h;K.plate([[x0,y0],[x1,y0],[x1,y1],[x0,y1]],[],z-.02,z,{edge:false,art:['s',x0-u*sx,y0-v*sy,x0-u*sx+sx,y0-v*sy+sy]})};
   // ---- streets that pass under the wall, and the walk on top of it
   const pass=[];for(let s=0;s<N.count;s++){const nm=N.names[N.name[s]];for(let i=N.off[s];i<N.off[s+1]-1;i++){const x=(N.px[i]+N.px[i+1])/2,z=(N.pz[i]+N.pz[i+1])/2,riba=x>-300&&x<40&&z>530&&z<612,gaia=x>-480&&x<0&&z>790&&z<950;if(!riba&&!gaia)continue;
@@ -56,13 +56,13 @@ export async function init(G){
   for(const[R,h]of[[CAFE,3.5],[RIO,3.6],[KIOSK,3.4]]){let g=-1e9;for(const p of R)g=Math.max(g,H(...p));for(let i=0;i<4;i++){const a=R[i],b=R[(i+1)%4],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(L/3.4)),w=L/n;K.root(...a,...b,g,()=>{K.use(M.graniteW,()=>K.box(0,L,-2.5,.12,-.4,.06,'bd'));K.use(M.glassB,()=>K.box(0,L,.12,h,-.16,-.12,'bd'));K.use(STEEL,()=>{for(let k=0;k<=n;k++)K.box(k*w-.05,k*w+.05,.1,h,-.12,.02,'bd');K.box(0,L,2.35,2.43,-.12,0,'b')})});W.addWall(...a,...b,g-2,g+h)}
     const c=R.reduce((s,p)=>[s[0]+p[0]/4,s[1]+p[1]/4],[0,0]),e=R.map(p=>{const d=Math.hypot(p[0]-c[0],p[1]-c[1]);return[p[0]+(p[0]-c[0])/d*1.5-OX,p[1]+(p[1]-c[1])/d*1.5-OZ]});K.use(mk(4,0xd9d6cd,.7),()=>{K.prism(e,g+h,g+h+.32);K.face(...e.slice().reverse().map(p=>[p[0],g+h,p[1]]))})}
   // ---- where the quay climbs to the bridge: granite face and iron rail above the lower quay, and the mouth of the tunnel in the hill
-  const EDGE=[[[-8.7,550.4],[33,542.3]],[[43.5,541.4],[51.5,539.6]],[[53.6,550.7],[71,551]]];
+  const EDGE=[[[-8.7,550.4],[33,542.3]],[[43.5,541.4],[51.5,539.6]],[[53.6,550.7],[71,551]],[[-458,575.8],[-437,577]],[[-437,577],[-413.5,582.2]]];
   for(const[a,b]of EDGE){const L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.ceil(L/2.5),ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L;for(let k=0;k<n;k++){const f=t=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],p=f(k/n),q=f((k+1)/n),w=L/n,hi=P=>H(P[0]+uz*2.6,P[1]-ux*2.6),lo=Math.min(H(p[0]-uz*2.6,p[1]+ux*2.6),H(q[0]-uz*2.6,q[1]+ux*2.6)),y=(hi(p)+hi(q))/2+.1;
     K.root(...p,...q,y,()=>{K.use(M.granite,()=>K.box(0,w,Math.min(-.4,lo-y-.6),-.02,-.75,.3,'blrdu'));K.use(M.carved,()=>K.box(0,w,-.02,.08,-.75,.36,'b'));K.railing(0,w,.08,.12,1.02,.16)});W.addWall(...p,...q,lo-1,y+1.1)}}
   {const a=[17.6,496.5],b=[17.6,476.5],y=Math.min(H(20,484),H(20,488))-.2,h=Math.max(H(8,478),H(8,484),H(8,492))-y+1.1;K.root(...a,...b,y,()=>{K.use(M.granite,()=>K.facade(20,h,[{x:11,y:0,w:11.4,h:6.4,top:'round',kind:'void',frame:.6,p:.12}],{y0:-1,depth:1.1}));K.use(M.carved,()=>K.box(0,20,h-.3,h,-.6,.2,'b'));K.use(mk(4,0x0b0b0c,.95),()=>K.box(4.6,17.4,-1,7,-1.3,-.95,'blrdu'))});W.addWall(...a,...b,y-1,y+h)}
   // ---- one mesh for the shell, one for what is only worth drawing nearby, one for the painted sheet
   const m=stoneMaterial(G.tex),grp=new THREE.Group;grp.position.set(OX,0,OZ);grp.name='ribeira';let fine=null;
   for(const[g,t,d]of[[K.shell.geometry(),m],[K.det.geometry(),m,1],[K.arts.get('s').artGeometry(),S.mat]]){const q=new THREE.Mesh(g,t);q.castShadow=!d;q.receiveShadow=true;grp.add(q);if(d)fine=q}
-  G.scene.add(grp);const far=G.touch?110:170;G.tick.push(()=>{const c=G.camera.position,s=Math.hypot(Math.max(0,-300-c.x,c.x-35),Math.max(0,520-c.z,c.z-606)),t=Math.hypot(Math.max(0,-150-c.x,c.x+115),Math.max(0,c.z-890,870-c.z));fine.visible=Math.min(s,t)<far});
+  G.scene.add(grp);const far=G.touch?110:170;G.tick.push(()=>{const c=G.camera.position,s=Math.hypot(Math.max(0,-460-c.x,c.x-72),Math.max(0,520-c.z,c.z-606)),t=Math.hypot(Math.max(0,-150-c.x,c.x+115),Math.max(0,c.z-890,870-c.z));fine.visible=Math.min(s,t)<far});
   if(G.params.has('lminfo'))console.warn('ribeira shell',K.shell.I.length/3,'detail',K.det.I.length/3,'names',names.length);
 }
