@@ -32,7 +32,7 @@ def height(a,x,z,c=C):
 def by_hand(a):
     """a with the areas of known_ground.json laid into it. Houses outside an area keep the ground they stand on."""
     from scipy.spatial import cKDTree
-    a=a.copy(); done=np.zeros(a.shape,bool); K=json.load(open('pipeline/known_ground.json'))['areas']; built=ndimage.binary_dilation(house,iterations=3)
+    a=a.copy(); done=np.zeros(a.shape,bool); by=done.copy(); K=json.load(open('pipeline/known_ground.json'))['areas']; built=ndimage.binary_dilation(house,iterations=6)
     for k in K:
         ls=k.get('lines')or[k['strip']]; q=np.vstack([np.vstack([np.linspace(u,v,max(2,int(np.hypot(v[0]-u[0],v[1]-u[1])*2)))for u,v in zip(l[:-1],l[1:])])for l in ls]); T=cKDTree(q[:,:2]); e=np.array(k.get('ring')or k['strip']); lo=e[:,:2].min(0)-20; hi=e[:,:2].max(0)+20
         i=np.arange(max(0,int((lo[0]-x0)/C)),min(W,int((hi[0]-x0)/C)+1)); j=np.arange(max(0,int((lo[1]-z0)/C)),min(H,int((hi[1]-z0)/C)+1)); px,pz=[m.ravel() for m in np.meshgrid(x0+C*i,z0+C*j)]; at_=np.ix_(j,i); dd,ii=T.query(np.c_[px,pz],k=40); ww=1/(dd+.3)**4; y=(q[ii,2]*ww).sum(1)/ww.sum(1)
@@ -44,13 +44,13 @@ def by_hand(a):
             b=dd[:,0]; l=ii[:,0]; g_=np.gradient(q[:,:2],axis=0)[l]; side=g_[:,0]*(pz-q[l,1])-g_[:,1]*(px-q[l,0]); inn=(b<np.where(side>0,k['right'],k['left']))&(l>0)&(l<len(q)-1); near=np.full(len(px),1e9)
         sh=(len(j),len(i)); inn=inn.reshape(sh); y=y.reshape(sh); near=near.reshape(sh); o=a[at_]
         if 'bank' in k: hs=built[np.clip((pz+5000).astype(int),0,6999),np.clip((px+8000).astype(int),0,11999)].reshape(sh); o=np.where(~inn&~hs&~done[at_]&(near<16),np.minimum(o,y+k['bank']*near),o)
-        a[at_]=np.where(inn,y,o); done[at_]|=inn
-    return a,done
+        a[at_]=np.where(inn,y,o); done[at_]|=inn; by[at_]|=inn|(near<18)
+    return a,done,by
 # ---- where the pavement lies: hard ground from the pictures of 03_pack.py, up to the houses and a corner further, so that no slab hangs on a corner in the hill. Under the houses the ground may slope as it likes
 sys.path.insert(0,'tools'); from tilt import layers
 hard,house,_=layers(); hard&=~house; walk=np.zeros((H,W),bool)
 r_=ndimage.distance_transform_edt(~hard); jj=np.clip((np.arange(H)*C).astype(int),0,6999); ii=np.clip((np.arange(W)*C).astype(int),0,11999); walk=(r_[jj][:,ii]<3.6); REACH=9.
-g,hand=by_hand(g); m=hand[np.clip(((Z-z0)/C).round().astype(int),0,H-1),np.clip(((X-x0)/C).round().astype(int),0,W-1)]; m&=lv==0; Y[m]=height(g,X[m],Z[m]); Y0=Y.copy()
+g,hand,around=by_hand(g); m=hand[np.clip(((Z-z0)/C).round().astype(int),0,H-1),np.clip(((X-x0)/C).round().astype(int),0,W-1)]; m&=lv==0; Y[m]=height(g,X[m],Z[m]); Y0=Y.copy()
 pieces=np.flatnonzero(seg[:-1]==seg[1:]); L=np.hypot(X[pieces+1]-X[pieces],Z[pieces+1]-Z[pieces]); pieces=pieces[(L>.05)&(lv[pieces]==0)&(lv[pieces+1]==0)]
 key=np.round(X*5).astype(np.int64)*1000003+np.round(Z*5).astype(np.int64)
 tied=np.isin(key,key[lv>0])                       # the ends of bridges and tunnels stay where they are
@@ -138,7 +138,7 @@ new=np.where(den>0,g*(1-amt)+to*amt,g)
 def sheet():
     from scipy import sparse
     from scipy.sparse.linalg import cg
-    pv=hard[jj][:,ii]&~hand&(new>1); free=pv&(amt<.9); lab,_n=ndimage.label(pv); has=np.zeros(_n+1,bool); has[np.unique(lab[pv&~free])]=True; free&=has[lab]; idx=np.full(new.shape,-1); idx[free]=np.arange(free.sum()); N=int(free.sum()); R_=[];C_=[];V_=[]; tie=(C/30)**2; dg=np.full(N,tie); b=tie*new[free]
+    pv=hard[jj][:,ii]&~around&(new>1); free=pv&(amt<.9); lab,_n=ndimage.label(pv); has=np.zeros(_n+1,bool); has[np.unique(lab[pv&~free])]=True; free&=has[lab]; idx=np.full(new.shape,-1); idx[free]=np.arange(free.sum()); N=int(free.sum()); R_=[];C_=[];V_=[]; tie=(C/30)**2; dg=np.full(N,tie); b=tie*new[free]
     for ax_,s_ in((0,1),(0,-1),(1,1),(1,-1)):
         o=np.roll(new,s_,ax_)[free]; k=np.roll(idx,s_,ax_)[free]; p_=np.roll(pv,s_,ax_)[free]; dg+=p_; f_=p_&(k<0); b=b+np.where(f_,o,0); e=np.flatnonzero(k>=0); R_.append(e); C_.append(k[e]); V_.append(np.full(len(e),-1.))
     M=sparse.coo_matrix((np.concatenate(V_),(np.concatenate(R_),np.concatenate(C_))),shape=(N,N)).tocsr()+sparse.diags(dg); v,info=cg(M,b,x0=new[free].astype(float),rtol=1e-7,maxiter=3000,M=sparse.diags(1/dg)); print('paved ground between streets:',N,'corners, moved p50/95/max',np.percentile(abs(v-new[free]),[50,95,100]).round(2),info); new[free]=v
@@ -153,7 +153,7 @@ for i in np.flatnonzero((seg[:-1]==seg[1:])&((lv[:-1]&1)|(lv[1:]&1)>0)):
     if l<.05 or i0>=i1 or j0>=j1: continue
     px=(x0+C*np.arange(i0,i1))[None]-ax; pz=(z0+C*np.arange(j0,j1))[:,None]-az; f=(px*dx+pz*dz)/l; m_=(f>0)&(f<l)&(np.abs(px*dz-pz*dx)/l<R); q=(slice(j0,j1),slice(i0,i1)); m_&=car|(road[q]>3.6); y=Y0[i]+(Y0[i+1]-Y0[i])*np.clip(f/l,0,1)-.04
     new[q]=np.where(m_&(new[q]>y),np.maximum(y,np.minimum(new[q],g[q])),new[q])
-new,_=by_hand(new)
+new,_,_=by_hand(new)
 # ---- half centimetres; where a 5 m square is as good as flat it is stored exactly flat, so the page can draw it with two triangles
 q=np.round((new+10)*100).astype(np.int32)*2; a=q[::2,::2]; lin=np.empty_like(q); lin[::2,::2]=a; lin[::2,1::2]=(a[:,1:]+a[:,:-1])//2; lin[1::2,::2]=(a[1:]+a[:-1])//2; lin[1::2,1::2]=(a[:-1,1:]+a[1:,:-1])//2
 q=np.where(abs(q-lin)<=8,lin,q); rest=q-lin
