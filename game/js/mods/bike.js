@@ -50,7 +50,8 @@ vec3 L=directionalLights[0].direction,H=normalize(L+V);float nh=saturate(dot(nor
   const [clothMap,clothN]=await Promise.all([pic('cloth.webp',1,1),pic('cloth_n.webp',0,1)]);
   const parts=shade(new THREE.MeshStandardMaterial({vertexColors:true,envMapIntensity:1.1}),'parts'),petals=shade(new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide}),'parts'),jacket=shade(new THREE.MeshStandardMaterial({map:clothMap,normalMap:clothN,normalScale:new THREE.Vector2(1.15,1.15),roughness:.9,side:THREE.DoubleSide}),'cloth'),denim=shade(cloth(1),'cloth');for(const m of[jacket,denim]){m.userData.pin={value:new THREE.Vector2(0,m===jacket?12:2)};m.userData.fuzz={value:1}}
   const bare=g=>{const n=g.attributes.position.count,b=new Float32Array(n*4).fill(1),a=new Uint8Array(n*4);for(let i=0;i<n;i++){a[i*4]=a[i*4+1]=a[i*4+2]=128;a[i*4+3]=255}if(!g.attributes.rm)g.setAttribute('rm',new THREE.BufferAttribute(b,4));g.setAttribute('aS',new THREE.BufferAttribute(a,4,true));return g};
-  let baked=null;const bakes=[],unseen=(g,a)=>{const I=g.index.array,o=[];for(let i=0;i<I.length;i+=3)if(Math.max(a[I[i]*4+3],a[I[i+1]*4+3],a[I[i+2]*4+3])>11)o.push(I[i],I[i+1],I[i+2]);g.setIndex(o)},bake=(m,name,whole)=>{bakes.push([name,m]);const a=baked?.[name];if(a&&a.length===m.geometry.attributes.aS.array.length){m.geometry.attributes.aS.array.set(a);if(!whole&&!G.params.has('whole'))unseen(m.geometry,a)}else if(baked)console.warn('bike: shade of '+name+' is out of date, run pipeline/bike_ao.mjs');return m};
+  // The rider hides the saddle and the grips and darkens what is near. For when the rider is off, the pack also holds the corners that look different then (name_at, name_to), and alone() swaps them in, together with the faces nobody sees while riding.
+  let baked=null,off=false;const bakes=[],pairs=[],alone=v=>{if(v===off)return;off=v;for(const o of pairs){o.g.setIndex(v?o.all:o.seen);const s=o.g.attributes.aS,a=s.array,t=o.to;for(let k=0;k<o.at.length;k++)for(let j=0,i=o.at[k]*4;j<4;j++){const w=a[i+j];a[i+j]=t[k*4+j];t[k*4+j]=w}s.needsUpdate=true}},unseen=(g,a)=>{const I=g.index.array,o=[];for(let i=0;i<I.length;i+=3)if(Math.max(a[I[i]*4+3],a[I[i+1]*4+3],a[I[i+2]*4+3])>11)o.push(I[i],I[i+1],I[i+2]);g.setIndex(o)},bake=(m,name,whole)=>{bakes.push([name,m]);const a=baked?.[name];if(a&&a.length===m.geometry.attributes.aS.array.length){m.geometry.attributes.aS.array.set(a);const all=m.geometry.index;if(!whole&&!G.params.has('whole'))unseen(m.geometry,a);if(baked[name+'_at'])pairs.push({g:m.geometry,all,seen:m.geometry.index,at:baked[name+'_at'],to:baked[name+'_to'].slice()})}else if(baked)console.warn('bike: shade of '+name+' is out of date, run pipeline/bike_ao.mjs');return m};
   // ---- small workshop
   const col=new THREE.Color,dress=(g,[c,r,m,kd=0],f)=>{g=g.index?g:mergeIdx(g);const n=g.attributes.position.count,a=new Float32Array(n*3),b=new Float32Array(n*4);col.set(c);for(let i=0;i<n;i++){const k=f?f(g.attributes.position.getX(i),g.attributes.position.getY(i),g.attributes.position.getZ(i),i):1;a[i*3]=col.r*k;a[i*3+1]=col.g*k;a[i*3+2]=col.b*k;b[i*4]=r;b[i*4+1]=m;b[i*4+2]=kd/10}
     g.setAttribute('color',new THREE.BufferAttribute(a,3));g.setAttribute('rm',new THREE.BufferAttribute(b,4));g.deleteAttribute('uv');return g};
@@ -166,7 +167,7 @@ vec3 L=directionalLights[0].direction,H=normalize(L+V);float nh=saturate(dot(nor
   let kind='',made=[],want=0;const put=(...a)=>{const m=add(...a);made.push(m);return m};
   const fit=async next=>{next=kindOf(next);const turn=++want;if(next===kind)return kind;
     const shades=G.params.has('bake')?null:await loadPack('assets/bike/'+BIKES[next].shade).catch(()=>null);if(turn!==want)return kind;   // someone chose another one meanwhile
-    for(const m of made){m.removeFromParent();m.geometry.dispose();if(m.userData.own){m.material.map.dispose();m.material.dispose()}}made=[];bakes.length=0;baked=shades;kind=next;
+    for(const m of made){m.removeFromParent();m.geometry.dispose();if(m.userData.own){m.material.map.dispose();m.material.dispose()}}made=[];bakes.length=0;pairs.length=0;off=false;baked=shades;kind=next;
     const K=BIKES[kind];wear(K.wear);const paint=K.paint||PAINT,bar=K.bar||ALU,RW=K.wheel||.34,AX_F=V(0,RW,K.axle||-.80),AX_R=V(0,RW,.42);
     const GR=K.rough?{at:V(.366,1.160,-.448),dir:V(.985,-.03,.16).normalize(),roll:.20}:{at:V(.335,1.168,-.425),dir:V(.972,-.045,.23).normalize(),roll:.20};
     // wheels
@@ -274,7 +275,7 @@ vec3 L=directionalLights[0].direction,H=normalize(L+V);float nh=saturate(dot(nor
     uSun.value=G.sunDir;brake+=((r.input.brake||r.input.ease&&r.v>.3?1:0)-brake)*(1-Math.exp(-dt*13));turn=clamp(r.steer*1.25,-.6,.6);pitch=Math.atan(r.grade);
     // the bike hangs from the wheels, but slides along the slope so the bars stay where the arms can reach them
     const sl=pitch*EYE_BAR*.85,sy=Math.sin(r.yaw),cy=Math.cos(r.yaw),wob=r.shake*Math.sin(G.time*41)*.05;vib=lerp(vib,r.bump,.6);
-    root.position.set(r.pos.x-sy*sl,r.pos.y+sl*r.grade+r.bump*.35+vib*.9,r.pos.z-cy*sl);const down=r.fall?r.fall.tip:0,self=r.fall?.staged?!!r.fall.mounted:down<.35;if(r.fall){const k=kind+r.fall.side+r.crank;if(lies!==k){lies=k;settle(r.fall.side||1)}}root.rotation.set(pitch+LIE.pitch*down+vib*.35,r.yaw,r.lean*.62+wob+r.bump*.4+down*LIE.roll,'YXZ');if(down>.002)root.position.y-=lowAt(down*LIE.roll,LIE.pitch*down,LIE.turn*down,-r.crank%TAU+LIE.crank*down)-.004*down;for(const o of rider)o.visible=self;   // after a fall the bike lies on its side, without its rider
+    root.position.set(r.pos.x-sy*sl,r.pos.y+sl*r.grade+r.bump*.35+vib*.9,r.pos.z-cy*sl);const down=r.fall?r.fall.tip:0,self=r.fall?.staged?!!r.fall.mounted:down<.35;if(r.fall){const k=kind+r.fall.side+r.crank;if(lies!==k){lies=k;settle(r.fall.side||1)}}root.rotation.set(pitch+LIE.pitch*down+vib*.35,r.yaw,r.lean*.62+wob+r.bump*.4+down*LIE.roll,'YXZ');if(down>.002)root.position.y-=lowAt(down*LIE.roll,LIE.pitch*down,LIE.turn*down,-r.crank%TAU+LIE.crank*down)-.004*down;for(const o of rider)o.visible=self;alone(!self);   // after a fall the bike lies on its side, without its rider
     // loose things follow late: springs driven by the jolts of the road, stronger at speed
     const h=Math.min(dt,.033),fast=Math.min(1,r.speed/12.5),jolt=clamp((r.bump-lastY)/Math.max(h,.004),-1.2,1.2);lastY=r.bump;jv+=(-jy*2600-jv*26-jolt*22)*h;jy=clamp(jy+jv*h,-.006,.006);jw+=(-jr*1900-jw*20+jolt*(Math.sin(G.time*7.3)*90)+r.steer*6)*h;jr=clamp(jr+jw*h,-.035,.035);
     const hum=Math.sin(G.time*97)*fast*.0007;uJolt.value.set(jr,jy+hum,jr*.5,jy*1.2+hum*2.5+Math.sin(G.time*31)*fast*.0012);food.position.y=jy*1.5+Math.max(0,hum)*1.5;food.rotation.z=jr;
@@ -292,7 +293,7 @@ vec3 L=directionalLights[0].direction,H=normalize(L+V);float nh=saturate(dot(nor
       B.set(s*.115,B.y+.10,B.z+.10);A.set(s*.095,.965,.30);bend(A,B,TH,SH-.02,poleK[i],C);aim(a.leg[0],A,C,fwdUp);aim(a.leg[1],C,B,fwdUp)}
     if((tick+=dt)>.16){tick=0;draw()}
   });
-  Object.assign(api,{place,low:lowAt,lie:LIE,hull,root,steer:inner,front:fw,rear:rw,load:food,screen:cv,bakes,set:fit,parts:()=>made});G.bike=api;
+  Object.assign(api,{place,low:lowAt,lie:LIE,hull,root,steer:inner,front:fw,rear:rw,load:food,screen:cv,bakes,rider,set:fit,parts:()=>made});G.bike=api;
   await fit(G.params.get('bike')||stored());
 }
 /** Waxed cotton or denim: a woven bump and a little wear. */
