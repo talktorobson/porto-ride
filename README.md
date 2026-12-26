@@ -20,7 +20,7 @@ After that, every push to `main` updates the live site and every pull request ge
 
 ## Checks
 
-GitHub starts the game on every pull request: once as a computer, once as a phone, then one thumb riding on a phone, then the map and directions, then 16 robot riders. A merge goes live, so wait for the green ticks. The pictures each check took are at the bottom of its run page for a week.
+GitHub starts the game on every pull request: once as a computer, once as a phone, then one thumb riding on a phone, then a postcard and its link, then the map and directions, then 16 robot riders. A merge goes live, so wait for the green ticks. The pictures each check took are at the bottom of its run page for a week.
 
 To run them yourself you need Node 22 and Google Chrome (set `CHROME` to its path if it is not `/usr/bin/google-chrome`):
 
@@ -30,6 +30,7 @@ node tools/start-test.mjs computer
 node tools/start-test.mjs phone
 node tools/ui-test.mjs
 node tools/thumb-test.mjs
+node tools/card-test.mjs
 node tools/files-test.mjs
 node tools/rolling-test.mjs
 node tools/robot.mjs 16 60

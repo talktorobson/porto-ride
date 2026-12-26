@@ -4,13 +4,21 @@
 <meta charset="utf-8">
 <title>Ride a bike through Porto</title>
 <meta name="claude:search" content="A 3D bike ride through Porto, Portugal in the browser. Pedal real streets from the Ribeira to Foz, cross the Dom Luís I bridge, follow the map and find hidden stories. A game and virtual city tour.">
+<meta name="description" content="A 3D bike ride through the real streets of Porto, in your browser. From the Ribeira to Foz, over the Ponte Luiz I and up every hill.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ride a bike through Porto">
+<meta property="og:description" content="Open it and you stand in the middle of Porto, on a bike. Real streets, real hills, the river below.">
+<meta property="og:image" content="https://porto-ride.vercel.app/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html,body{margin:0;height:100%;background:#c3d2dc;overflow:hidden;font-family:Figtree,system-ui,sans-serif}#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}</style>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
 <!-- preload: written by tools/preload.mjs -->
 <script>(()=>{const real=window.fetch,early=new Map;
-for(const u of [...["world/terrain.json","world/net.json","world/rails.json","world/props.json","world/walls.json","world/shore.json","world/buildings.json","tex/ground_c.webp","tex/wall_c.webp","world/over.webp","world/houses.json","world/kerbs.json","world/places.json","assets/facades/rooms.webp","assets/green/leaves_c.webp","assets/green/leaves_a.webp","assets/green/leaves_n.webp","assets/green/trees.json","assets/bike/hand.json","assets/bike/ao.json","world/m_7_5.webp","world/m_8_5.webp","world/s_4_2.webp","world/s_3_2.webp"],...matchMedia('(pointer:coarse)').matches?["phone/ground_c.webp","phone/ground_n.webp","phone/wall_c.webp","phone/wall_n.webp","phone/over.webp","phone/wear.webp","phone/sun.webp"]:["tex/ground_n.webp","tex/wall_n.webp","tex/wear.webp","world/sun.webp","world/m_7_6.webp","world/m_8_6.webp","world/m_7_4.webp","world/s_3_3.webp","world/s_4_3.webp","world/m_8_4.webp","world/m_6_5.webp"]]){const p=real(u).then(r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.blob()});p.catch(()=>{});early.set(new URL(u,location).href,p)}
+for(const u of [...["world/terrain.json","world/net.json","world/rails.json","world/props.json","world/walls.json","world/shore.json","world/buildings.json","tex/ground_c.webp","tex/wall_c.webp","world/over.webp","world/houses.json","world/kerbs.json","world/places.json","assets/facades/rooms.webp","assets/green/leaves_c.webp","assets/green/leaves_a.webp","assets/green/leaves_n.webp","assets/green/trees.json","assets/bike/hand.json","assets/bike/ao.json","world/m_7_5.webp","world/m_8_5.webp","world/s_3_2.webp","world/s_4_2.webp"],...matchMedia('(pointer:coarse)').matches?["phone/ground_c.webp","phone/ground_n.webp","phone/wall_c.webp","phone/wall_n.webp","phone/over.webp","phone/wear.webp","phone/sun.webp"]:["tex/ground_n.webp","tex/wall_n.webp","tex/wear.webp","world/sun.webp","world/m_7_6.webp","world/m_8_6.webp","world/m_7_4.webp","world/s_4_3.webp","world/s_3_3.webp","world/m_8_4.webp","world/m_6_5.webp"]]){const p=real(u).then(r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.blob()});p.catch(()=>{});early.set(new URL(u,location).href,p)}
 window.fetch=(u,o)=>{const k=o?'':new URL(u,location).href,p=early.get(k);if(!p)return real(u,o);early.delete(k);return p.then(b=>new Response(b),()=>real(u))}})()</script>
 <link rel="modulepreload" href="./js/main.js">
 <link rel="modulepreload" href="./lib/three.module.js">
@@ -23,9 +31,10 @@ window.fetch=(u,o)=>{const k=o?'':new URL(u,location).href,p=early.get(k);if(!p)
 <link rel="modulepreload" href="./js/air.js">
 <link rel="modulepreload" href="./js/lean.js">
 <link rel="modulepreload" href="./js/lib.js">
+<link rel="modulepreload" href="./js/spot.js">
+<link rel="modulepreload" href="./lib/three.core.js">
 <link rel="modulepreload" href="./js/materials.js">
 <link rel="modulepreload" href="./js/style.js">
-<link rel="modulepreload" href="./lib/three.core.js">
 <link rel="modulepreload" href="./js/mods/ui.js">
 <link rel="modulepreload" href="./js/mods/weather.js">
 <link rel="modulepreload" href="./js/mods/bikes.js">
@@ -38,6 +47,7 @@ window.fetch=(u,o)=>{const k=o?'':new URL(u,location).href,p=early.get(k);if(!p)
 <link rel="modulepreload" href="./js/mods/ui/finds.js">
 <link rel="modulepreload" href="./js/mods/ui/power.js">
 <link rel="modulepreload" href="./js/mods/ui/gaze.js">
+<link rel="modulepreload" href="./js/mods/ui/postcard.js">
 <link rel="modulepreload" href="./js/mods/ui/atlas.js">
 <link rel="modulepreload" href="./js/mods/ui/data.js">
 <link rel="modulepreload" href="./js/mods/ui/route.js">
@@ -45,8 +55,8 @@ window.fetch=(u,o)=>{const k=o?'':new URL(u,location).href,p=early.get(k);if(!p)
 <link rel="preload" href="./assets/bike/pick_flower.webp" as="image" crossorigin>
 <link rel="preload" href="./assets/bike/pick_offroad.webp" as="image" crossorigin>
 <link rel="modulepreload" href="./js/mods/sound.js">
-<link rel="preload" href="./tex/light.webp" as="image" crossorigin>
 <link rel="preload" href="./assets/ui/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./tex/light.webp" as="image" crossorigin>
 <link rel="modulepreload" href="./lib/earcut.js">
 <link rel="modulepreload" href="./js/mods/bridges.js">
 <link rel="modulepreload" href="./js/mods/centre.js">
