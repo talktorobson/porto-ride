@@ -1,12 +1,14 @@
-// Everything you hear except what people say (voices.js), made on the spot: no recordings. Tyres, freewheel, chain, wind, bells, gulls, the river, and a guitar somewhere in Ribeira.
+// Everything you hear except what people say (voices.js), made on the spot, except the tyres on rough ground (assets/roll, made by pipeline/15_rolling.py). Freewheel, chain, wind, bells, gulls, the river, and a guitar somewhere in Ribeira.
 import {clamp,lerp,smooth,rng} from '../lib.js';
 const TAU=Math.PI*2,X=lon=>(lon+8.6109)*83820,Z=lat=>-(lat-41.1456)*111132;
 const CLERIGOS=[X(-8.6139),Z(41.1458)],SE=[X(-8.6112),Z(41.1428)],RIBEIRA=[X(-8.6131),Z(41.1406)],TRAMS=[[X(-8.6155),Z(41.1407)],[X(-8.6073),Z(41.1457)],[X(-8.6163),Z(41.1477)],[X(-8.6290),Z(41.1455)]];
+// how loud the tyres are on each ground at 8 m/s
+const ROLL={cobble:.44,paving:.27,gravel:.29,grass:.29,sand:.23};
 const wait=()=>new Promise(r=>setTimeout(r,0));
 
 /** The instrument itself. Works on a live or an offline audio context, so it can be measured. */
 export class Voices{
-  constructor(ctx,offline){this.c=ctx;this.off=offline;const c=ctx,g=v=>{const n=c.createGain();n.gain.value=v;return n};
+  constructor(ctx,offline){this.c=ctx;this.roll={};this.off=offline;const c=ctx,g=v=>{const n=c.createGain();n.gain.value=v;return n};
     this.master=g(0);const lim=c.createDynamicsCompressor();lim.threshold.value=-9;lim.knee.value=6;lim.ratio.value=14;lim.attack.value=.003;lim.release.value=.18;const trim=g(.8);const ears=this.ears=c.createBiquadFilter();ears.type='lowpass';ears.frequency.value=20000;ears.Q.value=.2;const street=this.street=g(1);this.master.connect(ears).connect(street).connect(lim).connect(trim);const last=c.createDynamicsCompressor();last.threshold.value=-3;last.knee.value=0;last.ratio.value=20;last.attack.value=.001;last.release.value=.08;const out=g(.88);trim.connect(last).connect(out).connect(c.destination);
     const near=this.earsNear=c.createBiquadFilter();near.type='lowpass';near.frequency.value=20000;near.Q.value=.2;this.mouths=g(0);const keep=c.createDynamicsCompressor();keep.threshold.value=-10;keep.knee.value=8;keep.ratio.value=8;keep.attack.value=.004;keep.release.value=.12;this.mouths.connect(near).connect(keep).connect(last);   // voices have a way out of their own, so a crash cannot push them down
     this.wheels=g(1);this.air=g(1);this.wheels.connect(this.master);this.air.connect(this.master);this.wet=g(1);this.buf={};this.L={};this.ready=false}
@@ -14,17 +16,15 @@ export class Voices{
   /** Loops and notes are computed in a worker (this same file), or here if that fails. */
   async build(){if(!this.off)try{await this._worker();return}catch(e){console.warn('sound worker',e)}await this.make();this._ready();await this._guitar(this.off?()=>0:wait)}
   _worker(){return new Promise((ok,no)=>{const w=new Worker(new URL('./sound.js',import.meta.url),{type:'module'}),end=(f,x)=>{w.terminate();f(x)};w.onerror=e=>end(no,e.message);w.onmessage=({data:d})=>{for(const[k,l]of Object.entries(d.b)){const b=this.c.createBuffer(l.length,l[0].length,this.c.sampleRate);l.forEach((x,i)=>b.copyToChannel(x,i));this.buf[k]=b}if(d.b.echo)this._ready();if(d.b.guitar)end(ok)};w.postMessage(this.c.sampleRate)})}
-  _ready(){const c=this.c,cv=this.cv=c.createConvolver(),wr=c.createGain();cv.buffer=this.buf.echo;wr.gain.value=.5;this.wet.connect(cv).connect(wr).connect(this.air);this._loops();this.ready=true}
+  _ready(){const c=this.c,cv=this.cv=c.createConvolver(),wr=c.createGain();cv.buffer=this.buf.echo;wr.gain.value=.5;this.wet.connect(cv).connect(wr).connect(this.air);this._loops();this.ready=true;for(const[k,l]of Object.entries(this.roll))this._roll(k,l)}
   async make(){const c=this.c,sr=c.sampleRate,B=this.buf,R=rng(7),W=()=>R()*2-1,rest=this.off?()=>0:wait;
     // seamless noise: the end is folded over the start
     const noise=(sec,step,peak)=>this.mono(sec,(d,n)=>{const f=Math.floor(sr*.25),t=new Float32Array(n+f);for(let i=0;i<n+f;i++)t[i]=step();for(let i=0;i<n;i++)d[i]=t[i];for(let i=0;i<f;i++){const k=i/f;d[i]=t[i]*Math.sqrt(k)+t[n+i]*Math.sqrt(1-k)}},peak);
     B.white=noise(2.3,W,.8);await rest();let a=0,b=0,e=0;B.pink=noise(4.1,()=>{const w=W();a=.997*a+w*.03;b=.963*b+w*.08;e=.57*e+w*.3;return a*1.6+b+e*.6},.8);await rest();
     let q=0;B.brown=noise(5.3,()=>(q=q*.996+W()*.05),.8);await rest();
-    // a wheel over granite setts: at the reference 5 m/s there is a stone about every 11 cm, each a knock and a rattle of basket and mudguards
+    // stone rattle for crashes, landings and trams
     B.cobble=this.mono(3,(d,n)=>{let t=0;while(t<n){const am=.35+R()*.65,f=95+R()*70,l=sr*.03;for(let i=0;i<l*3;i++){const e=Math.exp(-i/l*2.2);d[(t+i|0)%n]+=am*e*Math.sin(TAU*f*i/sr)*(1-Math.exp(-i/30))}
       if(R()<.7){const f2=700+R()*1900,l2=sr*.006,k=am*(.12+R()*.22);for(let i=0;i<l2*5;i++)d[(t+i+sr*.004|0)%n]+=k*Math.exp(-i/l2)*(Math.sin(TAU*f2*i/sr)*.6+W()*.6)}t+=sr*(.016+R()*.013)}},.8);await rest();
-    // loose ground: thousands of tiny crunches
-    B.gravel=this.mono(2.6,(d,n)=>{for(let k=0;k<2600;k++){const t=R()*n|0,am=R()*R(),f=900+R()*3600,l=sr*(.0012+R()*.003);for(let i=0;i<l*5;i++)d[(t+i)%n]+=am*Math.exp(-i/l)*Math.sin(TAU*f*i/sr+k)}},.8);await rest();
     // freewheel pawls, at the reference 5 m/s: 18 teeth, 2.34 turns a second
     B.tick=this.mono(24/42,(d,n)=>{for(let k=0;k<24;k++){const t=k/24*n,am=.75+.25*Math.sin(k*2.1);for(let i=0;i<sr*.009;i++){const e=Math.exp(-i/(sr*.0011));d[(t+i|0)%n]+=am*(e*(Math.sin(TAU*3350*i/sr)+.6*Math.sin(TAU*5230*i/sr)+W()*.35)+.25*Math.exp(-i/(sr*.003))*Math.sin(TAU*1180*i/sr))}}},.7);await rest();
     // chain over the sprocket: soft regular clinks
@@ -41,7 +41,7 @@ export class Voices{
     {const m=Math.round(sr*2.4),b=c.createBuffer(2,m,sr);for(let k=0;k<2;k++){const d=b.getChannelData(k);let y=0;for(let i=0;i<m;i++){const t=i/sr;y+=lerp(.55,.12,Math.min(1,t))*(W()-y);d[i]=y*Math.exp(-t*2.9)*(i<sr*.012?i/(sr*.012):1)}for(let e=0;e<7;e++)d[sr*(.018+R()*.11)|0]+=(R()-.5)*1.4}B.echo=b}}
   _loops(){const c=this.c,L=this.L,mk=(name,buf,out,...fx)=>{const s=c.createBufferSource();s.buffer=this.buf[buf];s.loop=true;const g=c.createGain();g.gain.value=0;let n=s;for(const f of fx){n.connect(f);n=f}n.connect(g).connect(out);s.start(0,buf==='white'?0:.1);L[name]={s,g:g.gain,r:s.playbackRate,f:fx}};
     const F=(type,f,q=.7)=>{const b=c.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;return b},P=()=>c.createStereoPanner(),W=this.wheels,A=this.air;
-    mk('hum','pink',W,F('lowpass',420),F('highpass',60));mk('hiss','pink',W,F('bandpass',1500,.6));mk('cobble','cobble',W,F('lowpass',3800));mk('gravel','gravel',W,F('lowpass',5200));mk('soft','brown',W,F('bandpass',300,.5));
+    mk('hum','pink',W,F('lowpass',420),F('highpass',60));mk('hiss','pink',W,F('bandpass',1500,.6));
     mk('tick','tick',W,F('highpass',900),F('lowpass',6500));mk('chain','chain',W,F('bandpass',1700,.6));
     const wl=P(),wr=P();wl.pan.value=-.75;wr.pan.value=.75;mk('windL','pink',W,F('bandpass',420,.55),wl);mk('windR','pink',W,F('bandpass',480,.55),wr);L.windR.s.playbackRate.value=.93;
     mk('scrub','white',W,F('bandpass',2700,2.2));mk('talk','talk',A,F('lowpass',1900),F('highpass',170));mk('city','brown',A,F('lowpass',240),F('highpass',45));mk('lap','lap',A,F('lowpass',2600),P());
@@ -49,12 +49,17 @@ export class Voices{
     const m=c.createGain(),o1=c.createOscillator(),o2=c.createOscillator(),g2=c.createGain(),bp=F('lowpass',1100);m.gain.value=0;g2.gain.value=.35;o1.type='triangle';o2.type='sawtooth';o1.connect(bp);o2.connect(g2).connect(bp);bp.connect(m).connect(W);o1.start();o2.start();L.motor={g:m.gain,o1:o1.frequency,o2:o2.frequency};
     // brake squeal: a wavering pair of tones
     const s1=c.createOscillator(),s2=c.createOscillator(),v=c.createOscillator(),vg=c.createGain(),sg=c.createGain(),sm=c.createGain();s1.type='triangle';s1.frequency.value=2140;s2.frequency.value=3217;v.frequency.value=31;vg.gain.value=26;v.connect(vg);vg.connect(s1.frequency);vg.connect(s2.frequency);sm.gain.value=.4;sg.gain.value=0;s1.connect(sg);s2.connect(sm).connect(sg);sg.connect(W);s1.start();s2.start();v.start();L.squeal={g:sg.gain,o:s1.frequency}}
+  /** Tyres on one kind of ground: loops for rising speeds, [{v,len,buf}]. Each has PAD seconds of itself on both ends, so it turns round inside, away from the silence MP3 adds. */
+  addRoll(kind,loops){this.roll[kind]=loops;if(this.ready)this._roll(kind,loops)}
+  _roll(kind,loops){const c=this.c;for(const l of loops){const s=c.createBufferSource(),g=c.createGain();g.gain.value=0;s.buffer=l.buf;s.loop=true;s.loopStart=.06;s.loopEnd=.06+l.len;s.connect(g).connect(this.wheels);s.start(0,.06+Math.random()*l.len);l.g=g.gain;l.r=s.playbackRate}}
+  /** Blends the two loops nearest in speed. Faster means more stones, not smaller ones, so the pitch hardly moves. */
+  _rolling(sf,v,on,T){for(const[kind,l]of Object.entries(this.roll)){const n=l.length,here=kind===sf&&on>0;let i=0;while(i<n-2&&v>l[i+1].v)i++;const x=n>1?clamp(Math.log(Math.max(v,.1)/l[i].v)/Math.log(l[i+1].v/l[i].v),0,1):0;
+    l.forEach((o,j)=>{const w=j===i?Math.cos(x*Math.PI/2):j===i+1?Math.sin(x*Math.PI/2):0;T(o.g,here?on*ROLL[kind]*Math.pow(clamp(v/8,0,1.5),1.05)*w:0,.14);T(o.r,clamp(Math.pow(Math.max(v,.1)/o.v,.3),.84,1.14),.2)})}}
   /** s: speed m/s, surface, pedal 0..1, brake 0..1, near (0..1) water, town 0..1, waterPan, riding */
   set(s,now=this.c.currentTime,k=.09){const L=this.L;if(!this.ready)return;const v=Math.abs(s.speed),q=clamp(v/8,0,1.6),on=s.riding&&!s.air?1:0,T=(p,x,t=k)=>p.setTargetAtTime(x,now,t),sf=s.surface,mv=smooth(.1,1.4,v);
     const hard=sf==='asphalt'||sf==='paving',r=clamp(v/5,.12,2.2);
-    T(L.hum.g,on*mv*(hard?.25:.12)*Math.pow(q,.8));T(L.hum.f[0].frequency,240+q*330);T(L.hiss.g,on*mv*(hard?.085:.05)*q);
-    T(L.cobble.g,on*mv*(sf==='cobble'?.46*Math.pow(q,.6):sf==='paving'?.075*q:0));T(L.cobble.r,clamp(r,.35,1.7));
-    T(L.gravel.g,on*mv*(sf==='gravel'?.42:sf==='sand'?.26:sf==='grass'?.10:0)*Math.pow(q,.6));T(L.gravel.r,clamp(r,.5,1.4));T(L.soft.g,on*mv*(sf==='grass'?.8:sf==='sand'?.6:0)*q);
+    const bare=!this.roll[sf];   // asphalt, or the loops have not come yet
+    T(L.hum.g,on*mv*(hard?bare?.25:.13:bare?.2:.05)*Math.pow(q,.8));T(L.hum.f[0].frequency,240+q*330);T(L.hiss.g,on*mv*(sf==='asphalt'?.085:sf==='paving'?.05:.02)*q);this._rolling(sf,v,on*mv,T);
     const rid=s.riding?1:0,coast=s.pedal?0:1;T(L.tick.g,rid*coast*mv*(.12+.08*clamp(1.3-q,0,1)),.05);T(L.tick.r,Math.max(.08,r),.05);
     const cad=clamp(v,1.2,7)/7;T(L.chain.g,rid*s.pedal*mv*.055);T(L.chain.r,.35+cad*.8);T(L.motor.g,rid*s.pedal*smooth(.3,2,v)*(s.boost?.021:.012));T(L.motor.o1,95+v*46);T(L.motor.o2,190.7+v*92.6);
     const w=Math.pow(clamp(v/12,0,1.3),1.9)*.55*(s.riding?1:0)+.010;T(L.windL.g,w*(1+.25*Math.sin(s.time*.9)),.25);T(L.windR.g,w*(1+.25*Math.sin(s.time*1.13+2)),.25);T(L.windL.f[0].frequency,330+v*42,.3);T(L.windR.f[0].frequency,370+v*45,.3);
@@ -115,11 +120,14 @@ export class Voices{
 export async function init(G){
   let muted=false;try{muted=localStorage.getItem('porto.muted')==='1'}catch{}
   let ctx=null,V=null,tried=false;const st={speed:0,surface:'asphalt',pedal:0,brake:0,boost:0,riding:false,air:false,water:0,waterPan:0,town:.3,time:0};
+  // the tyres on rough ground: fetched once the sound is on, one after the other, a phone unpacks them slowly
+  let rolls=false;const loadRolls=async()=>{if(rolls||muted||!V)return;rolls=true;const at='./assets/roll/',get=async f=>{const r=await fetch(at+f);if(!r.ok)throw new Error(f+' '+r.status);return r};
+    try{for(const[kind,l]of Object.entries(await(await get('list.json')).json())){const loops=[];for(const o of l)loops.push({v:o.v,len:o.len,buf:await ctx.decodeAudioData(await(await get(o.file)).arrayBuffer())});V.addRoll(kind,loops)}}catch(e){rolls=false;console.warn('rolling sound',e)}};
   const level=()=>muted?0:G.mode==='pause'?.25:G.mode==='map'?.55:1;let lv=-1;
-  const api=G.sound={get muted(){return muted},get context(){return ctx},setMuted(b){b=!!b;if(b===muted)return;muted=b;try{localStorage.setItem('porto.muted',b?'1':'0')}catch{}session();G.emit('muted',b);if(!b)start()},play(n,o){return !muted&&V?!!V.play(n,o):false}};
+  const api=G.sound={get muted(){return muted},get context(){return ctx},setMuted(b){b=!!b;if(b===muted)return;muted=b;try{localStorage.setItem('porto.muted',b?'1':'0')}catch{}session();G.emit('muted',b);if(!b){start();loadRolls()}},play(n,o){return !muted&&V?!!V.play(n,o):false}};
   // an iPhone switched to silent mutes sound made in the page unless the page says that it plays media. With the sound off here, other music goes on undisturbed
   const session=()=>{try{if(navigator.audioSession)navigator.audioSession.type=muted?'auto':'playback'}catch{}};
-  const start=()=>{if(G.still)return;if(ctx){if(ctx.state!=='running'&&!document.hidden)ctx.resume();return}if(tried)return;tried=true;const A=window.AudioContext||window.webkitAudioContext;if(!A)return;session();try{ctx=new A({latencyHint:'interactive'})}catch{return}ctx.resume();V=new Voices(ctx);G.sound.voices=V;V.build().catch(e=>console.warn('sound',e))};
+  const start=()=>{if(G.still)return;if(ctx){if(ctx.state!=='running'&&!document.hidden)ctx.resume();return}if(tried)return;tried=true;const A=window.AudioContext||window.webkitAudioContext;if(!A)return;session();try{ctx=new A({latencyHint:'interactive'})}catch{return}ctx.resume();V=new Voices(ctx);G.sound.voices=V;V.build().catch(e=>console.warn('sound',e));loadRolls()};
   for(const e of['pointerdown','pointerup','keydown','touchend'])addEventListener(e,start,{passive:true});
   document.addEventListener('visibilitychange',()=>{if(ctx)document.hidden?ctx.suspend():ctx.resume()});
   // when the menus are there, M is the map and they do the muting themselves

@@ -31,6 +31,7 @@ node tools/start-test.mjs phone
 node tools/ui-test.mjs
 node tools/thumb-test.mjs
 node tools/files-test.mjs
+node tools/rolling-test.mjs
 node tools/robot.mjs 16 60
 ```
 
