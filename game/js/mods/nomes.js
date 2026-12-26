@@ -27,6 +27,8 @@ function sandeman(G,M){const W=G.world,s=side([-123.3,881.2],[-146.5,890.1],[-12
     // cream sails over the tables, on masts, and the orange kiosk of the house
     yield;for(const[u0,u1]of[[-15.6,-4.4],[5.4,17]]){const P=[[u0,3.5,3.2],[u1,3.9,2.6],[u1-.5,3.3,8.4],[u0+.6,3.8,8.8]],n=L?8:3,at=(i,j)=>{const a=i/n,b=j/n,m=e=>(P[0][e]*(1-a)+P[1][e]*a)*(1-b)+(P[3][e]*(1-a)+P[2][e]*a)*b;return[m(0),m(1)-.45*Math.sin(a*Math.PI)*Math.sin(b*Math.PI),m(2)]};k.set(0xe6dac2,PLAIN,.85);for(let i=0;i<n;i++)for(let j=0;j<n;j++){const A=at(i,j),B=at(i+1,j),C=at(i+1,j+1),D=at(i,j+1);k.quad(A,B,C,D).quad(D,C,B,A)}
       k.set(0xa9a294,PLAIN,.6);for(const p of P)k.tube([p[0],-1,p[2]],[p[0],p[1]+.7,p[2]],.05,.04,6)}
+    // three low granite steps down to the square
+    {const at=(u,d)=>W.heightAt(s.x+Math.cos(s.w)*u+Math.sin(s.w)*d,s.z-Math.sin(s.w)*u+Math.cos(s.w)*d)-y,hi=at(0,7),lo=at(0,15);if(hi-lo>.3)for(let i=0;i<3;i++){const v=hi+.03-(hi-lo)*i/3;k.set(0xb3aa9a,GRANITE,.9).box(3.4,v-.4,(20.6+i*.45)/2,14.4,.4,(3.6+i*.45)/2,'')}}
     const gx=-13.2,gz=11,o=W.heightAt(s.x+Math.cos(s.w)*gx+Math.sin(s.w)*gz,s.z-Math.sin(s.w)*gx+Math.cos(s.w)*gz)-y;k.set(0xc8682c,PLAIN,.6).box(gx,o+1.1,gz,1.6,1.4,1.2).set(0x17181a,PLAIN,.5).box(gx+.9,o+1.35,gz+1.22,.62,1,.03,'').box(gx+1.62,o+1.3,gz,.03,1.05,1,'').set(0xd9a32c,PLAIN,.6);for(const e of[-1,1])k.box(gx,o+2.52,gz+e*1.2,1.65,.05,.05,'');k.at()}});
   {const c=Math.cos(s.w),n=Math.sin(s.w),X=s.x-c*13.2+n*11,Z=s.z+n*13.2+c*11,g=W.heightAt(X,Z);W.addWall(X-c*1.6,Z+n*1.6,X+c*1.6,Z-n*1.6,g-1,g+2.5);board(G,s,-13.9,g+1.4,12.23,1.5,1.9,'THE HOUSE OF SANDEMAN',[24,22,20],{glow:0,lines:4})}}
 
@@ -62,7 +64,7 @@ function drive(G,M){const W=G.world,P=[[446.3,-4331.2],[459.1,-4325.6],[475.3,-4
   board(G,S[0],0,y+h-.6,.32,5,.85,"McDonald's",GOLD,{glow:.4});board(G,S[3],-6,y+h-.6,.32,5,.85,"McDonald's",GOLD,{glow:.4});for(const e of[0,Math.PI])board(G,{x:pole[0],z:pole[1],w:S[0].w+e},0,py+8,.2,3.5,1.2,"McDonald's",GOLD,{glow:.4})}
 
 /** WOW: granite lodges round the square with glass fronts, names over the doors, letters one can walk round. Materials after the architects' own page (Broadway Malyan), heights and which side has the glass are estimates. */
-const TOP=[6.4,5.4,5.4,6.4,5.4];
+const TOP=[8,5.4,5.4,7.5,4.2];
 function wow(G,M){const W=G.world,c=[-237,1168],E=[[[-263.5,1160.9],[-234.3,1189.8],9,{2:'Golden Catch',5:"Angel's Share"}],[[-251.1,1123.2],[-220,1153.1],8,{2:'V.P.',6:'1828'}],[[-219.8,1164.8],[-211.1,1184.3],4,{}],[[-211.1,1184.3],[-246,1205.4],8,{}],[[-195,1149.6],[-219.8,1164.8],5,{}]].map(([a,b,n,t])=>{const s=side(a,b,c);s.w+=Math.PI;return{s,n,t}});   // side() looks away from the point it is given, here the square itself
   M.add({name:'WOW',x:c[0],z:c[1],r:45,near:100,vis:500,y:0,*build(k,L){for(const[j,{s,n,t}]of E.entries()){
       // walls of rough granite; on the two long sides an upper floor of glass between dark timber posts, on the others tall pale portals
@@ -92,4 +94,6 @@ function norte(G,M){const W=G.world,P=ccw(NORTE),n=P.length,H=P.map(p=>W.heightA
   const names=[['Continente',[211,18,27]],['Fnac',[190,130,16]],["McDonald's",[196,140,20]],['Zara',[24,24,24]],['Cinemas NOS',[30,30,30]],['The CookBook',[110,40,32]]];[road,north,east].forEach((s,j)=>names.slice(0,s===north?6:3).forEach(([a,c],i)=>{const m=s===north?6:3,u=s===north?((i+.5)/m*2-1)*(s.l-4):s.l>30?-s.l+6+i*8:0;if(s===east||s!==north&&Math.abs(u)<16)return;board(G,s,u,t-7.6,.34,6.4,1.5,a,c,{glow:.15})}));
   const X=-3651.9,Z=-3927.9,g=W.heightAt(X,Z);clear(G,[[-3654,-3930],[-3649.8,-3930],[-3649.8,-3926],[-3654,-3926]],1);W.addWall(X-1.6,Z,X+1.6,Z,g-1,g+20);W.addWall(X,Z-1.6,X,Z+1.6,g-1,g+20);(G.noTrees??=[]).push([X,Z,4]);
   M.add({name:'Chaminé da Efanor',x:X,z:Z,r:4,near:140,vis:2200,y:0,build(k,L){k.at(X,g,Z).set(0xa9583a,PLAIN,.9).box(0,1.6,0,1.75,2.4,1.75).lathe(0,0,[[1.6,4],[1.05,29.2]],L?20:10);k.set(0x8a4330,PLAIN,.9).lathe(0,0,[[1.75,3.9],[1.75,4.3],[1.55,4.4]],L?20:10).lathe(0,0,[[1.1,28.6],[1.4,29],[1.4,29.9],[1.15,30.2],[.8,30.2]],L?20:10);if(L){k.set(0x4b4f50,PLAIN,.5,.5);for(let i=1;i<6;i++)k.lathe(0,0,[[1.62-i*.09,4+i*4],[1.64-i*.09,4.12+i*4]],20)}k.at()}})}
-export async function init(G){const M=G.landmarks;if(!M)return;for(const f of[sandeman,imperial,infante,drive,wow,norte]){try{f(G,M)}catch(e){console.error('nomes',f.name,e)}await 0}}
+/** Capa Negra II in Rua do Campo Alegre: the map has the house without a shop front, so only the name is added. */
+function capa(G,M){const s={x:-1640.3,z:-764.2,w:Math.PI},y=G.world.heightAt(-1640.3,-766)+3.25;M.add({name:'Capa Negra II',x:s.x,z:s.z,r:4,near:60,vis:300,y:0,build(k){k.at(s.x,y,s.z,s.w).set(0x1d1a18,PLAIN,.6).box(0,0,.95,2.7,.42,.05).set(0x2f2b28,PLAIN,.6);for(const e of[-2.2,2.2])k.box(e,-.3,.5,.04,.04,.45);k.at()}});board(G,s,0,y,1.03,5,.7,'Capa Negra II',GOLD,{font:'Playfair',glow:.35})}
+export async function init(G){const M=G.landmarks;if(!M)return;for(const f of[sandeman,imperial,infante,drive,wow,norte,capa]){try{f(G,M)}catch(e){console.error('nomes',f.name,e)}await 0}}
