@@ -38,7 +38,7 @@ const e=await p.evaluate('({rung,most,low,v:G.ride.v,...G.ride.input})');check('
 }else{
 await run('upright',290,480);
 const r=await ring();check('the ring waits where the thumb was',Math.abs(r[0]-290)<2&&r[1]>=350&&r[1]<=480,r.join(' '));
-await run('left hand',100,430);
+await p.evaluate('G.ride.dock(...G.start)');await run('left hand',100,430);   // from the start again: further along the quay a table or a wall can be in the way
 // standing, a thumb that moves off at once looks around, one that stays pedals
 await send('touchStart',200,430,2);await send('touchMove',230,425);await send('touchMove',330,440);await wait('G.gaze');check('a swipe while standing looks around',await p.evaluate('Math.abs(G.ride.lookX)>.4&&!G.ride.input.go'),(await p.evaluate('G.ride.lookX')).toFixed(2));await send('touchEnd');await wait("getComputedStyle(document.querySelector('.hud')).visibility==='hidden'&&+getComputedStyle(document.querySelector('.thumb')).opacity===0");await p.evaluate('window.t4=G.time');await wait('G.time>t4+1');check('the view stays, with a clear screen',await p.evaluate("G.gaze&&Math.abs(G.ride.lookX)>.4&&getComputedStyle(document.querySelector('.hud')).visibility==='hidden'&&+getComputedStyle(document.querySelector('.thumb')).opacity===0"));await shot('view');
 await send('touchStart',200,430,2);await wait('G.ride.input.go===1&&!G.gaze');await wait('G.ride.lookX===0');check('holding still rides on, eyes ahead',true);await send('touchEnd');await wait('Math.abs(G.ride.v)<.3');

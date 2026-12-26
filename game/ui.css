@@ -116,3 +116,6 @@ kbd{font:680 17px Figtree,sans-serif;min-width:42px;height:42px;padding:0 10px;b
 @media(max-height:520px){#ui .front .go,#ui .front .elsewhere{display:flex;align-items:center;height:38px;margin:0 0 6px;padding:0 16px;font-size:15px}#ui .front .air{padding-left:12px}}
 /* on its side a phone is short: the row keeps to the side where the thumb is not */
 @media(max-height:520px){.touch .offers{left:max(10px,50% - 300px);transform:none!important}.touch:has(.thumb.left) .offers{left:auto;right:max(10px,50% - 300px)}}
+/* the downhill race: the clock stands where the slope stood */
+.clock{display:none;flex:none;min-width:50px;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}.racing .clock{display:block}.racing .slope{display:none}.clock b{display:block;font-size:24px;line-height:1.1;font-weight:680;letter-spacing:-.03em}.clock span{display:block;font-size:12px;line-height:1.25;font-weight:550}.clock span:empty{display:none}
+@media(max-width:760px),(max-height:520px){.clock b{font-size:21px}.clock span{font-size:11px}}
