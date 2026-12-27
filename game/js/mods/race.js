@@ -36,7 +36,7 @@ export async function init(G){
     end.innerHTML=`<p><b>${clock(t)}</b><i>${rec?'Your best time':'Best '+clock(was)}</i></p><p>${word} Top speed ${Math.round(top*3.6)} km/h.</p><div class="act"><button class="go" data-do="again">Race again</button><button class="quiet" data-do="ride">Ride on from here</button></div>`;
     G.sound?.play?.('arrive');G.emit('race',api.last);const id=turn;setTimeout(()=>{if(G.mode==='finish'&&id===turn){end.classList.add('on');end.querySelector('.go').focus({preventScroll:true})}},900)}
   // a button beside the airplane's whenever the bike stands, once the riding screen has a place for it
-  const offer=()=>U.hud.offer?.('race',icon.flag,'Race to the river',()=>api.start(),()=>!api.on);if(U.hud)offer();else G.on('ready',offer);
+  const offer=()=>U.hud?.offer?.('race',icon.flag,'Race to the river',()=>api.start(),()=>!api.on);if(U.hud)offer();else G.on('ready',offer);
   const on=()=>{end.classList.remove('on');U.resume()};
   end.onclick=e=>{const d=e.target.closest('button')?.dataset.do;if(d==='again')api.start();else if(d==='ride')on()};
   G.on('key',c=>{if(c==='KeyH'&&(G.mode==='ride'||G.mode==='finish'))api.start();else if(c==='Escape'&&G.mode==='finish')setTimeout(on)});   // a moment later, or the same key would open the menu
